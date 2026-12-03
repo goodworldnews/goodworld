@@ -34,14 +34,24 @@ jobs:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: goodworld-preview/translation-requirements.txt
+      - name: Check whether this language needs translation
+        id: pending
+        shell: bash
+        run: |
+          needed=$(python goodworld-preview/translate_news.py --needs-work ${{ matrix.language }} | tail -n 1)
+          case "$needed" in true|false) ;; *) echo "Invalid preflight result"; exit 1 ;; esac
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
       - name: Cache offline language model
+        if: ${{ steps.pending.outputs.needed == 'true' }}
         uses: actions/cache@v4
         with:
           path: ~/.local/share/argos-translate/packages
           key: goodworld-argos-model-${{ matrix.language }}-v1
       - name: Install Argos Translate
+        if: ${{ steps.pending.outputs.needed == 'true' }}
         run: python -m pip install -r goodworld-preview/translation-requirements.txt
       - name: Translate verified public news
+        if: ${{ steps.pending.outputs.needed == 'true' }}
         # A fresh locale can backfill the entire existing archive in one run.
         # Subsequent runs translate only changed/new source stories.
         env:
