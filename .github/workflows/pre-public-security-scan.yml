@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/pre-public-security-scan.yml']
+    paths: ['.github/workflows/pre-public-security-scan.yml', '.gitleaks.toml', 'goodworld-preview/**/*.js', 'goodworld-preview/**/*.mjs', 'goodworld-preview/supabase/**']
 permissions:
   contents: read
 jobs:
@@ -28,7 +28,7 @@ jobs:
           scan() {
             report="$1"
             shift
-            docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo -v "$GITHUB_WORKSPACE:/repo:ro" -v "$reports:/reports" "$SCAN_IMAGE" "$@" --redact=100 --no-banner --no-color --report-format json --report-path "/reports/$report.json" /repo
+            docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo -v "$GITHUB_WORKSPACE:/repo:ro" -v "$reports:/reports" "$SCAN_IMAGE" "$@" --config /repo/.gitleaks.toml --redact=100 --no-banner --no-color --report-format json --report-path "/reports/$report.json" /repo
           }
           scan history git --log-opts=--all
           history=$?

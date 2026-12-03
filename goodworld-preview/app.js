@@ -2,8 +2,8 @@
 /* Free positive-news feed, authenticated likes and editorial review.
    No paywall. Crypto support needs an owner-approved public wallet. */
 const GW_URL="https://jdmpmrhyjitmjyjuhtds.supabase.co";
-// During DNS migration, auth links stay on the host where registration starts. After Render verification, www.goodworld.news is canonical.
-const GW_SITE=(location.hostname==="goodworld.news"||location.hostname==="www.goodworld.news")?"https://www.goodworld.news":"https://goodworld-app.onrender.com";
+// Keep authentication on the current verified Render preview or canonical production host.
+const GW_SITE=location.hostname==="goodworld-news.onrender.com"?"https://goodworld-news.onrender.com":"https://www.goodworld.news";
 const GW_KEY="sb_publishable_Mi4xc0jwt_MFKhjKWZ1Vpw_bG6VPp3_";
 // Only substantial, manually approved stories receive search-indexable URLs.
 // Automatic short RSS briefs remain feed-only until an editor rewrites and approves them.

@@ -1,0 +1,11 @@
+# Supabase publishable browser key is intentionally public. Only this exact
+# verified value is allowed, and only for the generic API-key rule.
+# All built-in secret rules and history scanning remain enabled.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Known GoodWorld public browser key, not service-role or secret key"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^sb_publishable_Mi4xc0jwt_MFKhjKWZ1Vpw_bG6VPp3_$''']
