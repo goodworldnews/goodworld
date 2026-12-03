@@ -30,11 +30,28 @@ async function candidates(j:any,provider:string){
  return n;
 }
 async function archive(a:any){
- // Phase 1: only previously reviewed, explicitly open-licensed Wikimedia files.
+ // Only manually reviewed images from explicitly supported, trusted sources.
  const u=new URL(a.original_url);
- if(!["upload.wikimedia.org","thumb.wikimedia.org"].includes(u.hostname)||u.protocol!=="https:"||u.username||u.password||u.port||!u.pathname.startsWith("/wikipedia/commons/"))throw Error("Download host not enabled for automatic archiving");
- if(!/^CC BY(?:-SA)? [234]\.0$/i.test(a.license||"")&&!/^CC0(?: 1\.0)?$/i.test(a.license||""))throw Error("Explicit reusable license required");
- if(!/^https:\/\/creativecommons\.org\/(licenses\/(by|by-sa)\/[234]\.0|publicdomain\/zero\/1\.0)\/?$/.test(a.license_url||""))throw Error("License URL not recognized");
+ if(u.protocol!=="https:"||u.username||u.password||u.port)throw Error("Invalid image URL");
+ const commons=["upload.wikimedia.org","thumb.wikimedia.org"].includes(u.hostname)&&u.pathname.startsWith("/wikipedia/commons/");
+ const fws=["fws.gov","www.fws.gov"].includes(u.hostname)&&u.pathname.startsWith("/sites/default/files/")&&/\.(jpe?g|png|webp)$/i.test(u.pathname)&&!u.search&&!u.hash;
+ if(!commons&&!fws)throw Error("Download host not enabled for automatic archiving");
+ if(fws){
+  // FWS photographs are not automatically public domain: require a reviewed
+  // individual media page, explicit Public Domain label and matching credit.
+  const page=new URL(a.source_page);
+  if(page.origin!=="https://www.fws.gov"||!page.pathname.startsWith("/media/")||page.search||page.hash||
+     a.license_url!==a.source_page||!/^public domain$/i.test(a.license||"")||
+     a.review_status!=="approved"||!a.reviewed_at||
+     String(a.creator||"").trim().length<3||
+     String(a.rights_evidence||"").trim().length<40||
+     String(a.visual_notes||"").trim().length<30)throw Error("Reviewed FWS public domain media evidence required");
+  // Use the canonical official host from the media page, still reject redirects.
+  u.hostname="www.fws.gov";
+ }else{
+  if(!/^CC BY(?:-SA)? [234]\.0$/i.test(a.license||"")&&!/^CC0(?: 1\.0)?$/i.test(a.license||""))throw Error("Explicit reusable license required");
+  if(!/^https:\/\/creativecommons\.org\/(licenses\/(by|by-sa)\/[234]\.0|publicdomain\/zero\/1\.0)\/?$/.test(a.license_url||""))throw Error("License URL not recognized");
+ }
  // Prefer a source-generated 960px version of the same verified Commons file.
  // Preserve original URL, source size, and exact derivative URL for attribution.
  let download=u, sourceSize:number|null=null, transformNote:string|null=null;
