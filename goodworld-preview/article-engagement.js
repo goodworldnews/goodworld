@@ -16,8 +16,23 @@ if(!story)await init();if(!story)return;
 const wasLiked=!!story.liked_by_me;
 const result=wasLiked?await c.from("goodworld_likes").delete().eq("story_id",story.id).eq("user_id",session.user.id):await c.from("goodworld_likes").insert({story_id:story.id,user_id:session.user.id});
 if(result.error)throw result.error;
-story.liked_by_me=!wasLiked;story.likes_total=Math.max(0,Number(story.likes_total||0)+(wasLiked?-1:1));update()
+story.liked_by_me=!wasLiked;story.likes_total=Math.max(0,Number(story.likes_total||0)+(wasLiked?-1:1));update();window.GWAnalytics?.track(wasLiked?"unlike_story":"like_story",{content_type:"article",content_id:slug,language:document.documentElement.lang||"en"})
 }catch(e){console.warn("GoodWorld like failed",e);alert("Unable to save your like right now.")}finally{busy=false}});
-share.addEventListener("click",async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(location.href);share.textContent=root.dataset.copied||"Link copied";setTimeout(()=>share.textContent="↗ "+(root.dataset.share||"Share"),1800)}else prompt("Copy story link",location.href)}catch(e){if(e.name!=="AbortError")console.warn(e)}});
+// Share the permanent canonical URL, never auth tokens or a visitor's query.
+share.addEventListener("click",async()=>{
+ const canonical=document.querySelector('link[rel="canonical"]')?.href||location.origin+location.pathname;
+ const url=new URL(canonical,location.origin);
+ url.search="";url.hash="";
+ url.searchParams.set("utm_source","goodworld");
+ url.searchParams.set("utm_medium","share");
+ url.searchParams.set("utm_campaign","reader_share");
+ let method="dialog";
+ try{
+  if(navigator.share){await navigator.share({title:document.title,url:url.href});method="native"}
+  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.href);method="clipboard";share.textContent=root.dataset.copied||"Link copied";setTimeout(()=>share.textContent="↗ "+(root.dataset.share||"Share"),1800)}
+  else prompt("Copy story link",url.href);
+  window.GWAnalytics?.track("share",{method,content_type:"article",content_id:slug,language:document.documentElement.lang||"en"});
+ }catch(e){if(e.name!=="AbortError")console.warn(e)}
+});
 if(window.supabase)init();else{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";script.onload=init;document.head.append(script)}
 })();

@@ -408,7 +408,12 @@ async function shareStory(id){
  const editorialUrl=gwEditorialUrl(s);
  const preview=gwShareManifest.has(s.slug)?
   GW_SITE+"/news/"+encodeURIComponent(s.slug)+".html?lang="+encodeURIComponent(chosenLanguage):null;
- const url=(chosenLanguage==="en"&&editorialUrl)||preview||location.origin+newsLink(s);
+ const target=(chosenLanguage==="en"&&editorialUrl)||preview||location.origin+newsLink(s);
+ const shareUrl=new URL(target,location.origin);
+ shareUrl.searchParams.set("utm_source","goodworld");
+ shareUrl.searchParams.set("utm_medium","share");
+ shareUrl.searchParams.set("utm_campaign","reader_share");
+ const url=shareUrl.href;
  try{
   let method="dialog";
   if(navigator.share){await navigator.share({title:i18n?.translated(s)?.title||s.title,text:"GoodWorld · "+(i18n?.translated(s)?.title||s.title),url});method="native"}

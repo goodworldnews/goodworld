@@ -561,7 +561,12 @@ function buildRssFeed(rows){
    s.published_at&&Number.isFinite(Date.parse(s.published_at)))
   .sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at)).slice(0,40);
  const xmlItems=recent.map(s=>{
-  const url=SITE+"/read.html?story="+encodeURIComponent(s.slug)+"&amp;lang=en";
+  const target=eligible(s)?seoUrl(s):SITE+"/read.html?story="+encodeURIComponent(s.slug)+"&lang=en";
+  const link=new URL(target);
+  link.searchParams.set("utm_source","rss");
+  link.searchParams.set("utm_medium","rss");
+  link.searchParams.set("utm_campaign","daily_news");
+  const url=esc(link.href);
   return '  <item>\n'+
   '    <title>'+esc(s.title)+'</title>\n'+
   '    <link>'+url+'</link>\n'+

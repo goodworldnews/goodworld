@@ -17,8 +17,31 @@
   // Auth confirmation links may contain one-time tokens. Never report query or fragment.
   return location.pathname||"/";
  }
- function safeLocation(virtualPath){
-  return location.origin+(virtualPath||safePath());
+ // Explicit allowlists: attribution is useful but auth tokens and arbitrary
+ // visitor-supplied query strings must never be sent to analytics.
+ const CAMPAIGN_VALUES={
+  utm_source:new Set(["x","bluesky","facebook","instagram","linkedin","reddit","threads","mastodon","newsletter","rss","partner","goodworld"]),
+  utm_medium:new Set(["social","organic_social","email","referral","rss","share"]),
+  utm_campaign:new Set(["launch","daily_news","weekly_digest","reader_share"])
+ };
+ function safeLocation(virtualPath,includeCampaign=false){
+  const u=new URL(virtualPath||safePath(),location.origin);
+  const clean=new URL(u.pathname,location.origin);
+  if(includeCampaign){
+   const incoming=new URLSearchParams(location.search);
+   for(const [key,allowed] of Object.entries(CAMPAIGN_VALUES)){
+    const value=incoming.get(key);
+    if(allowed.has(value))clean.searchParams.set(key,value);
+   }
+  }
+  return clean.href;
+ }
+ function safeReferrer(){
+  try{return document.referrer?new URL(document.referrer).origin:""}catch{return ""}
+ }
+ function articleContext(){
+  const match=safePath().match(/^\/(?:(\w{2,3})\/)?stories\/([a-z0-9-]+)\.html$/);
+  return match?{language:match[1]||"en",content_id:match[2]}:null;
  }
  function event(name,params){
   if(preference!=="accepted")return;
@@ -32,13 +55,14 @@
   }
   window.gtag("event",name,safe);
  }
- function page(section,virtualPath){
+ function page(section,virtualPath,includeCampaign=false){
   if(preference!=="accepted")return;
   const cleanName=String(section||"GoodWorld").replace(/[^- a-zA-Z0-9&]/g,"").slice(0,65);
   window.gtag("event","page_view",{
    page_title:cleanName==="GoodWorld"?"GoodWorld":cleanName+" | GoodWorld",
-   page_location:safeLocation(virtualPath),
-   page_path:virtualPath||safePath()
+   page_location:safeLocation(virtualPath,includeCampaign),
+   page_path:new URL(safeLocation(virtualPath)).pathname,
+   page_referrer:safeReferrer()
   });
  }
  function setupTag(){
@@ -47,17 +71,18 @@
   window.gtag("consent","update",{...DENIED,analytics_storage:"granted"});
   window.gtag("js",new Date());
   window.gtag("config",ID,{
-   send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false
+   send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,
+   page_location:safeLocation(undefined,true),page_referrer:safeReferrer()
   });
   const script=document.createElement("script");
   script.async=true;
   script.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(ID);
   document.head.appendChild(script);
-  const isArticle=/^\/stories\/[a-z0-9-]+\.html$/.test(safePath());
+  const article=articleContext();
   const isReader=safePath()==="/read.html"||/^\/news\/[a-z0-9-]+\.html$/.test(safePath());
-  const isArchive=safePath()==="/stories/"||safePath()==="/stories/index.html";
-  page(isArticle?"Story":isReader?"Read Story":isArchive?"Stories":"GoodWorld");
-  if(isArticle)event("read_article",{content_type:"article",content_id:safePath().split("/").pop().replace(/\.html$/,"")});
+  const isArchive=/^\/(?:(?:[a-z]{2,3})\/)?stories\/(?:index\.html)?$/.test(safePath());
+  page(article?"Story":isReader?"Read Story":isArchive?"Stories":"GoodWorld",undefined,true);
+  if(article)event("read_article",{content_type:"article",...article});
   window.dispatchEvent(new Event("gw:analytics-ready"));
  }
  function save(value){
