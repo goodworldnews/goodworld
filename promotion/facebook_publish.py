@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Distribute published GoodWorld articles to its Facebook Page."""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import sys
+import urllib.parse as u
+import urllib.error
+import urllib.request
+from bluesky_publish import SITE, TZ, request, stories_from_feed, make_card
+
+PAGE = "1511722615351347"
+BASE = "https://graph.facebook.com/v26.0"
+
+def graph(path, token, params=None, post=False):
+    if not re.fullmatch(r"(?:me|[0-9_]+)(?:/(?:published_posts|feed))?", path):
+        raise ValueError("Invalid Graph path")
+    data = u.urlencode(params or {}).encode()
+    url = BASE + "/" + path
+    if not post and data:
+        url += "?" + data.decode()
+    req = urllib.request.Request(url, data=data if post else None,
+        headers={"Authorization":"Bearer "+token,
+                 "Content-Type":"application/x-www-form-urlencoded"})
+    from bluesky_publish import OPENER
+    try:
+        with OPENER.open(req, timeout=30) as resp:
+            result = json.loads(resp.read(4000000))
+    except urllib.error.HTTPError as e:
+        try:
+            err = json.loads(e.read(16000)).get("error", {})
+            code = int(err.get("code", 0))
+            subcode = int(err.get("error_subcode", 0))
+        except Exception:
+            code = subcode = 0
+        raise RuntimeError(f"Meta HTTP {e.code}; code {code}; subcode {subcode}") from None
+    if "error" in result:
+        raise RuntimeError("Meta returned an API error")
+    return result
+
+def recent(token, since):
+    params = {"fields":"id,message,created_time,is_published,permalink_url",
+              "since":int(since.timestamp()),"limit":100}
+    records = []
+    for _ in range(10):
+        result = graph(PAGE+"/published_posts", token, params)
+        records.extend(result["data"])
+        paging = result.get("paging", {})
+        if not paging.get("next"):
+            return records
+        cursor = paging.get("cursors", {}).get("after")
+        if not cursor:
+            raise ValueError("Incomplete pagination")
+        params["after"] = cursor
+    raise ValueError("Too many posts to check safely")
+
+def main(mode):
+    token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN","").strip()
+    if not token:
+        raise ValueError("Missing Facebook Page secret")
+    now = dt.datetime.now(TZ)
+    if mode == "publish" and not 10 <= now.hour <= 22:
+        print("Outside distribution hours")
+        return
+    page = graph("me",token,{"fields":"id,name"})
+    if page.get("id") != PAGE or page.get("name") != "GoodWorld":
+        raise ValueError("Wrong Page identity")
+    print("Authenticated verified GoodWorld Page.")
+    stories = stories_from_feed(request(SITE+"/feed.xml")[0],now.date())
+    if not stories or len(stories)>7 or len({s["category"] for s in stories})!=len(stories):
+        raise ValueError("Invalid daily edition")
+    posts = recent(token, now.replace(hour=0,minute=0,second=0,microsecond=0)-dt.timedelta(days=7))
+    todo = [s for s in stories if not any(s["url"] in p.get("message","") for p in posts)]
+    print(f"Today's stories: {len(stories)}; remaining: {len(todo)}")
+    if mode == "check":
+        for s in stories:
+            card,image = make_card(s)
+            print("Verified article:",s["slug"],"eligible preview:",bool(image))
+        print("DRY RUN: Page identity, published posts and articles verified. No post created.")
+        return
+    if not todo:
+        print("All articles already shared")
+        return
+    for p in posts:
+        created = dt.datetime.fromisoformat(p["created_time"]).astimezone(TZ)
+        if created.date()==now.date() and created.hour==now.hour:
+            print("Post already exists this hour")
+            return
+    s=todo[0]
+    card,image=make_card(s)
+    if not image:
+        raise ValueError("No explicitly eligible article preview; skipping")
+    link=card["uri"].replace("utm_source=bluesky","utm_source=facebook")
+    # Include source/credit text, including representative-image disclosure.
+    message=card["title"]+"\n\n"+card["description"]+"\n\n"+link
+    # Link-post preview comes from the article Open Graph metadata.
+    result=graph(PAGE+"/feed",token,{"message":message,"link":link,"published":"true"},post=True)
+    post_id=result.get("id","")
+    if not re.fullmatch(PAGE+r"_[0-9]+",post_id):
+        raise ValueError("Unexpected post ID; do not retry blindly")
+    confirmed=graph(post_id,token,{"fields":"id,is_published,permalink_url,message"})
+    if confirmed.get("is_published") is not True or link not in confirmed.get("message",""):
+        raise ValueError("Post not confirmed as published")
+    print("Published:",confirmed.get("permalink_url",post_id))
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("--mode",choices=["check","publish"],default="check")
+    try:
+        main(p.parse_args().mode)
+    except Exception as e:
+        print("Failed:",type(e).__name__,str(e) if isinstance(e,(ValueError,RuntimeError)) else "safe diagnostic",file=sys.stderr)
+        sys.exit(1)
