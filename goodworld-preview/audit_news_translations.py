@@ -16,6 +16,8 @@ from translate_news import ROOT, OUT, TARGETS, get_public_feed
 
 def audit():
     feed = get_public_feed()
+    if not feed:
+        raise RuntimeError("Published feed is empty; refusing to publish a misleading audit")
     published = {story["id"]: story for story in feed}
     results = {}
     for language in TARGETS:
@@ -34,7 +36,9 @@ def audit():
                     missing.append(story_id)
                     continue
                 if any(not isinstance(entry.get(field), str) or
-                       not entry[field].strip() for field in ("title", "summary", "body")):
+                       not entry[field].strip() for field in ("title", "summary", "body")) or (
+                           isinstance(entry.get("body"), str) and
+                           entry["body"].strip().casefold() == source["body"].strip().casefold()):
                     invalid.append(story_id)
                 if any(entry.get("original_" + field) != source.get(field)
                        for field in ("title", "summary", "body")):
