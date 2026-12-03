@@ -2,6 +2,8 @@ name: GoodWorld priority language news translations
 on:
   schedule:
     - cron: '37 */3 * * *'
+    # 09:00 Bratislava publication is 07:00 UTC in summer, 08:00 in winter.
+    - cron: '10 7,8 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -25,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m unittest discover -s goodworld-preview -p 'test_translate_priority_models.py' -v
+      - run: python -m unittest discover -s goodworld-preview -p 'test_*.py' -v
   translate:
     needs: validate
     runs-on: ubuntu-latest
@@ -45,27 +47,35 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Check whether this language needs translation
+        id: pending
+        shell: bash
+        run: |
+          needed=$(python goodworld-preview/translate_news.py --needs-work ${{ matrix.language }} | tail -n 1)
+          case "$needed" in true|false) ;; *) echo "Invalid preflight result"; exit 1 ;; esac
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
       - name: Cache MADLAD translation weights
-        if: matrix.language != 'cnr'
+        if: ${{ steps.pending.outputs.needed == 'true' && matrix.language != 'cnr' }}
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface/hub/models--Heng666--madlad400-3b-mt-ct2-int8
           key: goodworld-madlad400-ct2-int8-v1
       - name: Cache Montenegrin translation weights
-        if: matrix.language == 'cnr'
+        if: ${{ steps.pending.outputs.needed == 'true' && matrix.language == 'cnr' }}
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface/hub/models--mradermacher--zora-v1.12-GGUF
           key: goodworld-zora-v112-q4km-v1
       - name: Install local MADLAD inference dependencies
-        if: matrix.language != 'cnr'
+        if: ${{ steps.pending.outputs.needed == 'true' && matrix.language != 'cnr' }}
         run: python -m pip install 'ctranslate2>=4.5,<5' 'sentencepiece>=0.2,<1' 'huggingface_hub>=0.27,<2'
       - name: Install local Montenegrin inference dependencies
-        if: matrix.language == 'cnr'
+        if: ${{ steps.pending.outputs.needed == 'true' && matrix.language == 'cnr' }}
         run: |
           python -m pip install 'huggingface_hub>=0.27,<2'
           python -m pip install --prefer-binary --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu 'llama-cpp-python>=0.3.16,<0.4'
       - name: Translate archive with a bounded runtime
+        if: ${{ steps.pending.outputs.needed == 'true' }}
         env:
           GOODWORLD_TRANSLATION_BATCH_SIZE: "150"
           GOODWORLD_TRANSLATION_SECONDS: "2700"
