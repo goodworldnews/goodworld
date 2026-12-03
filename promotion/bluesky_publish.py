@@ -168,7 +168,7 @@ def main(mode):
     if doc.get("id") != DID:
         raise ValueError("DID document mismatch")
     pds = next(s["serviceEndpoint"] for s in doc["service"] if s["id"].endswith("#atproto_pds"))
-    if not re.fullmatch(r"https://(?:bsky\.social|[a-z0-9-]+\.host\.bsky\.network)", pds):
+    if pds not in ("https://bsky.social", "https://magic.us-west.host.bsky.network"):
         raise ValueError("Unrecognized Bluesky PDS endpoint")
     print("Authenticated verified GoodWorld account.")
     stories = stories_from_feed(request(SITE + "/feed.xml")[0], now.date())
