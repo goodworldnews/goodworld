@@ -4,14 +4,7 @@ Never replace current valid entries with stale runner snapshots.
 """
 import json, pathlib, sys, os
 from datetime import datetime, timezone
-from translate_news import OUT, TARGETS, get_public_feed
-
-def valid(entry, source):
-    return isinstance(entry,dict) and all(
-        isinstance(entry.get(k),str) and entry[k].strip() and
-        entry.get("original_"+k)==source.get(k)
-        for k in ("title","summary","body")
-    ) and entry["body"].strip().casefold()!=source["body"].strip().casefold()
+from translate_news import OUT, TARGETS, get_public_feed, valid_translation as valid
 
 def read(path):
     if not path.exists(): return {}
