@@ -8,6 +8,8 @@ import html
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -99,6 +101,7 @@ class Page(HTMLParser):
         self.canonical = ""
         self.in_caption = False
         self.caption = ""
+        self.credit_links = []
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == "meta" and a.get("property"):
@@ -107,6 +110,8 @@ class Page(HTMLParser):
             self.canonical = a.get("href", "")
         if tag == "figcaption":
             self.in_caption = True
+        if tag == "a" and self.in_caption and a.get("href", "").startswith("https://"):
+            self.credit_links.append(a["href"])
     def handle_endtag(self, tag):
         if tag == "figcaption":
             self.in_caption = False
@@ -127,15 +132,40 @@ def make_card(story):
     caption = " ".join(page.caption.split())
     image = urllib.parse.urljoin(SITE, page.meta.get("og:image", ""))
     image_url = urllib.parse.urlsplit(image)
-    # Use only optimized copies served by GoodWorld and with explicit provenance.
-    # No fetching arbitrary third-party images and no missing-license thumbnails.
-    approved = (image_url.scheme == "https" and image_url.netloc == "www.goodworld.news"
-                and image_url.path.startswith("/optimized-photos/")
-                and len(caption) >= 20
-                and re.search(r"CC BY|CC0|public domain", caption, re.I))
+    # Restrict to GoodWorld-controlled media URLs and explicit photo provenance.
+    trusted = (image_url.scheme == "https" and not image_url.query and not image_url.fragment
+               and ((image_url.netloc == "www.goodworld.news" and image_url.path.startswith("/optimized-photos/"))
+                    or (image_url.netloc == "jdmpmrhyjitmjyjuhtds.supabase.co"
+                        and re.fullmatch(r"/storage/v1/object/public/goodworld-media/[a-f0-9]{64}\.(?:jpg|jpeg|png|webp)", image_url.path))))
+    approved = (trusted and len(caption) >= 20 and page.credit_links
+                and re.search(r"CC BY|CC0|public domain|PD-US|PD-NASA", caption, re.I))
     if approved:
-        desc = (desc[:240] + "\nPhoto: " + caption)[:900]
+        credit = caption + " · Preview resized for social sharing. " + " ".join(page.credit_links)
+        # Never cut the credit or license details out of the card.
+        if len(credit) > 800:
+            approved = False
+        else:
+            desc = desc[:max(0, 900 - len(credit) - 2)] + "\n" + credit
     return {"uri": uri, "title": title, "description": desc[:900]}, image if approved else None
+
+def prepare_thumbnail(image):
+    if not image:
+        return None
+    data, mime = request(image, limit=12000000)
+    if mime not in ("image/jpeg", "image/png", "image/webp"):
+        raise ValueError("unexpected image MIME")
+    # Runner-provided ImageMagick, bounded input, output and execution time.
+    # Strip metadata and retain aspect ratio; no additional dependencies.
+    command = shutil.which("magick") or shutil.which("convert")
+    if not command:
+        raise ValueError("ImageMagick unavailable")
+    fmt = {"image/jpeg":"jpeg", "image/png":"png", "image/webp":"webp"}[mime]
+    out = subprocess.run([command, "-limit", "memory", "128MiB", "-limit", "map", "256MiB",
+                          fmt+":-", "-auto-orient", "-strip", "-resize", "1000x1000>", "-quality", "82", "jpeg:-"],
+                         input=data, capture_output=True, timeout=25, check=True).stdout
+    if not out or len(out) > 1000000:
+        raise ValueError("thumbnail exceeds safe size")
+    return out
 
 def existing(pds, token, story):
     try:
@@ -204,19 +234,27 @@ def main(mode):
     if not todo:
         print("All remaining stories already shared manually.")
         return
+    if mode == "check":
+        ready = 0
+        for story in todo:
+            _, image = make_card(story)
+            try:
+                thumb = prepare_thumbnail(image)
+            except (HTTPFailure, ValueError, subprocess.SubprocessError):
+                thumb = None
+            ready += bool(thumb)
+            print("Verified live story:", story["slug"], "thumbnail ready:", bool(thumb))
+        print(f"DRY RUN: {len(todo)} cards checked; {ready} thumbnails ready; no post created.")
+        return
     s = todo[0]
     card, image = make_card(s)
-    print("Verified live story:", s["slug"], "licensed preview:", bool(image))
-    if mode == "check":
-        print("DRY RUN: authentication, feed, duplicate check and card verified; no post created.")
-        return
     if image:
         try:
-            data, mime = request(image, limit=1000000)
-            if mime in ("image/jpeg", "image/png", "image/webp"):
+            thumb = prepare_thumbnail(image)
+            if thumb:
                 card["thumb"] = rpc(pds, "com.atproto.repo.uploadBlob",
-                                    token=token, raw=data, mime=mime)["blob"]
-        except (HTTPFailure, ValueError, KeyError):
+                                    token=token, raw=thumb, mime="image/jpeg")["blob"]
+        except (HTTPFailure, ValueError, KeyError, subprocess.SubprocessError):
             print("Thumbnail unavailable; using link card without image.")
     title = card["title"]
     if len(title) > 290:
