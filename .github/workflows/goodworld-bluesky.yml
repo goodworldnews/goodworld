@@ -25,10 +25,14 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Install pinned image processor
+        run: |
+          python3 -m venv /tmp/goodworld-bluesky-venv
+          /tmp/goodworld-bluesky-venv/bin/pip install --disable-pip-version-check --only-binary=:all: --no-deps -r promotion/bluesky-requirements.txt
       - name: Check Python syntax
-        run: python3 -m py_compile promotion/bluesky_publish.py
+        run: /tmp/goodworld-bluesky-venv/bin/python -m py_compile promotion/bluesky_publish.py
       - name: Validate or publish one live article
         env:
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
           MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'check' }}
-        run: python3 promotion/bluesky_publish.py --mode "$MODE"
+        run: /tmp/goodworld-bluesky-venv/bin/python promotion/bluesky_publish.py --mode "$MODE"

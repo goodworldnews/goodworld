@@ -5,11 +5,11 @@ import datetime as dt
 import email.utils
 import hashlib
 import html
+import io
 import json
 import os
 import re
-import shutil
-import subprocess
+import warnings
 import sys
 import urllib.error
 import urllib.parse
@@ -154,18 +154,20 @@ def prepare_thumbnail(image):
     data, mime = request(image, limit=12000000)
     if mime not in ("image/jpeg", "image/png", "image/webp"):
         raise ValueError("unexpected image MIME")
-    # Runner-provided ImageMagick, bounded input, output and execution time.
-    # Strip metadata and retain aspect ratio; no additional dependencies.
-    command = shutil.which("magick") or shutil.which("convert")
-    if not command:
-        raise ValueError("ImageMagick unavailable")
-    fmt = {"image/jpeg":"jpeg", "image/png":"png", "image/webp":"webp"}[mime]
-    out = subprocess.run([command, "-limit", "memory", "128MiB", "-limit", "map", "256MiB",
-                          fmt+":-", "-auto-orient", "-strip", "-resize", "1000x1000>", "-quality", "82", "jpeg:-"],
-                         input=data, capture_output=True, timeout=25, check=True).stdout
-    if not out or len(out) > 1000000:
+    from PIL import Image, ImageOps
+    Image.MAX_IMAGE_PIXELS = 40000000
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", Image.DecompressionBombWarning)
+        with Image.open(io.BytesIO(data), formats=["JPEG", "PNG", "WEBP"]) as im:
+            img = ImageOps.exif_transpose(im).convert("RGB")
+            img.thumbnail((1000, 1000), Image.Resampling.LANCZOS)
+            out = io.BytesIO()
+            img.save(out, format="JPEG", quality=82, optimize=True)
+    data = out.getvalue()
+    if not data or len(data) > 1000000:
         raise ValueError("thumbnail exceeds safe size")
-    return out
+    return data
+
 
 def existing(pds, token, story):
     try:
@@ -240,10 +242,11 @@ def main(mode):
             _, image = make_card(story)
             try:
                 thumb = prepare_thumbnail(image)
-            except (HTTPFailure, ValueError, subprocess.SubprocessError):
+            except Exception as e:
+                print("Thumbnail diagnostic:", type(e).__name__, str(e) if isinstance(e,(HTTPFailure,ValueError)) else "image processing failed")
                 thumb = None
             ready += bool(thumb)
-            print("Verified live story:", story["slug"], "thumbnail ready:", bool(thumb))
+            print("Verified live story:", story["slug"], "eligible image:", bool(image), "thumbnail ready:", bool(thumb))
         print(f"DRY RUN: {len(todo)} cards checked; {ready} thumbnails ready; no post created.")
         return
     s = todo[0]
@@ -254,7 +257,7 @@ def main(mode):
             if thumb:
                 card["thumb"] = rpc(pds, "com.atproto.repo.uploadBlob",
                                     token=token, raw=thumb, mime="image/jpeg")["blob"]
-        except (HTTPFailure, ValueError, KeyError, subprocess.SubprocessError):
+        except Exception:
             print("Thumbnail unavailable; using link card without image.")
     title = card["title"]
     if len(title) > 290:
