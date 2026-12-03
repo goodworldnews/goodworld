@@ -71,7 +71,10 @@ def audit():
             edits={}
         def complete(s):
             e=edits.get(s["slug"],{})
-            return (e.get("source_title")==s["title"] and all(isinstance(e.get(k),str) and len(e[k].strip())>=10 for k in ("title","summary","body")))
+            return (isinstance(e,dict) and e.get("source_title")==s["title"]
+                    and all(k not in e or e[k]==s[field]
+                            for k,field in (("source_summary","summary"),("source_body","body")))
+                    and all(isinstance(e.get(k),str) and len(e[k].strip())>=10 for k in ("title","summary","body")))
         editorial[language]={"today_complete":sum(complete(s) for s in latest),
             "today_missing":[s["slug"] for s in latest if not complete(s)],
             "archive_complete":sum(complete(s) for s in feed),
