@@ -9,6 +9,9 @@ on:
         description: 'Publish one actual current-day article'
         type: boolean
         default: false
+  schedule:
+    - cron: '37 10-22 * * *'
+      timezone: Europe/Bratislava
 permissions:
   contents: read
 concurrency:
