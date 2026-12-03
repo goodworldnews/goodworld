@@ -672,6 +672,8 @@ async function applyEditorialOverrides(rows){
    const source=bySlug.get(slug);
    let existing=source&&base.stories[source.id];
    if(!source||edit.source_title!==source.title||
+      (Object.hasOwn(edit,"source_summary") && edit.source_summary!==source.summary)||
+      (Object.hasOwn(edit,"source_body") && edit.source_body!==source.body)||
       (existing && (existing.original_title!==source.title||
        existing.original_summary!==source.summary||
        existing.original_body!==source.body))){stale++;continue}
