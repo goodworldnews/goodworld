@@ -1,0 +1,34 @@
+name: GoodWorld Bluesky distribution
+on:
+  push:
+    branches: [main]
+    paths: ['promotion/bluesky_publish.py', '.github/workflows/goodworld-bluesky.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish one real current-day story instead of checking only'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 10-22 * * *'
+      timezone: Europe/Bratislava
+permissions:
+  contents: read
+concurrency:
+  group: goodworld-bluesky
+  cancel-in-progress: false
+jobs:
+  distribute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check Python syntax
+        run: python3 -m py_compile promotion/bluesky_publish.py
+      - name: Validate or publish one live article
+        env:
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'check' }}
+        run: python3 promotion/bluesky_publish.py --mode "$MODE"
