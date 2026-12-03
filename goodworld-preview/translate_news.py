@@ -114,6 +114,28 @@ def trans(model,value):
         out.append(" ".join(result))
     return "\n".join(out)
 
+def valid_translation(entry, source):
+    """The same validity contract for planning, checkpointing and publishing."""
+    return isinstance(entry,dict) and all(
+        isinstance(entry.get(k),str) and entry[k].strip() and
+        entry.get("original_"+k)==source.get(k)
+        for k in ("title","summary","body")
+    ) and entry["body"].strip().casefold()!=source["body"].strip().casefold()
+
+
+def pending_for_language(language, feed):
+    """Read-only preflight: avoid installing a model when nothing needs work."""
+    target=OUT/(language+".json")
+    try:
+        doc=json.loads(target.read_text("utf-8"))
+        entries=doc.get("stories",{})
+        if not isinstance(entries,dict): entries={}
+    except (OSError,ValueError,TypeError,AttributeError):
+        entries={}
+    published_ids={s["id"] for s in feed}
+    return sum(not valid_translation(entries.get(s["id"]),s) for s in feed)+len(set(entries)-published_ids)
+
+
 def translate_language(language,feed):
     OUT.mkdir(parents=True,exist_ok=True)
     target=OUT/(language+".json")
@@ -129,11 +151,7 @@ def translate_language(language,feed):
     removed=len(set(entries)-published_ids)
     entries={story_id:value for story_id,value in entries.items()
              if story_id in published_ids}
-    new=[s for s in feed if not isinstance(entries.get(s["id"]),dict)
-        or any(not isinstance(entries[s["id"]].get(k),str) or not entries[s["id"]][k].strip() for k in ("title","summary","body"))
-        or entries[s["id"]].get("original_title")!=s.get("title")
-        or entries[s["id"]].get("original_summary")!=s.get("summary")
-        or entries[s["id"]].get("original_body")!=s.get("body")]
+    new=[s for s in feed if not valid_translation(entries.get(s["id"]),s)]
     if not new and not removed:
         print(language,": already translated",len(entries),"published stories",flush=True)
         return 0
@@ -188,6 +206,9 @@ def translate_language(language,feed):
 def main():
     feed=get_public_feed()
     if not feed:raise RuntimeError("Public feed is empty; refusing to erase translations")
+    if len(sys.argv)==3 and sys.argv[1]=="--needs-work" and sys.argv[2] in TARGETS:
+        print("true" if pending_for_language(sys.argv[2],feed) else "false")
+        return
     print("Public verified stories:",len(feed),flush=True)
     failures=[]
     languages=(sys.argv[1],) if len(sys.argv)==2 and sys.argv[1] in TARGETS else TARGETS
