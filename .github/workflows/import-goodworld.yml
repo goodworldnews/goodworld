@@ -1,0 +1,37 @@
+name: Import GoodWorld snapshot
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-goodworld.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Import and verify exact source snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone https://github.com/goodworldnews/goodworld.git target
+          git clone --no-checkout https://github.com/behappyprep/Salesboard.git source
+          git -C source checkout --detach 337f1ee915a30101c8e031f5fb42a063505bdc8f
+          mkdir -p target/supabase/functions
+          cp -a source/goodworld-preview target/
+          cp -a source/supabase/GOODWORLD_JOY_PIPELINE.md target/supabase/
+          cp -a source/supabase/functions/goodworld-joy-ai-review target/supabase/functions/
+          diff -qr source/goodworld-preview target/goodworld-preview
+          diff -q source/supabase/GOODWORLD_JOY_PIPELINE.md target/supabase/GOODWORLD_JOY_PIPELINE.md
+          diff -qr source/supabase/functions/goodworld-joy-ai-review target/supabase/functions/goodworld-joy-ai-review
+          cd target
+          git config user.name "GoodWorld migration"
+          git config user.email "goodworldeditorial@gmail.com"
+          git add -f goodworld-preview supabase/GOODWORLD_JOY_PIPELINE.md supabase/functions/goodworld-joy-ai-review
+          git diff --cached --stat
+          if ! git diff --cached --quiet; then
+            git commit -m "Import verified GoodWorld source snapshot"
+            git push origin main
+          fi
