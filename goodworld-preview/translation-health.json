@@ -1,11 +1,11 @@
 {
-  "local_date": "2026-12-03",
-  "today_published": 7,
-  "today_editorial_complete": 70,
-  "today_editorial_expected": 70,
+  "local_date": "2026-12-04",
+  "today_published": 0,
+  "today_editorial_complete": 0,
+  "today_editorial_expected": 0,
   "editorial_queue": {
     "ru": {
-      "today_complete": 7,
+      "today_complete": 0,
       "today_missing": [],
       "archive_complete": 71,
       "archive_missing": [
@@ -70,7 +70,7 @@
       ]
     },
     "es": {
-      "today_complete": 7,
+      "today_complete": 0,
       "today_missing": [],
       "archive_complete": 71,
       "archive_missing": [
@@ -135,7 +135,7 @@
       ]
     },
     "fr": {
-      "today_complete": 7,
+      "today_complete": 0,
       "today_missing": [],
       "archive_complete": 71,
       "archive_missing": [
@@ -200,7 +200,7 @@
       ]
     },
     "pt": {
-      "today_complete": 7,
+      "today_complete": 0,
       "today_missing": [],
       "archive_complete": 71,
       "archive_missing": [
@@ -265,7 +265,7 @@
       ]
     },
     "zh": {
-      "today_complete": 7,
+      "today_complete": 0,
       "today_missing": [],
       "archive_complete": 71,
       "archive_missing": [
@@ -330,7 +330,7 @@
       ]
     },
     "hi": {
-      "today_complete": 7,
+      "today_complete": 0,
       "today_missing": [],
       "archive_complete": 71,
       "archive_missing": [
@@ -395,7 +395,7 @@
       ]
     },
     "ar": {
-      "today_complete": 7,
+      "today_complete": 0,
       "today_missing": [],
       "archive_complete": 72,
       "archive_missing": [
@@ -459,7 +459,7 @@
       ]
     },
     "bn": {
-      "today_complete": 7,
+      "today_complete": 0,
       "today_missing": [],
       "archive_complete": 71,
       "archive_missing": [
@@ -524,7 +524,7 @@
       ]
     },
     "id": {
-      "today_complete": 7,
+      "today_complete": 0,
       "today_missing": [],
       "archive_complete": 71,
       "archive_missing": [
@@ -589,7 +589,7 @@
       ]
     },
     "ur": {
-      "today_complete": 7,
+      "today_complete": 0,
       "today_missing": [],
       "archive_complete": 71,
       "archive_missing": [
@@ -654,7 +654,7 @@
       ]
     }
   },
-  "checked_at": "2026-12-03T22:55:37.043839+00:00",
+  "checked_at": "2026-12-03T23:17:26.616312+00:00",
   "published_stories": 129,
   "target_languages": 48,
   "technically_complete_languages": 48,
