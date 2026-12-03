@@ -61,14 +61,23 @@ def resilient_translate(language, text, infer, depth=0):
     """Recover rejected segments without accepting partial or invalid output.
     Bound recursion and alternate decoding so bad articles cannot loop forever.
     """
+    # A standalone source URL is an immutable reference, not English prose.
+    if re.fullmatch(r"https?://[^\s<>]+", text.strip()):
+        return text.strip()
     try:
         return validate(language, text, infer(text, False))
     except TranslationValidationError:
         parts = split_for_recovery(text) if depth < 2 else None
         if parts:
-            result = " ".join(resilient_translate(language, part, infer, depth+1)
-                              for part in parts)
-            return validate(language, text, result)
+            try:
+                result = " ".join(resilient_translate(language, part, infer, depth+1)
+                                  for part in parts)
+                return validate(language, text, result)
+            except TranslationValidationError:
+                # A short fragment may be ambiguous without its context. Retry
+                # the original segment with alternate decoding rather than
+                # losing the entire article or accepting an invalid fragment.
+                pass
         return validate(language, text, infer(text, True))
 
 
