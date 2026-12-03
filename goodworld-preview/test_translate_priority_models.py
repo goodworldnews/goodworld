@@ -40,5 +40,18 @@ class RecoveryTests(unittest.TestCase):
             resilient_translate("hy", "The researchers independently confirmed the results of the study.",
                                 lambda text, retry: "This is still a different English sentence.")
 
+    def test_failed_split_retries_full_segment(self):
+        source = "The research team carefully examined the evidence. The results were confirmed in a second independent study."
+        expected = "Istraživački tim je pažljivo ispitao dokaze. Rezultati su potvrđeni u drugoj nezavisnoj studiji."
+        def infer(text, retry):
+            return expected if text == source and retry else ""
+        self.assertEqual(resilient_translate("bs", source, infer), expected)
+
+    def test_standalone_url_preserved_without_inference(self):
+        source = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+        def infer(text, retry):
+            self.fail("An immutable source URL must not be sent to inference")
+        self.assertEqual(resilient_translate("hy", source, infer), source)
+
 if __name__ == "__main__":
     unittest.main()
