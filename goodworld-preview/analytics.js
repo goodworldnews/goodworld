@@ -160,7 +160,7 @@
     document.querySelector(".site-footer")||
     document.querySelector(".feed-footer")||root;
   if(locationForControl!==root){
-    locationForControl.appendChild(document.createTextNode(" · "));
+    if(!locationForControl.classList.contains("menu-small"))locationForControl.appendChild(document.createTextNode(" · "));
     locationForControl.appendChild(settingsButton);
   }
   root.querySelector(".gw-consent-decline").addEventListener("click",()=>save("declined"));
