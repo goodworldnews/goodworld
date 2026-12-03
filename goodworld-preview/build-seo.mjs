@@ -217,7 +217,7 @@ function articleHtml(s,other){
    inLanguage:"en",isAccessibleForFree:true,isBasedOn:s.source_url,
    mainEntityOfPage:{"@type":"WebPage","@id":url},
    author:{"@type":"Organization",name:"GoodWorld Editorial",url:SITE+"/about.html"},
-   publisher:{"@type":"Organization",name:"GoodWorld",url:SITE},
+   publisher:{"@type":"Organization","@id":SITE+"/#organization",name:"GoodWorld",url:SITE,sameAs:["https://www.facebook.com/1511722615351347","https://www.instagram.com/goodworld.news.official/","https://www.threads.com/@goodworld.news.official","https://x.com/goodworld_news","https://bsky.app/profile/goodworldnews.bsky.social"]},
    citation:s.source_url,articleSection:s.category,
    isPartOf:{"@type":"WebSite",name:"GoodWorld",url:SITE},
    ...(preview?{image:[preview.url]}:{})
