@@ -10,7 +10,7 @@ function line(parent,label,val,cls){let r=node("div",null,"line");r.append(node(
 function metric(label,value,sub){let e=node("div",null,"metric");e.append(node("small",label),node("div",value,"value"),node("small",sub));return e}
 function bar(parent,n,total){let e=node("div",null,"progress"),s=node("span");s.style.width=Math.max(0,Math.min(100,total?n/total*100:0))+"%";e.append(s);parent.append(e)}
 let generation=0,timer=null;
-function hide(message){const setup=$("ga4setup");if(setup){setup.replaceChildren();delete setup.dataset.init}generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","runs"])$(id).replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
+function hide(message){const gscBox=$("gscsetup");if(gscBox){gscBox.replaceChildren();delete gscBox.dataset.init}if($("gsc"))$("gsc").replaceChildren();const setup=$("ga4setup");if(setup){setup.replaceChildren();delete setup.dataset.init}generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","runs"])$(id).replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
 function render(row){const m=row.metrics||{},r=m.reserve||[],sum=r.reduce((s,x)=>s+Number(x.ready||0),0),target=r.reduce((s,x)=>s+Number(x.target||0),0);
 $("updated").textContent="Данные базы: "+date(row.updated_at)+" · Вена · обновление каждые 5 минут";$("status").hidden=Date.now()-Date.parse(row.updated_at)<15*60000;$("status").textContent="Данные старше 15 минут. Проверьте обновление базы.";
 $("metrics").replaceChildren(metric("Всего новостей",fmt(m.published_total),"Опубликовано"),metric("Сегодня",fmt(m.published_today)+" / 7",fmt(m.published_categories_today)+" категорий"),metric("Готовый резерв",fmt(sum)+" / "+fmt(target),fmt(m.full_days)+" полных дней"),metric("Лайки",fmt(m.likes),"За всё время"),metric("Подтверждённые аккаунты",fmt(m.accounts),"Включая владельца"),metric("Онлайн (GA4)","—","Не подключено"),metric("Посетители за сутки","—","Не подключено"),metric("Донаты","—","Не подключено"));
@@ -78,7 +78,38 @@ async function ga4(g){
  }catch{if(g===generation)$("external").textContent="GA4: не удалось получить данные."}
 }
 
-async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;translations(g);ga4(g);if(!timer)timer=setInterval(refresh,60000)}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
+
+const GW_GSC_SCRIPT="// GoodWorld Search Console: append to existing GA4 Code.gs; uses existing GW_TOKEN.\nfunction installSearchConsole() {\n  syncGoodWorldSearchConsole();\n  ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='syncGoodWorldSearchConsole').forEach(t=>ScriptApp.deleteTrigger(t));\n  ScriptApp.newTrigger('syncGoodWorldSearchConsole').timeBased().everyDays(1).atHour(12).create();\n}\nfunction syncGoodWorldSearchConsole() {\n  const site='sc-domain:goodworld.news';\n  const dateAgo=n=>Utilities.formatDate(new Date(Date.now()-n*86400000),'America/Los_Angeles','yyyy-MM-dd');\n  const start=dateAgo(30),end=dateAgo(3);\n  const api='https://www.googleapis.com/webmasters/v3/sites/'+encodeURIComponent(site)+'/searchAnalytics/query';\n  function query(dimensions,limit) {\n    const response=UrlFetchApp.fetch(api,{method:'post',contentType:'application/json',\n      headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken()},\n      payload:JSON.stringify({startDate:start,endDate:end,type:'web',dataState:'final',dimensions,rowLimit:limit}),\n      muteHttpExceptions:true});\n    if(response.getResponseCode()!==200)throw Error('Search Console API '+response.getResponseCode()+': '+response.getContentText().slice(0,800));\n    return JSON.parse(response.getContentText()).rows||[];\n  }\n  const metrics=r=>({clicks:Number(r?.clicks||0),impressions:Number(r?.impressions||0),ctr:Number(r?.ctr||0),position:Number(r?.position||0)});\n  const total=metrics(query([],1)[0]);\n  const rows=(dimension,key,limit)=>query([dimension],limit).map(r=>({[key]:r.keys[0],...metrics(r)}));\n  const payload={site,start,end,total,daily:rows('date','date',28),queries:rows('query','query',20),pages:rows('page','page',20)};\n  const response=UrlFetchApp.fetch('https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-gsc-sync',{\n    method:'post',contentType:'application/json',headers:{'x-gw-sync-token':GW_TOKEN},payload:JSON.stringify(payload),muteHttpExceptions:true});\n  if(response.getResponseCode()!==200)throw Error('GoodWorld Search Console sync rejected: '+response.getResponseCode());\n  console.log('GoodWorld Search Console sync OK');\n}";
+function gscSetup(){
+ const e=$("gscsetup");if(!e||e.dataset.init==="yes")return;e.dataset.init="yes";
+ const details=node("details"),summary=node("summary","Подключить Google Search Console");details.append(summary);
+ details.append(node("p","Дополните существующий GoodWorld Analytics в Apps Script кодом ниже. Сохраните имеющийся GA4 код и GW_TOKEN. Для API потребуется разрешение webmasters.readonly в манифесте и включённый Search Console API в Google Cloud, если он ещё не включён.","muted"));
+ const ta=node("textarea");ta.value=GW_GSC_SCRIPT;ta.readOnly=true;ta.rows=8;ta.style.cssText="width:100%;margin:12px 0;background:#101827;color:#eff4fa;border:1px solid #2b384c;border-radius:8px;padding:10px;font:12px monospace";
+ const btn=node("button","Скопировать дополнение");btn.type="button";btn.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);btn.textContent="Скопировано"}catch{ta.select()}};
+ details.append(ta,btn);e.replaceChildren(details);
+}
+async function gsc(g){
+ try{
+ const {data,error}=await client.from("goodworld_gsc_dashboard").select("updated_at,metrics").maybeSingle();
+ if(g!==generation)return;if(error||!data)throw Error();gscSetup();
+ const e=$("gsc"),m=data.metrics||{};e.replaceChildren();
+ if(!data.updated_at||!m.total){e.append(node("p","Ожидается первая синхронизация Search Console.","muted"));return}
+ const stale=Date.now()-Date.parse(data.updated_at)>36*3600000;
+ const t=m.total;e.append(node("p",m.start+" – "+m.end+" · Google Web Search","muted"));
+ line(e,"Показы",fmt(t.impressions));line(e,"Клики",fmt(t.clicks));line(e,"CTR",(t.ctr*100).toLocaleString("ru-RU",{maximumFractionDigits:2})+"%");line(e,"Средняя позиция",t.impressions?t.position.toLocaleString("ru-RU",{maximumFractionDigits:1}):"—");
+ const graph=node("div",null,"chart gw-daily"),days=m.daily||[],max=Math.max(1,...days.map(x=>x.impressions));
+ e.append(node("h2","Показы по дням"));
+ const byDate=new Map(days.map(x=>[x.date,x]));
+ for(let i=0;i<28;i++){const d=new Date(Date.parse(m.start+"T12:00:00Z")+i*86400000).toISOString().slice(0,10),x=byDate.get(d),n=x?.impressions??0;const c=node("div",null,"barcol"),b=node("div",null,"bar");b.style.height=(n?Math.max(3,n/max*90):1)+"px";c.append(node("div",fmt(n)),b,node("div",d.slice(5)));graph.append(c)}e.append(graph);
+ for(const [label,key,items] of [["Поисковые запросы","query",m.queries],["Страницы из поиска","page",m.pages]]){
+ e.append(node("h2",label));if(!items?.length)e.append(node("p","Нет данных за период.","muted"));
+ for(const x of items||[]){const r=line(e,x[key],fmt(x.clicks)+" / "+fmt(x.impressions));r.style.overflowWrap="anywhere";r.lastChild.style.flexShrink="0"}
+ }
+ e.append(node("p","Клики / показы · обновлено "+date(data.updated_at)+(stale?" · данные устарели":"")+". Данные Google с задержкой, запросы могут быть неполными. Общее число проиндексированных страниц не предоставляется этим отчётом.","muted"));
+ }catch{if(g===generation)$("gsc").textContent="Search Console: не удалось получить данные."}
+}
+
+async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;translations(g);ga4(g);gsc(g);if(!timer)timer=setInterval(refresh,60000)}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
 if(!client){hide("Не удалось загрузить авторизацию.");return}
 $("form").addEventListener("submit",async e=>{e.preventDefault();$("loginStatus").textContent="Вход...";const b=$("form").querySelector("button");b.disabled=true;try{const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("password").value="";if(error){hide("Не удалось войти. Проверьте данные.");return}await refresh()}catch{hide("Ошибка соединения.")}finally{b.disabled=false}});
 $("refresh").addEventListener("click",refresh);$("logout").addEventListener("click",async()=>{hide("Вы вышли.");await client.auth.signOut({scope:"local"})});client.auth.onAuthStateChange((event,session)=>{if(!session)hide("");else setTimeout(refresh,0)});client.auth.getSession().then(({data})=>{if(data.session)refresh()});
