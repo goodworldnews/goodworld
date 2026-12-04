@@ -10,7 +10,7 @@ function line(parent,label,val,cls){let r=node("div",null,"line");r.append(node(
 function metric(label,value,sub){let e=node("div",null,"metric");e.append(node("small",label),node("div",value,"value"),node("small",sub));return e}
 function bar(parent,n,total){let e=node("div",null,"progress"),s=node("span");s.style.width=Math.max(0,Math.min(100,total?n/total*100:0))+"%";e.append(s);parent.append(e)}
 let generation=0,timer=null;
-function hide(message){generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","runs"])$(id).replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
+function hide(message){const setup=$("ga4setup");if(setup){setup.replaceChildren();delete setup.dataset.init}generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","runs"])$(id).replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
 function render(row){const m=row.metrics||{},r=m.reserve||[],sum=r.reduce((s,x)=>s+Number(x.ready||0),0),target=r.reduce((s,x)=>s+Number(x.target||0),0);
 $("updated").textContent="Данные базы: "+date(row.updated_at)+" · Вена · обновление каждые 5 минут";$("status").hidden=Date.now()-Date.parse(row.updated_at)<15*60000;$("status").textContent="Данные старше 15 минут. Проверьте обновление базы.";
 $("metrics").replaceChildren(metric("Всего новостей",fmt(m.published_total),"Опубликовано"),metric("Сегодня",fmt(m.published_today)+" / 7",fmt(m.published_categories_today)+" категорий"),metric("Готовый резерв",fmt(sum)+" / "+fmt(target),fmt(m.full_days)+" полных дней"),metric("Лайки",fmt(m.likes),"За всё время"),metric("Подтверждённые аккаунты",fmt(m.accounts),"Включая владельца"),metric("Онлайн (GA4)","—","Не подключено"),metric("Посетители за сутки","—","Не подключено"),metric("Донаты","—","Не подключено"));
@@ -24,7 +24,61 @@ e=$("work");e.replaceChildren();for(const x of m.work||[])line(e,labels[x.stage]
 e=$("runs");e.replaceChildren();for(const x of m.editorial_runs||[]){const tr=node("tr");for(const v of [date(x.started_at),x.outcome,fmt(x.new_text),fmt(x.new_ready),x.blocker||"—"])tr.append(node("td",v));e.append(tr)}
 }
 async function translations(g){try{const res=await fetch("/translation-health.json",{cache:"no-store"});if(!res.ok)throw Error();const t=await res.json();if(g!==generation)return;const e=$("translations");e.replaceChildren();line(e,"Языки с полным покрытием",fmt(t.technically_complete_languages)+" / "+fmt(t.target_languages));bar(e,t.technically_complete_languages,t.target_languages);line(e,"Отсутствующие / устаревшие",fmt(t.missing_or_stale_translations));line(e,"Редактура сегодня",fmt(t.today_editorial_complete)+" / "+fmt(t.today_editorial_expected));bar(e,t.today_editorial_complete,t.today_editorial_expected);e.append(node("p","Обновлено: "+date(t.checked_at)+" · машинные переводы не гарантируют редакционное качество.","muted"))}catch{if(g===generation)$("translations").textContent="Отчёт недоступен"}}
-async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;translations(g);if(!timer)timer=setInterval(refresh,60000)}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
+
+const GW_GA_SCRIPT="// GoodWorld GA4 sync. Private Google Apps Script only.\nconst GW_PROPERTY = 'properties/561555821';\nconst GW_ENDPOINT = 'https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-ga4-sync';\nconst GW_TOKEN = '__TOKEN__';\nfunction install() {\n  syncGoodWorldGA4();\n  ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='syncGoodWorldGA4').forEach(t=>ScriptApp.deleteTrigger(t));\n  ScriptApp.newTrigger('syncGoodWorldGA4').timeBased().everyMinutes(5).create();\n}\nfunction syncGoodWorldGA4() {\n  const lock=LockService.getScriptLock(); if(!lock.tryLock(1000))return;\n  try {\n    const metrics=['totalUsers','activeUsers','sessions','screenPageViews'];\n    const names=['users','active_users','sessions','views'];\n    const values=r=>Object.fromEntries(names.map((k,i)=>[k,Number(r?.metricValues?.[i]?.value||0)]));\n    const query=(start,end,dimensions=[],metricNames=metrics,extra={})=>AnalyticsData.Properties.runReport({\n      dateRanges:[{startDate:start,endDate:end}],metrics:metricNames.map(name=>({name})),\n      dimensions:dimensions.map(name=>({name})),...extra\n    },GW_PROPERTY);\n    const props=PropertiesService.getScriptProperties();\n    let core;\n    try{core=JSON.parse(props.getProperty('GW_CORE')||'null')}catch(e){}\n    const now=Date.now();\n    // Refresh realtime every five minutes; refresh core reports every 30 minutes.\n    if(!core||now-core.at>=30*60*1000||new Date(core.at).getUTCDate()!==new Date(now).getUTCDate()){\n      const today=query('today','today');\n      const month=query('29daysAgo','today');\n      const daily=query('13daysAgo','today',['date'],metrics,{orderBys:[{dimension:{dimensionName:'date'}}]});\n      const geo=query('29daysAgo','today',['country'],['activeUsers'],{limit:20,orderBys:[{metric:{metricName:'activeUsers'},desc:true}]});\n      const share=query('6daysAgo','today',[],['eventCount'],{dimensionFilter:{filter:{fieldName:'eventName',stringFilter:{matchType:'EXACT',value:'share'}}}});\n      core={at:now,today:values(today.rows?.[0]),month:values(month.rows?.[0]),\n        daily:(daily.rows||[]).map(r=>({date:r.dimensionValues[0].value.replace(/^(....)(..)(..)$/,'$1-$2-$3'),...values(r)})),\n        countries:(geo.rows||[]).map(r=>({country:r.dimensionValues[0].value,active_users:Number(r.metricValues[0].value)})),\n        shares:Number(share.rows?.[0]?.metricValues?.[0]?.value||0)};\n      props.setProperty('GW_CORE',JSON.stringify(core));\n    }\n    const live=AnalyticsData.Properties.runRealtimeReport({metrics:[{name:'activeUsers'}]},GW_PROPERTY);\n    const response=UrlFetchApp.fetch(GW_ENDPOINT,{method:'post',contentType:'application/json',headers:{'x-gw-sync-token':GW_TOKEN},payload:JSON.stringify({property_id:'561555821',realtime_users:Number(live.rows?.[0]?.metricValues?.[0]?.value||0),...core}),muteHttpExceptions:true});\n    if(response.getResponseCode()!==200)throw Error('GoodWorld sync rejected: '+response.getResponseCode());\n    console.log('GoodWorld GA4 sync OK');\n  } finally {lock.releaseLock()}\n}";
+let pairingBusy=false;
+function ga4Setup(row){
+ let e=$("ga4setup");if(!e||e.dataset.init==="yes")return;
+ e.dataset.init="yes";
+ const note=node("p",row.ingest_token_hash?"Ключ уже создан. Новый ключ заменит предыдущий.":"Для подключения GA4 создайте защищённый ключ и установите скрипт Google.","muted");
+ const btn=node("button",row.ingest_token_hash?"Заменить ключ и получить скрипт":"Получить скрипт для GA4");btn.type="button";
+ const result=node("div");e.replaceChildren(note,btn,result);
+ btn.onclick=async()=>{
+  if(pairingBusy)return;
+  if(row.ingest_token_hash&&!confirm("Заменить ключ? Предыдущий скрипт перестанет синхронизировать данные."))return;
+  pairingBusy=true;btn.disabled=true;result.replaceChildren();
+  try{
+   const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token))),b=>b.toString(16).padStart(2,"0")).join("");
+   const {data:sessionData}=await client.auth.getSession();if(!sessionData?.session)throw Error();
+   const {data,error}=await client.from("goodworld_ga4_dashboard").update({ingest_token_hash:hash}).eq("owner_id",sessionData.session.user.id).select("owner_id").single();
+   if(error||!data)throw Error();
+   row.ingest_token_hash=hash;btn.textContent="Заменить ключ и получить скрипт";
+   const ta=node("textarea");ta.value=GW_GA_SCRIPT.replace("__TOKEN__",token);ta.readOnly=true;ta.rows=8;ta.style.cssText="width:100%;margin:12px 0;background:#101827;color:#eff4fa;border:1px solid #2b384c;border-radius:8px;padding:10px;font:12px monospace";
+   const copy=node("button","Скопировать весь скрипт");copy.type="button";copy.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);copy.textContent="Скопировано"}catch{ta.select()}};
+   const a=node("a","Открыть Google Apps Script");a.href="https://script.google.com/";a.target="_blank";a.rel="noopener noreferrer";
+   result.append(node("p","Скопируйте скрипт в новый частный проект Google Apps Script, добавьте сервис Google Analytics Data API, затем запустите install и разрешите доступ. Не публикуйте этот скрипт и не передавайте ключ.","muted"),ta,copy,node("p"),a);
+  }catch{result.textContent="Не удалось создать ключ. Проверьте авторизацию."}finally{pairingBusy=false;btn.disabled=false}
+ };
+}
+async function ga4(g){
+ try{
+  const {data,error}=await client.from("goodworld_ga4_dashboard").select("updated_at,metrics,ingest_token_hash").maybeSingle();
+  if(g!==generation)return;if(error||!data)throw Error();
+  ga4Setup(data);
+  const m=data.metrics||{},e=$("external");
+  if(!data.updated_at||!m.today){e.replaceChildren(node("p","GA4: ожидается первая синхронизация.","muted"));line(e,"Пожертвования","—");line(e,"Расходы","—");return}
+  const stale=Date.now()-Date.parse(data.updated_at)>15*60000;
+  const cards=$("metrics").children;
+  cards[5]?.replaceWith(metric("Активные за 30 минут",fmt(m.realtime_users),stale?"Данные устарели":"GA4 Realtime"));
+  cards[6]?.replaceWith(metric("Посетители сегодня",fmt(m.today.users),"GA4 · текущий день"));
+  e.replaceChildren();
+  line(e,"Уникальные посетители за 30 дней",fmt(m.month.users));
+  bar(e,m.month.users,1000000);
+  line(e,"Сессии сегодня",fmt(m.today.sessions));
+  line(e,"Просмотры сегодня",fmt(m.today.views));
+  line(e,"Просмотры за 30 дней",fmt(m.month.views));
+  line(e,"События Share за 7 дней",fmt(m.shares));
+  e.append(node("h2","География за 30 дней"));for(const c of m.countries||[])line(e,c.country,fmt(c.active_users));
+  e.append(node("h2","Посетители по дням"));
+  const ch=node("div",null,"chart"),peak=Math.max(1,...(m.daily||[]).map(x=>x.users));
+  for(const x of m.daily||[]){const c=node("div",null,"barcol"),b=node("div",null,"bar");b.style.height=Math.max(2,x.users/peak*100)+"px";c.append(node("div",fmt(x.users)),b,node("div",x.date.slice(5)));ch.append(c)}e.append(ch);
+  line(e,"Пожертвования","—");line(e,"Расходы","—");
+  e.append(node("p","GA4: "+date(data.updated_at)+(stale?" · данные устарели":"")+" · учитывается аналитика с согласием, включая тестовые визиты. Исторические отчёты GA4 могут обновляться с задержкой.","muted"));
+ }catch{if(g===generation)$("external").textContent="GA4: не удалось получить данные."}
+}
+
+async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;translations(g);ga4(g);if(!timer)timer=setInterval(refresh,60000)}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
 if(!client){hide("Не удалось загрузить авторизацию.");return}
 $("form").addEventListener("submit",async e=>{e.preventDefault();$("loginStatus").textContent="Вход...";const b=$("form").querySelector("button");b.disabled=true;try{const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("password").value="";if(error){hide("Не удалось войти. Проверьте данные.");return}await refresh()}catch{hide("Ошибка соединения.")}finally{b.disabled=false}});
 $("refresh").addEventListener("click",refresh);$("logout").addEventListener("click",async()=>{hide("Вы вышли.");await client.auth.signOut({scope:"local"})});client.auth.onAuthStateChange((event,session)=>{if(!session)hide("");else setTimeout(refresh,0)});client.auth.getSession().then(({data})=>{if(data.session)refresh()});
