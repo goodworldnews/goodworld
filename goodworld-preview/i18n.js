@@ -930,8 +930,64 @@
  const currentParam=new URLSearchParams(location.search).get("lang");
  const pathLanguage=/^\/([a-z]{2,3})\/$/.exec(location.pathname)?.[1]||null;
  function stored(){try{return localStorage.getItem("goodworld:language")}catch{return null}}
- const browserLang=(navigator.language||"en").toLowerCase().split("-")[0];
- lang=supported.has(pathLanguage)?pathLanguage:supported.has(currentParam)?currentParam:supported.has(stored())?stored():supported.has(browserLang)?browserLang:"en";
+ // Approximate geography from the device's IANA time zone, without a network
+ // geolocation service or permission prompt. Never override an explicit URL
+ // or a language the reader selected. Ambiguous zones use browser preferences.
+ function browserCode(value){
+  const code=String(value||"").toLowerCase().split(/[-_]/)[0];
+  return code==="no"||code==="nn"?"nb":code==="iw"?"he":code;
+ }
+ function geographicLanguage(zone, preferences){
+  const z=String(zone||"");
+  const groups={
+   de:["Europe/Vienna","Europe/Berlin","Europe/Busingen","Europe/Luxembourg"],
+   sk:["Europe/Bratislava"],cs:["Europe/Prague"],pl:["Europe/Warsaw"],
+   fr:["Europe/Paris","Europe/Monaco"],it:["Europe/Rome","Europe/San_Marino","Europe/Vatican"],
+   es:["Europe/Madrid","Africa/Ceuta","Atlantic/Canary"],
+   pt:["Europe/Lisbon","Atlantic/Madeira","Atlantic/Azores","America/Sao_Paulo","America/Bahia","America/Belem","America/Fortaleza","America/Recife","America/Maceio","America/Araguaina","America/Cuiaba","America/Campo_Grande","America/Porto_Velho","America/Boa_Vista","America/Manaus","America/Eirunepe","America/Rio_Branco","America/Noronha","Africa/Luanda"],
+   nl:["Europe/Amsterdam"],da:["Europe/Copenhagen"],nb:["Europe/Oslo"],
+   sv:["Europe/Stockholm"],fi:["Europe/Helsinki","Europe/Mariehamn"],
+   is:["Atlantic/Reykjavik"],et:["Europe/Tallinn"],lv:["Europe/Riga"],lt:["Europe/Vilnius"],
+   uk:["Europe/Kyiv","Europe/Kiev","Europe/Uzhgorod","Europe/Zaporozhye"],
+   ro:["Europe/Bucharest","Europe/Chisinau"],hu:["Europe/Budapest"],
+   bg:["Europe/Sofia"],hr:["Europe/Zagreb"],sl:["Europe/Ljubljana"],bs:["Europe/Sarajevo"],
+   sr:["Europe/Belgrade"],cnr:["Europe/Podgorica"],mk:["Europe/Skopje"],sq:["Europe/Tirane"],
+   el:["Europe/Athens","Asia/Nicosia","Europe/Nicosia"],mt:["Europe/Malta"],
+   tr:["Europe/Istanbul","Asia/Istanbul"],be:["Europe/Minsk"],ka:["Asia/Tbilisi"],
+   hy:["Asia/Yerevan"],az:["Asia/Baku"],ja:["Asia/Tokyo"],ko:["Asia/Seoul","Asia/Pyongyang"],
+   zh:["Asia/Shanghai","Asia/Chongqing","Asia/Chungking","Asia/Harbin","Asia/Chongqing","Asia/Urumqi","Asia/Taipei","Asia/Hong_Kong","Asia/Macau","Asia/Macao","PRC"],
+   hi:["Asia/Kolkata","Asia/Calcutta"],bn:["Asia/Dhaka","Asia/Dacca"],ur:["Asia/Karachi"],
+   id:["Asia/Jakarta","Asia/Pontianak","Asia/Makassar","Asia/Jayapura"],
+   ar:["Asia/Riyadh","Asia/Dubai","Asia/Abu_Dhabi","Asia/Qatar","Asia/Bahrain","Asia/Kuwait","Asia/Muscat","Asia/Aden","Asia/Baghdad","Asia/Amman","Asia/Damascus","Asia/Beirut","Asia/Gaza","Asia/Hebron","Africa/Cairo","Africa/Algiers","Africa/Tunis","Africa/Tripoli","Africa/Casablanca","Africa/El_Aaiun","Africa/Khartoum"],
+   en:["Europe/London","Europe/Belfast","Europe/Guernsey","Europe/Jersey","Europe/Isle_of_Man","America/New_York","America/Chicago","America/Denver","America/Los_Angeles","America/Phoenix","America/Detroit","America/Indiana/Indianapolis","America/Anchorage","Pacific/Honolulu","Pacific/Auckland","Pacific/Chatham","Australia/Sydney","Australia/Melbourne","Australia/Brisbane","Australia/Perth","Australia/Adelaide","Australia/Darwin","Australia/Hobart","Africa/Lagos","Africa/Nairobi","Africa/Accra","Africa/Johannesburg"]
+  };
+  const multilingual={
+   "Europe/Zurich":["de","fr","it"],"Europe/Brussels":["nl","fr","de"],
+   "Europe/Dublin":["en","ga"],"Europe/Madrid":["es","ca","eu","gl"],
+   "Europe/Prague":["cs","sk"],"Europe/Belgrade":["sr","hr","bs","cnr","mk","sl"],
+   "Europe/Minsk":["be","ru"],"Europe/Chisinau":["ro","ru"],
+   "Europe/Malta":["mt","en"],"Europe/Helsinki":["fi","sv"],
+   "Asia/Nicosia":["el","tr"],"Europe/Nicosia":["el","tr"],
+   "Asia/Singapore":["en","zh"],"America/Toronto":["en","fr"],
+   "America/Montreal":["fr","en"],"America/Vancouver":["en","fr"],
+   "America/Edmonton":["en","fr"],"America/Winnipeg":["en","fr"],
+   "America/Halifax":["en","fr"],"America/St_Johns":["en","fr"]
+  };
+  const preferred=preferences.map(browserCode);
+  if(multilingual[z])return preferred.find(code=>multilingual[z].includes(code))||multilingual[z][0];
+  for(const [code,zones] of Object.entries(groups))if(zones.includes(z))return code;
+  if(/^Europe\/(Moscow|Kaliningrad|Samara|Kirov|Volgograd|Astrakhan|Saratov|Ulyanovsk)$/.test(z)||/^Asia\/(Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Krasnoyarsk|Irkutsk|Yakutsk|Vladivostok|Magadan|Sakhalin|Kamchatka|Anadyr|Chita|Srednekolymsk|Ust-Nera|Khandyga|Novokuznetsk)$/.test(z))return "ru";
+  if(/^America\/(Argentina\/|Mexico_City$|Cancun$|Merida$|Monterrey$|Matamoros$|Mazatlan$|Chihuahua$|Ojinaga$|Ciudad_Juarez$|Hermosillo$|Tijuana$|Bahia_Banderas$|Bogota$|Lima$|Santiago$|Punta_Arenas$|Asuncion$|Montevideo$|La_Paz$|Guayaquil$|Caracas$|Panama$|Costa_Rica$|Guatemala$|El_Salvador$|Tegucigalpa$|Managua$|Havana$|Santo_Domingo$|Puerto_Rico$)/.test(z)||z==="Pacific/Galapagos")return "es";
+  return null;
+ }
+ const browserPreferences=Array.from(navigator.languages||[]);
+ if(navigator.language&&!browserPreferences.includes(navigator.language))browserPreferences.unshift(navigator.language);
+ const browserLang=browserPreferences.map(browserCode).find(code=>supported.has(code))||"en";
+ let zone="";
+ try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch{}
+ const inferredLang=geographicLanguage(zone,browserPreferences);
+ const savedLang=stored();
+ lang=supported.has(pathLanguage)?pathLanguage:supported.has(currentParam)?currentParam:supported.has(savedLang)?savedLang:supported.has(inferredLang)?inferredLang:browserLang;
  function getLang(){return lang}
  function nativeLocale(){return LANGS.find(x=>x[0]===lang)?.[2]||"en-US"}
  function direction(){return ["ar","ur","yi"].includes(lang)?"rtl":"ltr"}
