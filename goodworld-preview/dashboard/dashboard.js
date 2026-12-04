@@ -10,7 +10,7 @@ function line(parent,label,val,cls){let r=node("div",null,"line");r.append(node(
 function metric(label,value,sub){let e=node("div",null,"metric");e.append(node("small",label),node("div",value,"value"),node("small",sub));return e}
 function bar(parent,n,total){let e=node("div",null,"progress"),s=node("span");s.style.width=Math.max(0,Math.min(100,total?n/total*100:0))+"%";e.append(s);parent.append(e)}
 let generation=0,timer=null;
-function hide(message){const gscBox=$("gscsetup");if(gscBox){gscBox.replaceChildren();delete gscBox.dataset.init}if($("gsc"))$("gsc").replaceChildren();const setup=$("ga4setup");if(setup){setup.replaceChildren();delete setup.dataset.init}generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","runs"])$(id).replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
+function hide(message){const pp=$("paypalsetup");if(pp){pp.replaceChildren();delete pp.dataset.init}if($("paypal"))$("paypal").replaceChildren();const gscBox=$("gscsetup");if(gscBox){gscBox.replaceChildren();delete gscBox.dataset.init}if($("gsc"))$("gsc").replaceChildren();const setup=$("ga4setup");if(setup){setup.replaceChildren();delete setup.dataset.init}generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","runs"])$(id).replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
 function render(row){const m=row.metrics||{},r=m.reserve||[],sum=r.reduce((s,x)=>s+Number(x.ready||0),0),target=r.reduce((s,x)=>s+Number(x.target||0),0);
 $("updated").textContent="Данные базы: "+date(row.updated_at)+" · Вена · обновление каждые 5 минут";$("status").hidden=Date.now()-Date.parse(row.updated_at)<15*60000;$("status").textContent="Данные старше 15 минут. Проверьте обновление базы.";
 $("metrics").replaceChildren(metric("Всего новостей",fmt(m.published_total),"Опубликовано"),metric("Сегодня",fmt(m.published_today)+" / 7",fmt(m.published_categories_today)+" категорий"),metric("Готовый резерв",fmt(sum)+" / "+fmt(target),fmt(m.full_days)+" полных дней"),metric("Лайки",fmt(m.likes),"За всё время"),metric("Подтверждённые аккаунты",fmt(m.accounts),"Включая владельца"),metric("Онлайн (GA4)","—","Не подключено"),metric("Посетители за сутки","—","Не подключено"),metric("Донаты","—","Не подключено"));
@@ -57,7 +57,7 @@ async function ga4(g){
   if(g!==generation)return;if(error||!data)throw Error();
   ga4Setup(data);
   const m=data.metrics||{},e=$("external");
-  if(!data.updated_at||!m.today){e.replaceChildren(node("p","GA4: ожидается первая синхронизация.","muted"));line(e,"Пожертвования","—");line(e,"Расходы","—");return}
+  if(!data.updated_at||!m.today){e.replaceChildren(node("p","GA4: ожидается первая синхронизация.","muted"));line(e,"Расходы","—");return}
   const stale=Date.now()-Date.parse(data.updated_at)>15*60000;
   const cards=$("metrics").children;
   cards[5]?.replaceWith(metric("Активные за 30 минут",fmt(m.realtime_users),stale?"Данные устарели":"GA4 Realtime"));
@@ -73,7 +73,7 @@ async function ga4(g){
   e.append(node("h2","Посетители по дням"));
   const ch=node("div",null,"chart"),peak=Math.max(1,...(m.daily||[]).map(x=>x.users));
   for(const x of m.daily||[]){const c=node("div",null,"barcol"),b=node("div",null,"bar");b.style.height=Math.max(2,x.users/peak*100)+"px";c.append(node("div",fmt(x.users)),b,node("div",x.date.slice(5)));ch.append(c)}e.append(ch);
-  line(e,"Пожертвования","—");line(e,"Расходы","—");
+  line(e,"Расходы","—");
   e.append(node("p","GA4: "+date(data.updated_at)+(stale?" · данные устарели":"")+" · учитывается аналитика с согласием, включая тестовые визиты. Исторические отчёты GA4 могут обновляться с задержкой.","muted"));
  }catch{if(g===generation)$("external").textContent="GA4: не удалось получить данные."}
 }
@@ -109,7 +109,37 @@ async function gsc(g){
  }catch{if(g===generation)$("gsc").textContent="Search Console: не удалось получить данные."}
 }
 
-async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;translations(g);ga4(g);gsc(g);if(!timer)timer=setInterval(refresh,60000)}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
+
+const GW_PAYPAL_SCRIPT="// GoodWorld PayPal reporting only. Append to existing Code.gs.\nfunction installPayPal() {\n  syncGoodWorldPayPal();\n  ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='syncGoodWorldPayPal').forEach(t=>ScriptApp.deleteTrigger(t));\n  ScriptApp.newTrigger('syncGoodWorldPayPal').timeBased().everyHours(1).create();\n}\nfunction syncGoodWorldPayPal() {\n  const props=PropertiesService.getScriptProperties();\n  const id=props.getProperty('PAYPAL_CLIENT_ID'),secret=props.getProperty('PAYPAL_CLIENT_SECRET');\n  if(!id||!secret)throw Error('Missing PayPal script properties');\n  const base='https://api-m.paypal.com';\n  const tokenRes=UrlFetchApp.fetch(base+'/v1/oauth2/token',{\n    method:'post',headers:{Authorization:'Basic '+Utilities.base64Encode(id+':'+secret)},\n    contentType:'application/x-www-form-urlencoded',payload:'grant_type=client_credentials',muteHttpExceptions:true});\n  if(tokenRes.getResponseCode()!==200)throw Error('PayPal authorization HTTP '+tokenRes.getResponseCode());\n  const access=JSON.parse(tokenRes.getContentText()).access_token;\n  if(!access)throw Error('No PayPal access token');\n  const start=new Date('2026-11-01T00:00:00Z'),end=new Date();\n  const buckets=new Map(),seen=new Set();\n  const iso=d=>d.toISOString().replace(/\\.\\d{3}Z$/,'Z');\n  const headers={Authorization:'Bearer '+access};\n  for(let from=new Date(start);from<end;){\n    const to=new Date(Math.min(end.getTime(),from.getTime()+30*86400000-1000));\n    let pages=1;\n    for(let page=1;page<=pages;page++){\n      if(page>1000)throw Error('PayPal report exceeds page limit');\n      const q={start_date:iso(from),end_date:iso(to),transaction_type:'T0013',transaction_status:'S',fields:'transaction_info',page_size:500,page:page,balance_affecting_records:'Y'};\n      const qs=Object.entries(q).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');\n      const res=UrlFetchApp.fetch(base+'/v1/reporting/transactions?'+qs,{headers,muteHttpExceptions:true});\n      if(res.getResponseCode()!==200)throw Error('PayPal Transaction Search HTTP '+res.getResponseCode()+' (check permission and activation)');\n      const data=JSON.parse(res.getContentText());\n      if(!Array.isArray(data.transaction_details))throw Error('Invalid PayPal report');\n      pages=Number(data.total_pages||1);\n      if(!Number.isInteger(pages)||pages<0)throw Error('Invalid PayPal pagination');\n      for(const row of data.transaction_details){\n        const t=row.transaction_info||{},a=t.transaction_amount||{},fee=t.fee_amount;\n        if(t.transaction_event_code!=='T0013'||t.transaction_status!=='S')continue;\n        const amount=Number(a.value);\n        if(!Number.isFinite(amount))throw Error('Invalid donation amount');\n        if(amount<=0)continue;\n        if(!t.transaction_id||!(/^[A-Z]{3}$/).test(a.currency_code))throw Error('Missing donation identifier or currency');\n        const key=t.transaction_id+'|'+a.currency_code;\n        if(seen.has(key))continue;\n        seen.add(key);\n        if(fee&&fee.currency_code!==a.currency_code)throw Error('Different fee currency; manual reconciliation required');\n        const charge=fee?Math.abs(Number(fee.value)):0;\n        if(!Number.isFinite(charge))throw Error('Invalid PayPal fee');\n        const b=buckets.get(a.currency_code)||{currency:a.currency_code,count:0,gross:0,fees:0,net:0};\n        b.count++;b.gross+=amount;b.fees+=charge;buckets.set(a.currency_code,b);\n      }\n    }\n    from=new Date(to.getTime()+1000);\n  }\n  const round=n=>Math.round(n*1e6)/1e6;\n  const currencies=Array.from(buckets.values()).map(b=>({...b,gross:round(b.gross),fees:round(b.fees),net:round(b.gross-b.fees)}));\n  const result=UrlFetchApp.fetch('https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-paypal-sync',{\n    method:'post',contentType:'application/json',headers:{'x-gw-sync-token':GW_TOKEN},\n    payload:JSON.stringify({scope:'account_donation_payments',start:iso(start).slice(0,10),end:iso(end).slice(0,10),currencies}),muteHttpExceptions:true});\n  if(result.getResponseCode()!==200)throw Error('GoodWorld PayPal sync rejected: '+result.getResponseCode());\n  console.log('GoodWorld PayPal sync OK');\n}";
+function paypalSetup(){
+ const e=$("paypalsetup");if(!e||e.dataset.init==="yes")return;e.dataset.init="yes";
+ const details=node("details"),summary=node("summary","Подключить PayPal");details.append(summary);
+ details.append(node("p","Добавьте PAYPAL_CLIENT_ID и PAYPAL_CLIENT_SECRET в Script Properties существующего GoodWorld Analytics, затем вставьте код ниже в конец Code.gs и запустите installPayPal. Не публикуйте секреты.","muted"));
+ const ta=node("textarea");ta.value=GW_PAYPAL_SCRIPT;ta.readOnly=true;ta.rows=8;ta.style.cssText="width:100%;margin:12px 0;background:#101827;color:#eff4fa;border:1px solid #2b384c;border-radius:8px;padding:10px;font:12px monospace";
+ const btn=node("button","Скопировать дополнение PayPal");btn.type="button";btn.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);btn.textContent="Скопировано"}catch{ta.select()}};
+ details.append(ta,btn);e.replaceChildren(details);
+}
+async function paypal(g){
+ try{
+ const {data,error}=await client.from("goodworld_paypal_dashboard").select("updated_at,metrics").maybeSingle();
+ if(g!==generation)return;if(error||!data)throw Error();paypalSetup();
+ const e=$("paypal"),m=data.metrics||{};e.replaceChildren();
+ if(!data.updated_at||!Array.isArray(m.currencies)){e.append(node("p","Ожидается первая синхронизация PayPal.","muted"));return}
+ const stale=Date.now()-Date.parse(data.updated_at)>3*3600000;
+ const count=m.currencies.reduce((s,c)=>s+c.count,0);
+ $("metrics").children[7]?.replaceWith(metric("Пожертвования PayPal",fmt(count),stale?"Данные устарели":"Входящие T0013"));
+ e.append(node("p",m.start+" – "+m.end+" · PayPal · UTC","muted"));
+ line(e,"Количество платежей",fmt(count));
+ if(!count)e.append(node("p","За указанный период входящих завершённых пожертвований T0013 не найдено.","muted"));
+ for(const c of m.currencies){
+ const money=n=>new Intl.NumberFormat("ru-RU",{style:"currency",currency:c.currency}).format(n);
+ e.append(node("h2",c.currency));line(e,"Поступления до комиссий",money(c.gross));line(e,"Комиссии платежей",money(c.fees));line(e,"После комиссий",money(c.net));line(e,"Платежи",fmt(c.count));
+ }
+ e.append(node("p","Обновлено: "+date(data.updated_at)+(stale?" · данные устарели":"")+". Все входящие пожертвования T0013 данного PayPal-аккаунта. Не подтверждена принадлежность каждого платежа GoodWorld. Возвраты, чарджбэки и отдельные комиссии не вычитаются; это не баланс счёта. Отчёт PayPal может запаздывать.","muted"));
+ }catch{if(g===generation)$("paypal").textContent="PayPal: не удалось получить данные."}
+}
+
+async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;translations(g);ga4(g);gsc(g);paypal(g);if(!timer)timer=setInterval(refresh,60000)}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
 if(!client){hide("Не удалось загрузить авторизацию.");return}
 $("form").addEventListener("submit",async e=>{e.preventDefault();$("loginStatus").textContent="Вход...";const b=$("form").querySelector("button");b.disabled=true;try{const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("password").value="";if(error){hide("Не удалось войти. Проверьте данные.");return}await refresh()}catch{hide("Ошибка соединения.")}finally{b.disabled=false}});
 $("refresh").addEventListener("click",refresh);$("logout").addEventListener("click",async()=>{hide("Вы вышли.");await client.auth.signOut({scope:"local"})});client.auth.onAuthStateChange((event,session)=>{if(!session)hide("");else setTimeout(refresh,0)});client.auth.getSession().then(({data})=>{if(data.session)refresh()});
