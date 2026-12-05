@@ -1,0 +1,30 @@
+name: GoodWorld promotion metrics
+on:
+  push:
+    branches: [main]
+    paths: ['promotion/promotion_metrics.py', '.github/workflows/goodworld-promotion-metrics.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '52 * * * *'
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+concurrency:
+  group: goodworld-promotion-metrics
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate code
+        run: python3 -m py_compile promotion/promotion_metrics.py
+      - name: Sync private metrics
+        env:
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 promotion/promotion_metrics.py

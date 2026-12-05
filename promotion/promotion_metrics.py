@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Read-only social analytics, privately delivered to GoodWorld's owner dashboard."""
+import datetime as dt
+import json
+import os
+import re
+import urllib.parse as u
+from bluesky_publish import request, rpc, HTTPFailure, TZ, DID
+from facebook_publish import graph, PAGE
+
+NOW = dt.datetime.now(TZ)
+DAY = NOW.date()
+START = dt.datetime.combine(DAY-dt.timedelta(days=29), dt.time.min, TZ)
+SLUG = re.compile(r"https://www\.goodworld\.news/stories/(news-[a-z0-9-]+)\.html(?:[?#][^\s]*)?")
+ENDPOINT = "https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-promotion-sync"
+AUDIENCE = "https://www.goodworld.news/promotion-sync"
+
+def num(x):
+    return x if type(x) is int and 0 <= x <= 10**12 else None
+
+def local_day(s):
+    return dt.datetime.fromisoformat(s.replace("Z","+00:00")).astimezone(TZ).date()
+
+def story_slug(s):
+    match = SLUG.search(s or "")
+    return match.group(1) if match else None
+
+def total(rows, key):
+    values = [r.get(key) for r in rows]
+    return sum(values) if all(v is not None for v in values) else None
+
+def metrics(channel, followers, rows, partial=None):
+    rows = [r for r in rows if START.date() <= r["day"] <= DAY]
+    top = sorted(rows,key=lambda r:sum(r.get(k) or 0 for k in ("likes","comments","shares")),reverse=True)[:5]
+    return dict(channel=channel,state="partial" if partial or followers is None or any(total(rows,k) is None for k in ("likes","comments","shares")) else "ok",
+        error_code=partial,followers=followers,posts_today=sum(r["day"]==DAY for r in rows),
+        posts_7d=sum(r["day"]>=DAY-dt.timedelta(days=6) for r in rows),posts_30d=len(rows),
+        likes_30d=total(rows,"likes"),comments_30d=total(rows,"comments"),shares_30d=total(rows,"shares"),
+        reach_30d=None,top=[{k:r[k] for k in ("slug","title","likes","comments","shares")} for r in top])
+
+def bluesky():
+    base="https://public.api.bsky.app"
+    profile=rpc(base,"app.bsky.actor.getProfile",params={"actor":DID})
+    if profile.get("did")!=DID: raise ValueError("Wrong Bluesky identity")
+    rows=[]; seen=set(); cursor=None
+    for _ in range(20):
+        q={"actor":DID,"filter":"posts_no_replies","limit":100}
+        if cursor:q["cursor"]=cursor
+        feed=rpc(base,"app.bsky.feed.getAuthorFeed",params=q)
+        items=feed["feed"]
+        for item in items:
+            p=item["post"]; r=p["record"]
+            if p.get("author",{}).get("did")!=DID or p.get("uri") in seen:continue
+            seen.add(p.get("uri"))
+            day=local_day(r["createdAt"])
+            external=r.get("embed",{}).get("external",{})
+            slug=story_slug(external.get("uri",""))
+            if not slug or day<START.date():continue
+            rows.append(dict(day=day,slug=slug,title=str(external.get("title",""))[:250],likes=num(p.get("likeCount")),comments=num(p.get("replyCount")),shares=num(p.get("repostCount"))))
+        cursor=feed.get("cursor")
+        if not cursor or not items:break
+        if all(local_day(item["post"]["record"]["createdAt"])<START.date() for item in items):break
+    else: raise ValueError("Bluesky pagination limit")
+    return metrics("bluesky",num(profile.get("followersCount")),rows)
+
+def facebook():
+    token=os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN","").strip()
+    if not token:raise ValueError("Missing Facebook token")
+    identity=graph("me",token,{"fields":"id,name"})
+    if identity.get("id")!=PAGE:raise ValueError("Wrong Facebook Page")
+    followers=None; partial=None
+    try:
+        followers=num(graph(PAGE,token,{"fields":"followers_count"}).get("followers_count"))
+    except (RuntimeError, ValueError):
+        partial="Follower count unavailable"
+    def posts(detailed):
+        fields="id,message,created_time,is_published,permalink_url"
+        if detailed:fields+=",reactions.limit(0).summary(true),comments.limit(0).summary(true),shares"
+        q={"fields":fields,"since":int(START.timestamp()),"limit":100}
+        result=[]
+        for _ in range(10):
+            data=graph(PAGE+"/published_posts",token,q)
+            result.extend(data["data"])
+            paging=data.get("paging",{})
+            if not paging.get("next"):return result
+            cursor=paging.get("cursors",{}).get("after")
+            if not cursor:raise ValueError("Incomplete Facebook pagination")
+            q["after"]=cursor
+        raise ValueError("Facebook pagination limit")
+    try:
+        records=posts(True); detailed=True
+    except (RuntimeError, ValueError):
+        records=posts(False); detailed=False;partial="Engagement unavailable"
+    rows=[];seen=set()
+    for p in records:
+        if p.get("id") in seen:continue
+        seen.add(p.get("id"))
+        slug=story_slug(p.get("message",""))
+        if not slug or p.get("is_published") is False:continue
+        rows.append(dict(day=local_day(p["created_time"]),slug=slug,title=p.get("message","").split("\n",1)[0][:250],
+            likes=num(p.get("reactions",{}).get("summary",{}).get("total_count")) if detailed else None,
+            comments=num(p.get("comments",{}).get("summary",{}).get("total_count")) if detailed else None,
+            shares=num(p.get("shares",{}).get("count")) if detailed else None))
+    result=metrics("facebook",followers,rows,partial)
+    if not detailed:
+        for key in ("likes_30d","comments_30d","shares_30d"):result[key]=None
+    return result
+
+def safe_error(exc):
+    if isinstance(exc,HTTPFailure):return "HTTP "+str(exc.status)
+    if isinstance(exc,RuntimeError) and re.fullmatch(r"Meta HTTP \d+; code \d+; subcode \d+",str(exc)):return str(exc)
+    if isinstance(exc,ValueError) and re.fullmatch(r"[A-Za-z0-9 ]{1,100}",str(exc)):return str(exc)
+    return type(exc).__name__
+
+def workflow(channel):
+    url="https://api.github.com/repos/goodworldnews/goodworld/actions/workflows/goodworld-"+channel+".yml/runs?event=schedule&per_page=1"
+    try:
+        data=json.loads(request(url,token=os.environ["GITHUB_TOKEN"])[0])
+        r=data["workflow_runs"][0]
+        return dict(workflow_status=r.get("conclusion") or r.get("status"),workflow_run_id=r.get("id"),workflow_at=r.get("updated_at"))
+    except Exception:return dict(workflow_status=None)
+
+def main():
+    channels=[]
+    for channel,fn in [("bluesky",bluesky),("facebook",facebook)]:
+        try:result=fn()
+        except Exception as exc:result=dict(channel=channel,state="error",error_code=safe_error(exc))
+        result.update(workflow(channel))
+        channels.append(result)
+    # Use a short-lived GitHub OIDC token, never persist or print credentials.
+    url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+    url+=("&" if "?" in url else "?")+u.urlencode({"audience":AUDIENCE})
+    oidc=json.loads(request(url,token=os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])[0])["value"]
+    out=json.loads(request(ENDPOINT,payload={"channels":channels},token=oidc)[0])
+    if not out.get("ok"):raise RuntimeError("Promotion snapshot not acknowledged")
+    print("Private promotion snapshot saved:",", ".join(x["channel"]+"="+x["state"] for x in channels))
+
+if __name__=="__main__":
+    try: main()
+    except Exception as exc:
+        print("Promotion sync failed:",safe_error(exc))
+        raise SystemExit(1)
