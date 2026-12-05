@@ -1,6 +1,6 @@
 {
   "language": "id",
-  "updated_at": "2026-12-03T17:06:46.708Z",
+  "updated_at": "2026-12-05T10:15:00Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -467,6 +467,12 @@
       "title": "Wahana Dragonfly NASA mendapat tujuh kamera untuk menjelajahi Titan",
       "summary": "Pada November 2026, para insinyur memasang dan menguji sistem tujuh kamera DragonCam pada wahana bersayap putar Dragonfly milik NASA, sebuah tonggak penting yang telah diselesaikan menuju penjelajahan Titan, satelit Saturnus.",
       "body": "Wahana penjelajah robotik Dragonfly milik NASA telah mengambil langkah penting menuju misi masa depannya ke Titan, satelit Saturnus. Para insinyur di Laboratorium Fisika Terapan Universitas Johns Hopkins, Maryland, memasang sistem pencitraan DragonCam yang terdiri atas tujuh kamera. Wahana itu pun dapat mulai menguji cara mengamati dunia yang jauh tersebut.\n\nNASA mengumumkan tonggak tersebut pada 24 November 2026. Rangkaian kamera mencakup perangkat navigasi, pengambilan gambar panorama, dan pencitraan ilmiah jarak dekat. Perangkat pencitraan mikroskopis beresolusi tinggi pada akhirnya akan membantu ilmuwan memeriksa material di permukaan Titan. Instrumen dibuat dan diuji agar dapat bekerja bersama dalam kondisi menantang yang diperkirakan selama misi.\n\nPada 9 November, tidak lama setelah pemasangan, Dragonfly mengambil gambar uji di dalam laboratorium. Gambar tersebut berwarna kekuningan karena sistem kamera mendeteksi cahaya dengan cara berbeda dari mata manusia. Keberhasilan uji itu menunjukkan bahwa kamera dan sambungannya bekerja sesuai rencana.\n\nTitan adalah satelit terbesar Saturnus, dengan atmosfer tebal serta danau dan sungai metana dan etana cair di permukaannya. Dragonfly dirancang untuk terbang dari satu lokasi ke lokasi lain guna menyelidiki kimia organik dan lingkungan yang mungkin mendukung proses prebiotik kompleks.\n\nWahana itu belum meninggalkan Bumi dan belum ada foto Titan yang diambil Dragonfly. Pencapaian saat ini adalah penyelesaian dan pengujian seperangkat instrumen ilmiah penting. Hal itu membawa rencana penerbangan berani di atas permukaan dunia lain selangkah lebih dekat pada kenyataan."
+    },
+    "news-89bc8d6f1a9b447180af53804c8cfcb3": {
+      "source_title": "Oscar the sea turtle returns to Biscayne Bay after rescue and surgery",
+      "title": "Penyu laut Oscar kembali ke Teluk Biscayne setelah diselamatkan dan menjalani operasi",
+      "summary": "Pembersihan sampah laut berujung pada penyelamatan seekor penyu hijau yang mendapat perawatan untuk cedera akibat tali pancing dan tumor. Oscar kembali ke alam liar pada Februari 2026.",
+      "body": "Pada musim panas 2025, kegiatan pembersihan di Taman Nasional Biscayne berubah menjadi operasi penyelamatan satwa liar ketika tim yang mengangkat perangkap ikan terbengkalai menemukan seekor penyu hijau terjerat alat tangkap. Penyu yang diberi nama Oscar itu dibawa untuk mendapatkan perawatan. Dokter hewan di Zoo Miami mengangkat tali pancing yang tertanam di jaringan tubuhnya dan menangani tumor melalui pembedahan, masalah kesehatan kedua yang ditemukan selama rehabilitasi. Setelah dinyatakan layak dilepasliarkan oleh dokter hewan, Oscar dikembalikan ke Teluk Biscayne pada Februari 2026 dengan bantuan ahli satwa liar taman nasional. NOAA melaporkan pemulihannya pada 31 Maret. Penyelamatan ini menunjukkan bagaimana pembersihan alat tangkap yang dibuang dapat melindungi satwa laut, sementara kerja sama antara tim lapangan dan dokter hewan dapat memberi satwa yang terluka kesempatan lain untuk hidup di habitat alaminya."
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "language": "es",
-  "updated_at": "2026-12-03T17:06:46.695Z",
+  "updated_at": "2026-12-05T10:15:00Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -467,6 +467,12 @@
       "title": "La sonda Dragonfly de la NASA recibe siete cámaras para explorar Titán",
       "summary": "En noviembre de 2026, ingenieros instalaron y probaron el conjunto de siete cámaras DragonCam en la aeronave de rotor Dragonfly de la NASA, un importante hito ya completado en la preparación de la exploración de Titán, luna de Saturno.",
       "body": "El explorador robótico Dragonfly de la NASA ha dado un paso importante hacia su futura misión a Titán, luna de Saturno. Ingenieros del Laboratorio de Física Aplicada de la Universidad Johns Hopkins, en Maryland, instalaron su sistema de siete cámaras DragonCam, lo que permitió comenzar a probar cómo verá la aeronave ese mundo lejano.\n\nLa NASA anunció el hito el 24 de noviembre de 2026. El conjunto incluye equipos de navegación, vistas panorámicas e imágenes científicas de primer plano. Una cámara microscópica de alta resolución ayudará en el futuro a estudiar materiales de la superficie de Titán. Los instrumentos se fabricaron y probaron para funcionar conjuntamente en las difíciles condiciones previstas para la misión.\n\nEl 9 de noviembre, poco después de la instalación, Dragonfly captó imágenes de prueba dentro del laboratorio. Tenían un tono amarillo porque el sistema de cámaras detecta la luz de forma diferente al ojo humano. La prueba exitosa demostró que las cámaras y sus conexiones funcionaban según lo previsto.\n\nTitán es la mayor luna de Saturno, con una atmósfera densa y lagos y ríos de metano y etano líquidos en su superficie. Dragonfly está diseñado para volar entre distintos lugares e investigar la química orgánica y los entornos que podrían favorecer procesos prebióticos complejos.\n\nLa aeronave aún no ha salido de la Tierra y todavía no existen imágenes de Titán captadas por Dragonfly. El logro consiste en haber completado y probado un conjunto fundamental de instrumentos científicos. Acerca a la realidad el futuro y audaz vuelo sobre la superficie de otro mundo."
+    },
+    "news-89bc8d6f1a9b447180af53804c8cfcb3": {
+      "source_title": "Oscar the sea turtle returns to Biscayne Bay after rescue and surgery",
+      "title": "La tortuga marina Oscar regresa a la bahía de Biscayne tras su rescate y una operación",
+      "summary": "Una limpieza de residuos marinos permitió rescatar a una tortuga verde cuyo tratamiento veterinario abordó tanto las lesiones causadas por un sedal como unos tumores. Oscar volvió a la naturaleza en febrero de 2026.",
+      "body": "En el verano de 2025, una jornada de limpieza en el Parque Nacional Biscayne se convirtió en una operación de rescate cuando un equipo que retiraba trampas de pesca abandonadas encontró una tortuga verde atrapada en aparejos de pesca. El animal, llamado Oscar, quedó al cuidado de especialistas. Los veterinarios del Zoo Miami retiraron el sedal incrustado y trataron quirúrgicamente los tumores, un segundo problema de salud detectado durante la rehabilitación. Tras recibir el visto bueno veterinario, Oscar fue devuelto a la bahía de Biscayne en febrero de 2026 con ayuda de los especialistas en fauna del parque nacional. La NOAA informó de su recuperación el 31 de marzo. El rescate muestra cómo retirar equipos de pesca desechados ayuda a proteger la fauna marina y cómo la colaboración entre los equipos de campo y los veterinarios puede dar a los animales heridos otra oportunidad de vivir en su hábitat natural."
     }
   }
 }

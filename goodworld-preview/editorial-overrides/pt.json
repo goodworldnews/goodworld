@@ -1,6 +1,6 @@
 {
   "language": "pt",
-  "updated_at": "2026-12-03T17:06:46.697Z",
+  "updated_at": "2026-12-05T10:15:00Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -467,6 +467,12 @@
       "title": "Dragonfly, explorador da NASA, recebe sete câmeras para estudar Titã",
       "summary": "Em novembro de 2026, engenheiros instalaram e testaram o conjunto de sete câmeras DragonCam na aeronave de asas rotativas Dragonfly da NASA, concluindo uma etapa importante rumo à exploração de Titã, lua de Saturno.",
       "body": "O explorador robótico Dragonfly da NASA deu um passo importante rumo à futura missão a Titã, lua de Saturno. Engenheiros do Laboratório de Física Aplicada da Universidade Johns Hopkins, em Maryland, instalaram seu sistema de imagem DragonCam, formado por sete câmeras. A aeronave pôde começar a testar como enxergará esse mundo distante.\n\nA NASA anunciou a conquista em 24 de novembro de 2026. O conjunto inclui equipamentos de navegação, imagens panorâmicas e imagens científicas de perto. Um sistema de imagem microscópica de alta resolução ajudará futuramente os cientistas a examinar materiais da superfície de Titã. Os instrumentos foram construídos e testados para funcionar em conjunto nas condições desafiadoras previstas para a missão.\n\nEm 9 de novembro, pouco depois da instalação, Dragonfly registrou imagens de teste dentro do laboratório. Elas tinham um tom amarelado porque as câmeras detectam a luz de forma diferente dos olhos humanos. O teste bem-sucedido mostrou que as câmeras e suas conexões funcionavam conforme o planejado.\n\nTitã é a maior lua de Saturno, com atmosfera densa e lagos e rios de metano e etano líquidos na superfície. Dragonfly foi projetado para voar entre diferentes locais e investigar a química orgânica e ambientes que podem favorecer processos prebióticos complexos.\n\nA aeronave ainda não saiu da Terra e não existem imagens de Titã feitas por Dragonfly. A conquista foi concluir e testar um conjunto fundamental de instrumentos científicos. Ela aproxima da realidade um futuro voo ousado pela superfície de outro mundo."
+    },
+    "news-89bc8d6f1a9b447180af53804c8cfcb3": {
+      "source_title": "Oscar the sea turtle returns to Biscayne Bay after rescue and surgery",
+      "title": "A tartaruga-marinha Oscar regressa à baía de Biscayne após resgate e cirurgia",
+      "summary": "Uma operação de limpeza de resíduos marinhos permitiu resgatar uma tartaruga-verde cujo tratamento veterinário incluiu lesões provocadas por linha de pesca e tumores. Oscar regressou à natureza em fevereiro de 2026.",
+      "body": "No verão de 2025, uma operação de limpeza no Parque Nacional de Biscayne transformou-se num resgate quando uma equipa que recolhia armadilhas de pesca abandonadas encontrou uma tartaruga-verde presa em artes de pesca. O animal, batizado Oscar, foi entregue aos cuidados de especialistas. Os veterinários do Zoo Miami removeram a linha incrustada nos tecidos e trataram cirurgicamente os tumores, um segundo problema de saúde descoberto durante a reabilitação. Após receber autorização dos veterinários, Oscar foi devolvido à baía de Biscayne em fevereiro de 2026, com a ajuda dos especialistas em fauna do parque nacional. A NOAA relatou a recuperação a 31 de março. O resgate mostra como a recolha de equipamentos de pesca descartados pode proteger a fauna marinha e como a cooperação entre equipas de campo e veterinários pode dar aos animais feridos outra oportunidade de viver no seu habitat natural."
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "language": "fr",
-  "updated_at": "2026-12-03T17:06:46.693Z",
+  "updated_at": "2026-12-05T10:15:00Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -467,6 +467,12 @@
       "title": "Dragonfly, l'explorateur de la NASA, reçoit sept caméras pour observer Titan",
       "summary": "En novembre 2026, des ingénieurs ont installé et testé les sept caméras DragonCam de l'aéronef à rotors Dragonfly de la NASA, une étape importante et achevée dans la préparation de l'exploration de Titan, lune de Saturne.",
       "body": "L'explorateur robotisé Dragonfly de la NASA a franchi une étape importante vers sa future mission sur Titan, lune de Saturne. Des ingénieurs du laboratoire de physique appliquée de l'université Johns Hopkins, dans le Maryland, ont installé son système d'imagerie DragonCam à sept caméras. L'aéronef a ainsi pu commencer à tester la manière dont il observera ce monde lointain.\n\nLa NASA a annoncé cette étape le 24 novembre 2026. Le système comprend des équipements de navigation, de prise de vues panoramiques et d'imagerie scientifique rapprochée. Un dispositif d'imagerie microscopique à haute résolution aidera à terme les scientifiques à examiner des matériaux de la surface de Titan. Les instruments ont été conçus et testés pour fonctionner ensemble dans les conditions difficiles attendues lors de la mission.\n\nLe 9 novembre, peu après l'installation, Dragonfly a pris des images d'essai à l'intérieur du laboratoire. Elles présentaient une teinte jaune, car les caméras détectent la lumière différemment des yeux humains. Cet essai réussi a montré que les caméras et leurs connexions fonctionnaient comme prévu.\n\nTitan est la plus grande lune de Saturne. Son atmosphère est épaisse et sa surface comporte des lacs et des rivières de méthane et d'éthane liquides. Dragonfly est conçu pour voler entre différents sites afin d'étudier la chimie organique et les environnements susceptibles de favoriser des processus prébiotiques complexes.\n\nL'aéronef n'a pas encore quitté la Terre et aucune image de Titan prise par Dragonfly n'existe à ce jour. La réussite consiste à avoir achevé et testé un ensemble essentiel d'instruments scientifiques. Elle rapproche de la réalité un futur vol audacieux à la surface d'un autre monde."
+    },
+    "news-89bc8d6f1a9b447180af53804c8cfcb3": {
+      "source_title": "Oscar the sea turtle returns to Biscayne Bay after rescue and surgery",
+      "title": "La tortue marine Oscar retrouve la baie de Biscayne après son sauvetage et une opération",
+      "summary": "Une opération de nettoyage des déchets marins a permis de secourir une tortue verte, soignée à la fois pour des blessures causées par un fil de pêche et pour des tumeurs. Oscar a retrouvé la vie sauvage en février 2026.",
+      "body": "À l’été 2025, une opération de nettoyage dans le parc national de Biscayne s’est transformée en sauvetage lorsqu’une équipe chargée de retirer des casiers de pêche abandonnés a découvert une tortue verte prise dans des engins de pêche. L’animal, baptisé Oscar, a été confié à des spécialistes. Les vétérinaires du Zoo Miami ont retiré le fil de pêche incrusté dans les tissus et traité chirurgicalement des tumeurs, une seconde menace pour sa santé découverte pendant sa réhabilitation. Après l’accord des vétérinaires, Oscar a été relâché dans la baie de Biscayne en février 2026 avec l’aide des spécialistes de la faune du parc national. La NOAA a relaté son rétablissement le 31 mars. Ce sauvetage montre que le retrait des engins de pêche abandonnés peut protéger la faune marine et que la coopération entre équipes de terrain et vétérinaires peut offrir aux animaux blessés une nouvelle chance dans leur habitat naturel."
     }
   }
 }
