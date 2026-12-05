@@ -10,7 +10,7 @@ function line(parent,label,val,cls){let r=node("div",null,"line");r.append(node(
 function metric(label,value,sub){let e=node("div",null,"metric");e.append(node("small",label),node("div",value,"value"),node("small",sub));return e}
 function bar(parent,n,total){let e=node("div",null,"progress"),s=node("span");s.style.width=Math.max(0,Math.min(100,total?n/total*100:0))+"%";e.append(s);parent.append(e)}
 let generation=0,timer=null;
-function hide(message){const pp=$("paypalsetup");if(pp){pp.replaceChildren();delete pp.dataset.init}if($("paypal"))$("paypal").replaceChildren();const gscBox=$("gscsetup");if(gscBox){gscBox.replaceChildren();delete gscBox.dataset.init}if($("gsc"))$("gsc").replaceChildren();const setup=$("ga4setup");if(setup){setup.replaceChildren();delete setup.dataset.init}generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","runs"])$(id).replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
+function hide(message){const pp=$("paypalsetup");if(pp){pp.replaceChildren();delete pp.dataset.init}if($("paypal"))$("paypal").replaceChildren();const gscBox=$("gscsetup");if(gscBox){gscBox.replaceChildren();delete gscBox.dataset.init}if($("gsc"))$("gsc").replaceChildren();const setup=$("ga4setup");if(setup){setup.replaceChildren();delete setup.dataset.init}if($("promotionsetup"))delete $("promotionsetup").dataset.init;generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","runs","promotion","promotionsetup"])$(id).replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
 function render(row){const m=row.metrics||{},r=m.reserve||[],sum=r.reduce((s,x)=>s+Number(x.ready||0),0),target=r.reduce((s,x)=>s+Number(x.target||0),0);
 $("updated").textContent="Данные базы: "+date(row.updated_at)+" · Вена · обновление каждые 5 минут";$("status").hidden=Date.now()-Date.parse(row.updated_at)<15*60000;$("status").textContent="Данные старше 15 минут. Проверьте обновление базы.";
 $("metrics").replaceChildren(metric("Всего новостей",fmt(m.published_total),"Опубликовано"),metric("Сегодня",fmt(m.published_today)+" / 7",fmt(m.published_categories_today)+" категорий"),metric("Готовый резерв",fmt(sum)+" / "+fmt(target),fmt(m.full_days)+" полных дней"),metric("Лайки",fmt(m.likes),"За всё время"),metric("Подтверждённые аккаунты",fmt(m.accounts),"Включая владельца"),metric("Онлайн (GA4)","—","Не подключено"),metric("Посетители за сутки","—","Не подключено"),metric("Донаты","—","Не подключено"));
@@ -139,7 +139,64 @@ async function paypal(g){
  }catch{if(g===generation)$("paypal").textContent="PayPal: не удалось получить данные."}
 }
 
-async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;translations(g);ga4(g);gsc(g);paypal(g);if(!timer)timer=setInterval(refresh,60000)}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
+
+const GW_PROMOTION_SCRIPT="// Append to existing private GoodWorld Analytics Code.gs. Uses GW_TOKEN and GW_PROPERTY.\nfunction installPromotionTraffic() {\n  syncGoodWorldPromotionTraffic();\n  ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='syncGoodWorldPromotionTraffic').forEach(t=>ScriptApp.deleteTrigger(t));\n  ScriptApp.newTrigger('syncGoodWorldPromotionTraffic').timeBased().everyHours(1).create();\n}\nfunction syncGoodWorldPromotionTraffic() {\n  const sources=['bluesky','facebook'];\n  const query=start=>{\n    const report=AnalyticsData.Properties.runReport({\n      dateRanges:[{startDate:start,endDate:'today'}],\n      dimensions:[{name:'sessionSource'},{name:'sessionMedium'}],\n      metrics:[{name:'sessions'},{name:'totalUsers'}],\n      dimensionFilter:{andGroup:{expressions:[\n        {filter:{fieldName:'sessionSource',inListFilter:{values:sources,caseSensitive:false}}},\n        {filter:{fieldName:'sessionMedium',stringFilter:{matchType:'EXACT',value:'social',caseSensitive:false}}}\n      ]}},limit:10\n    },GW_PROPERTY);\n    if(report.metadata?.subjectToThresholding||report.metadata?.dataLossFromOtherRow)throw Error('GA4 report may be incomplete');\n    const result=Object.fromEntries(sources.map(s=>[s,{sessions:0,users:0}]));\n    for(const row of report.rows||[]){\n      const source=row.dimensionValues[0].value.toLowerCase();\n      if(!result[source])continue;\n      result[source]={sessions:Number(row.metricValues[0].value),users:Number(row.metricValues[1].value)};\n    }\n    return result;\n  };\n  const payload={today:query('today'),last7:query('6daysAgo'),last30:query('29daysAgo')};\n  const r=UrlFetchApp.fetch('https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-promotion-sync',{\n    method:'post',contentType:'application/json',headers:{'x-gw-sync-token':GW_TOKEN},payload:JSON.stringify(payload),muteHttpExceptions:true});\n  if(r.getResponseCode()!==200)throw Error('GoodWorld promotion sync HTTP '+r.getResponseCode());\n  console.log('GoodWorld promotion traffic sync OK');\n}";
+function promotionSetup(){
+ const e=$("promotionsetup");if(e.dataset.init)return;e.dataset.init="yes";
+ const d=node("details"),s=node("summary","Подключить источники переходов GA4");d.append(s,node("p","Вставьте дополнение в конец существующего приватного Code.gs (GoodWorld Analytics), сохраните и запустите installPromotionTraffic. Не меняйте GW_TOKEN, существующие функции и разрешения.","muted"));
+ const ta=node("textarea");ta.value=GW_PROMOTION_SCRIPT;ta.readOnly=true;ta.rows=8;ta.style.cssText="width:100%;margin:12px 0;background:#101827;color:#eff4fa;border:1px solid #2b384c;border-radius:8px;padding:10px;font:12px monospace";
+ const b=node("button","Скопировать дополнение GA4");b.type="button";b.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);b.textContent="Скопировано"}catch{ta.select()}};
+ const a=node("a","Открыть Apps Script");a.href="https://script.google.com/";a.target="_blank";a.rel="noopener noreferrer";d.append(ta,b,node("p"),a);e.replaceChildren(d);
+}
+async function promotion(g){
+ const e=$("promotion");
+ try{
+ const {data,error}=await client.from("goodworld_promotion_daily").select("channel,day,updated_at,metrics").order("day",{ascending:false}).limit(100);
+ if(g!==generation)return;if(error)throw Error();
+ promotionSetup();e.replaceChildren();
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Vienna",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const dateAgo=n=>new Date(Date.parse(today+"T12:00:00Z")-n*86400000).toISOString().slice(0,10);
+ const traffic=data.find(x=>x.channel==="ga4");
+ const grid=node("div",null,"cols");
+ for(const [key,title,profile] of [["bluesky","Bluesky","https://bsky.app/profile/goodworldnews.bsky.social"],["facebook","Facebook","https://www.facebook.com/1511722615351347"]]){
+ const rows=data.filter(x=>x.channel===key),latest=rows[0],lastGood=rows.find(x=>x.metrics.state!=="error"),m=lastGood?.metrics||{},latestM=latest?.metrics||{};
+ const panel=node("div",null,"metric"),h=node("h2"),a=node("a",title);a.href=profile;a.target="_blank";a.rel="noopener noreferrer";h.append(a);panel.append(h);
+ const stale=!latest||Date.now()-Date.parse(latest.updated_at)>3*3600000;
+ const state=!latest?"Ожидается синхронизация":latestM.state==="error"?"Ошибка API":latestM.state==="partial"?"Часть метрик недоступна":"Данные получены";
+ line(panel,"Сбор данных",state,latestM.state==="ok"&&!stale?"ok":"warn");
+ if(latestM.error_code)panel.append(node("p",latestM.error_code,"warn"));
+ if(stale&&latest)panel.append(node("p","Последнее обновление старше 3 часов.","warn"));
+ if(lastGood&&latest!==lastGood)panel.append(node("p","Ниже последние доступные данные, не текущие.","muted"));
+ line(panel,"Подписчики",fmt(m.followers));
+ for(const n of [7,30]){
+ const prev=rows.find(x=>x.day===dateAgo(n)&&x.metrics.followers!=null);
+ const delta=lastGood?.day===today&&m.followers!=null&&prev?m.followers-prev.metrics.followers:null;
+ line(panel,"Рост подписчиков за "+n+" дней",delta===null?"—":(delta>0?"+":"")+fmt(delta));
+ }
+ line(panel,"Посты сегодня",lastGood?.day===today?fmt(m.posts_today)+" / 7":"—");
+ line(panel,"Посты за 7 / 30 дней",fmt(m.posts_7d)+" / "+fmt(m.posts_30d));
+ line(panel,key==="facebook"?"Реакции на посты за 30 дней":"Лайки на постах за 30 дней",fmt(m.likes_30d));
+ line(panel,"Комментарии / ответы",fmt(m.comments_30d));line(panel,"Репосты",fmt(m.shares_30d));line(panel,"Охват",fmt(m.reach_30d));
+ const tr=traffic?.metrics||{};
+ for(const [period,label] of [["today","Сессии GA4 сегодня"],["last7","Сессии GA4 за 7 дней"],["last30","Сессии GA4 за 30 дней"]]){
+ line(panel,label,traffic?.day===today?fmt(tr[period]?.[key]?.sessions):"—");
+ }
+ const status=latestM.workflow_status;const wr=line(panel,"Последний запуск публикации",status||"—",status==="success"?"ok":status==="failure"?"warn":"");
+ if(latestM.workflow_run_id){const link=node("a",status||"Открыть журнал");link.href="https://github.com/goodworldnews/goodworld/actions/runs/"+Number(latestM.workflow_run_id);link.target="_blank";link.rel="noopener noreferrer";wr.lastChild.replaceChildren(link);}
+ if(latestM.workflow_at)line(panel,"Время запуска",date(latestM.workflow_at));
+ panel.append(node("h2","Популярные новости"));
+ if(!m.top?.length)panel.append(node("p","Нет данных.","muted"));
+ for(const t of m.top||[]){const r=node("div",null,"line"),link=node("a",t.title||t.slug);link.href="/stories/"+encodeURIComponent(t.slug)+".html";r.append(link,node("span",[t.likes,t.comments,t.shares].map(fmt).join(" / ")));panel.append(r)}
+ panel.append(node("p","Реакции / комментарии / репосты. Текущие счётчики постов, опубликованных за последние 30 дней; охват доступен только при наличии соответствующего API. Снимок: "+date(lastGood?.updated_at),"muted"));
+ const points=rows.filter(x=>x.metrics.followers!=null&&x.day>=dateAgo(29)).slice().reverse();
+ if(points.length){panel.append(node("h2","Подписчики за 30 дней"));const chart=node("div",null,"chart gw-daily"),max=Math.max(1,...points.map(x=>x.metrics.followers));for(const p of points){const c=node("div",null,"barcol"),b=node("div",null,"bar");b.style.height=Math.max(2,p.metrics.followers/max*90)+"px";c.append(node("div",fmt(p.metrics.followers)),b,node("div",p.day.slice(5)));chart.append(c)}panel.append(chart)}
+ grid.append(panel);
+ }
+ e.append(grid,node("p","GA4: "+(traffic?date(traffic.updated_at):"ожидается подключение отчёта")+" · учитываются сессии с UTM source=facebook/bluesky и medium=social, а не все клики или уникальные люди. История подписчиков накапливается с первого снимка. Прочерк означает отсутствие данных, не ноль.","muted"));
+ }catch{if(g===generation)e.textContent="Статистика продвижения недоступна."}
+}
+
+async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;translations(g);ga4(g);gsc(g);paypal(g);promotion(g);if(!timer)timer=setInterval(refresh,60000)}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
 if(!client){hide("Не удалось загрузить авторизацию.");return}
 $("form").addEventListener("submit",async e=>{e.preventDefault();$("loginStatus").textContent="Вход...";const b=$("form").querySelector("button");b.disabled=true;try{const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("password").value="";if(error){hide("Не удалось войти. Проверьте данные.");return}await refresh()}catch{hide("Ошибка соединения.")}finally{b.disabled=false}});
 $("refresh").addEventListener("click",refresh);$("logout").addEventListener("click",async()=>{hide("Вы вышли.");await client.auth.signOut({scope:"local"})});client.auth.onAuthStateChange((event,session)=>{if(!session)hide("");else setTimeout(refresh,0)});client.auth.getSession().then(({data})=>{if(data.session)refresh()});
