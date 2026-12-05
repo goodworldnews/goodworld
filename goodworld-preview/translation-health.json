@@ -1,18 +1,12 @@
 {
-  "local_date": "2026-12-05",
-  "today_published": 7,
-  "today_editorial_complete": 13,
-  "today_editorial_expected": 70,
+  "local_date": "2026-12-06",
+  "today_published": 0,
+  "today_editorial_complete": 0,
+  "today_editorial_expected": 0,
   "editorial_queue": {
     "ru": {
-      "today_complete": 2,
-      "today_missing": [
-        "news-b74bfe1fb0484791a5931dddfdc5cf23",
-        "news-cc4a2cff11594463a13206d6c759948d",
-        "news-dac9659c133a479ea2a8b3d5bbe45851",
-        "news-ddb4b8e4f26b42829847ef7937552e25",
-        "news-01578221e6b54ee3b2071aad5086f07d"
-      ],
+      "today_complete": 0,
+      "today_missing": [],
       "archive_complete": 73,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
@@ -88,14 +82,8 @@
       ]
     },
     "es": {
-      "today_complete": 2,
-      "today_missing": [
-        "news-b74bfe1fb0484791a5931dddfdc5cf23",
-        "news-cc4a2cff11594463a13206d6c759948d",
-        "news-dac9659c133a479ea2a8b3d5bbe45851",
-        "news-ddb4b8e4f26b42829847ef7937552e25",
-        "news-01578221e6b54ee3b2071aad5086f07d"
-      ],
+      "today_complete": 0,
+      "today_missing": [],
       "archive_complete": 73,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
@@ -171,14 +159,8 @@
       ]
     },
     "fr": {
-      "today_complete": 2,
-      "today_missing": [
-        "news-b74bfe1fb0484791a5931dddfdc5cf23",
-        "news-cc4a2cff11594463a13206d6c759948d",
-        "news-dac9659c133a479ea2a8b3d5bbe45851",
-        "news-ddb4b8e4f26b42829847ef7937552e25",
-        "news-01578221e6b54ee3b2071aad5086f07d"
-      ],
+      "today_complete": 0,
+      "today_missing": [],
       "archive_complete": 73,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
@@ -254,15 +236,8 @@
       ]
     },
     "pt": {
-      "today_complete": 1,
-      "today_missing": [
-        "news-b74bfe1fb0484791a5931dddfdc5cf23",
-        "news-cc4a2cff11594463a13206d6c759948d",
-        "news-dac9659c133a479ea2a8b3d5bbe45851",
-        "news-ddb4b8e4f26b42829847ef7937552e25",
-        "news-01578221e6b54ee3b2071aad5086f07d",
-        "news-00392b3c37184d45805f2ee51ad71ad2"
-      ],
+      "today_complete": 0,
+      "today_missing": [],
       "archive_complete": 72,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
@@ -339,15 +314,8 @@
       ]
     },
     "zh": {
-      "today_complete": 1,
-      "today_missing": [
-        "news-b74bfe1fb0484791a5931dddfdc5cf23",
-        "news-cc4a2cff11594463a13206d6c759948d",
-        "news-dac9659c133a479ea2a8b3d5bbe45851",
-        "news-ddb4b8e4f26b42829847ef7937552e25",
-        "news-01578221e6b54ee3b2071aad5086f07d",
-        "news-00392b3c37184d45805f2ee51ad71ad2"
-      ],
+      "today_complete": 0,
+      "today_missing": [],
       "archive_complete": 72,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
@@ -424,15 +392,8 @@
       ]
     },
     "hi": {
-      "today_complete": 1,
-      "today_missing": [
-        "news-b74bfe1fb0484791a5931dddfdc5cf23",
-        "news-cc4a2cff11594463a13206d6c759948d",
-        "news-dac9659c133a479ea2a8b3d5bbe45851",
-        "news-ddb4b8e4f26b42829847ef7937552e25",
-        "news-01578221e6b54ee3b2071aad5086f07d",
-        "news-00392b3c37184d45805f2ee51ad71ad2"
-      ],
+      "today_complete": 0,
+      "today_missing": [],
       "archive_complete": 72,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
@@ -509,15 +470,8 @@
       ]
     },
     "ar": {
-      "today_complete": 1,
-      "today_missing": [
-        "news-b74bfe1fb0484791a5931dddfdc5cf23",
-        "news-cc4a2cff11594463a13206d6c759948d",
-        "news-dac9659c133a479ea2a8b3d5bbe45851",
-        "news-ddb4b8e4f26b42829847ef7937552e25",
-        "news-01578221e6b54ee3b2071aad5086f07d",
-        "news-00392b3c37184d45805f2ee51ad71ad2"
-      ],
+      "today_complete": 0,
+      "today_missing": [],
       "archive_complete": 73,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
@@ -593,15 +547,8 @@
       ]
     },
     "bn": {
-      "today_complete": 1,
-      "today_missing": [
-        "news-b74bfe1fb0484791a5931dddfdc5cf23",
-        "news-cc4a2cff11594463a13206d6c759948d",
-        "news-dac9659c133a479ea2a8b3d5bbe45851",
-        "news-ddb4b8e4f26b42829847ef7937552e25",
-        "news-01578221e6b54ee3b2071aad5086f07d",
-        "news-00392b3c37184d45805f2ee51ad71ad2"
-      ],
+      "today_complete": 0,
+      "today_missing": [],
       "archive_complete": 72,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
@@ -678,15 +625,8 @@
       ]
     },
     "id": {
-      "today_complete": 1,
-      "today_missing": [
-        "news-b74bfe1fb0484791a5931dddfdc5cf23",
-        "news-cc4a2cff11594463a13206d6c759948d",
-        "news-dac9659c133a479ea2a8b3d5bbe45851",
-        "news-ddb4b8e4f26b42829847ef7937552e25",
-        "news-01578221e6b54ee3b2071aad5086f07d",
-        "news-00392b3c37184d45805f2ee51ad71ad2"
-      ],
+      "today_complete": 0,
+      "today_missing": [],
       "archive_complete": 72,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
@@ -763,15 +703,8 @@
       ]
     },
     "ur": {
-      "today_complete": 1,
-      "today_missing": [
-        "news-b74bfe1fb0484791a5931dddfdc5cf23",
-        "news-cc4a2cff11594463a13206d6c759948d",
-        "news-dac9659c133a479ea2a8b3d5bbe45851",
-        "news-ddb4b8e4f26b42829847ef7937552e25",
-        "news-01578221e6b54ee3b2071aad5086f07d",
-        "news-00392b3c37184d45805f2ee51ad71ad2"
-      ],
+      "today_complete": 0,
+      "today_missing": [],
       "archive_complete": 72,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
@@ -848,7 +781,7 @@
       ]
     }
   },
-  "checked_at": "2026-12-05T22:55:59.857602+00:00",
+  "checked_at": "2026-12-05T23:54:26.135336+00:00",
   "published_stories": 143,
   "target_languages": 48,
   "technically_complete_languages": 48,
