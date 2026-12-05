@@ -156,43 +156,46 @@ async function promotion(g){
  promotionSetup();e.replaceChildren();
  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Vienna",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  const dateAgo=n=>new Date(Date.parse(today+"T12:00:00Z")-n*86400000).toISOString().slice(0,10);
- const traffic=data.find(x=>x.channel==="ga4");
- const grid=node("div",null,"cols");
+ const traffic=data.find(x=>x.channel==="ga4");$("promotionsetup").hidden=Boolean(traffic&&Date.now()-Date.parse(traffic.updated_at)<3*3600000);
+ const grid=node("div",null,"cols promotion-grid");
  for(const [key,title,profile] of [["bluesky","Bluesky","https://bsky.app/profile/goodworldnews.bsky.social"],["facebook","Facebook","https://www.facebook.com/1511722615351347"]]){
  const rows=data.filter(x=>x.channel===key),latest=rows[0],lastGood=rows.find(x=>x.metrics.state!=="error"),m=lastGood?.metrics||{},latestM=latest?.metrics||{};
- const panel=node("div",null,"metric"),h=node("h2"),a=node("a",title);a.href=profile;a.target="_blank";a.rel="noopener noreferrer";h.append(a);panel.append(h);
+ const panel=node("div",null,"metric promo-card"),h=node("h2"),a=node("a",title);a.href=profile;a.target="_blank";a.rel="noopener noreferrer";h.append(a);panel.append(h);
  const stale=!latest||Date.now()-Date.parse(latest.updated_at)>3*3600000;
  const state=!latest?"Ожидается синхронизация":latestM.state==="error"?"Ошибка API":latestM.state==="partial"?"Часть метрик недоступна":"Данные получены";
  line(panel,"Сбор данных",state,latestM.state==="ok"&&!stale?"ok":"warn");
- if(latestM.error_code)panel.append(node("p",latestM.error_code,"warn"));
+ if(latestM.error_code)panel.append(node("p",latestM.error_code==="Engagement unavailable"?"Реакции и комментарии пока недоступны через API":latestM.error_code==="Follower count unavailable"?"Число подписчиков недоступно":latestM.error_code,"warn"));
  if(stale&&latest)panel.append(node("p","Последнее обновление старше 3 часов.","warn"));
  if(lastGood&&latest!==lastGood)panel.append(node("p","Ниже последние доступные данные, не текущие.","muted"));
- line(panel,"Подписчики",fmt(m.followers));
+ const kpis=node("div",null,"promo-kpis");kpis.append(metric("Подписчики",fmt(m.followers),"Всего"),metric("Посты сегодня",lastGood?.day===today?fmt(m.posts_today)+" / 7":"—","Цель выпуска"),metric("Сессии сегодня",traffic?.day===today?fmt(traffic.metrics?.today?.[key]?.sessions):"—","GA4 · UTM"));panel.append(kpis);
  for(const n of [7,30]){
  const prev=rows.find(x=>x.day===dateAgo(n)&&x.metrics.followers!=null);
  const delta=lastGood?.day===today&&m.followers!=null&&prev?m.followers-prev.metrics.followers:null;
  line(panel,"Рост подписчиков за "+n+" дней",delta===null?"—":(delta>0?"+":"")+fmt(delta));
  }
- line(panel,"Посты сегодня",lastGood?.day===today?fmt(m.posts_today)+" / 7":"—");
+
  line(panel,"Посты за 7 / 30 дней",fmt(m.posts_7d)+" / "+fmt(m.posts_30d));
  line(panel,key==="facebook"?"Реакции на посты за 30 дней":"Лайки на постах за 30 дней",fmt(m.likes_30d));
  line(panel,"Комментарии / ответы",fmt(m.comments_30d));line(panel,"Репосты",fmt(m.shares_30d));line(panel,"Охват",fmt(m.reach_30d));
  const tr=traffic?.metrics||{};
- for(const [period,label] of [["today","Сессии GA4 сегодня"],["last7","Сессии GA4 за 7 дней"],["last30","Сессии GA4 за 30 дней"]]){
+ for(const [period,label] of [["last7","Сессии GA4 за 7 дней"],["last30","Сессии GA4 за 30 дней"]]){
  line(panel,label,traffic?.day===today?fmt(tr[period]?.[key]?.sessions):"—");
  }
- const status=latestM.workflow_status;const wr=line(panel,"Последний запуск публикации",status||"—",status==="success"?"ok":status==="failure"?"warn":"");
- if(latestM.workflow_run_id){const link=node("a",status||"Открыть журнал");link.href="https://github.com/goodworldnews/goodworld/actions/runs/"+Number(latestM.workflow_run_id);link.target="_blank";link.rel="noopener noreferrer";wr.lastChild.replaceChildren(link);}
+ const status=latestM.workflow_status,statusLabel=({success:"Успешно",failure:"Ошибка",in_progress:"Выполняется",queued:"В очереди",cancelled:"Отменён",skipped:"Пропущен",timed_out:"Тайм-аут",action_required:"Нужно действие",neutral:"Нейтрально"})[status]||"—";const wr=line(panel,"Последний запуск",statusLabel,status==="success"?"ok":status==="failure"?"warn":"");
+ if(latestM.workflow_run_id){const link=node("a",statusLabel==="—"?"Журнал":statusLabel);link.href="https://github.com/goodworldnews/goodworld/actions/runs/"+Number(latestM.workflow_run_id);link.target="_blank";link.rel="noopener noreferrer";wr.lastChild.replaceChildren(link);}
  if(latestM.workflow_at)line(panel,"Время запуска",date(latestM.workflow_at));
- panel.append(node("h2","Популярные новости"));
- if(!m.top?.length)panel.append(node("p","Нет данных.","muted"));
- for(const t of m.top||[]){const r=node("div",null,"line"),link=node("a",t.title||t.slug);link.href="/stories/"+encodeURIComponent(t.slug)+".html";r.append(link,node("span",[t.likes,t.comments,t.shares].map(fmt).join(" / ")));panel.append(r)}
- panel.append(node("p","Реакции / комментарии / репосты. Текущие счётчики постов, опубликованных за последние 30 дней; охват доступен только при наличии соответствующего API. Снимок: "+date(lastGood?.updated_at),"muted"));
+ const stories=node("details",null,"promo-details"),ranked=(m.top||[]).filter(t=>[t.likes,t.comments,t.shares].some(v=>typeof v==="number"&&v>0));stories.append(node("summary","Популярные новости ("+ranked.length+")"));
+ if(!ranked.length)stories.append(node("p","Пока нет подтверждённых реакций.","muted"));
+ for(const t of ranked){const r=node("div",null,"promo-story"),link=node("a",t.title||t.slug);link.href="/stories/"+encodeURIComponent(t.slug)+".html";const counters=node("div",null,"promo-counters");for(const [label,n] of [["Реакции",t.likes],["Комментарии",t.comments],["Репосты",t.shares]]){const chip=node("span",label+" "+fmt(n));counters.append(chip)}r.append(link,counters);stories.append(r)}
+ panel.append(stories);
  const points=rows.filter(x=>x.metrics.followers!=null&&x.day>=dateAgo(29)).slice().reverse();
- if(points.length){panel.append(node("h2","Подписчики за 30 дней"));const chart=node("div",null,"chart gw-daily"),max=Math.max(1,...points.map(x=>x.metrics.followers));for(const p of points){const c=node("div",null,"barcol"),b=node("div",null,"bar");b.style.height=Math.max(2,p.metrics.followers/max*90)+"px";c.append(node("div",fmt(p.metrics.followers)),b,node("div",p.day.slice(5)));chart.append(c)}panel.append(chart)}
+ const history=node("details",null,"promo-details");history.append(node("summary","История подписчиков ("+points.length+" дн.)"));
+ if(points.length<2){history.append(node("p",points.length?"Первый снимок: "+points[0].day+" · "+fmt(points[0].metrics.followers)+". График появится после второго дня наблюдений.":"История пока не накоплена.","muted"))}
+ else{const chart=node("div",null,"chart gw-daily promo-history"),max=Math.max(1,...points.map(x=>x.metrics.followers));for(const p of points){const c=node("div",null,"barcol"),b=node("div",null,"bar");b.style.height=(p.metrics.followers?Math.max(3,p.metrics.followers/max*64):1)+"px";c.append(node("div",fmt(p.metrics.followers)),b,node("div",p.day.slice(8)+"."+p.day.slice(5,7)));chart.append(c)}history.append(chart)}
+ panel.append(history,node("p","Снимок: "+date(lastGood?.updated_at)+" · Реакции к постам за 30 дней.","promo-note"));
  grid.append(panel);
  }
- e.append(grid,node("p","GA4: "+(traffic?date(traffic.updated_at):"ожидается подключение отчёта")+" · учитываются сессии с UTM source=facebook/bluesky и medium=social, а не все клики или уникальные люди. История подписчиков накапливается с первого снимка. Прочерк означает отсутствие данных, не ноль.","muted"));
+ e.append(grid,node("p","GA4: "+(traffic?date(traffic.updated_at):"ожидается подключение")+". Сессии по UTM-ссылкам. Прочерк = нет данных.","promo-note"));
  }catch{if(g===generation)e.textContent="Статистика продвижения недоступна."}
 }
 
