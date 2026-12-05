@@ -1,6 +1,6 @@
 {
   "language": "es",
-  "updated_at": "2026-12-05T10:15:00Z",
+  "updated_at": "2026-12-05T18:03:55.947Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -473,6 +473,12 @@
       "title": "La tortuga marina Oscar regresa a la bahía de Biscayne tras su rescate y una operación",
       "summary": "Una limpieza de residuos marinos permitió rescatar a una tortuga verde cuyo tratamiento veterinario abordó tanto las lesiones causadas por un sedal como unos tumores. Oscar volvió a la naturaleza en febrero de 2026.",
       "body": "En el verano de 2025, una jornada de limpieza en el Parque Nacional Biscayne se convirtió en una operación de rescate cuando un equipo que retiraba trampas de pesca abandonadas encontró una tortuga verde atrapada en aparejos de pesca. El animal, llamado Oscar, quedó al cuidado de especialistas. Los veterinarios del Zoo Miami retiraron el sedal incrustado y trataron quirúrgicamente los tumores, un segundo problema de salud detectado durante la rehabilitación. Tras recibir el visto bueno veterinario, Oscar fue devuelto a la bahía de Biscayne en febrero de 2026 con ayuda de los especialistas en fauna del parque nacional. La NOAA informó de su recuperación el 31 de marzo. El rescate muestra cómo retirar equipos de pesca desechados ayuda a proteger la fauna marina y cómo la colaboración entre los equipos de campo y los veterinarios puede dar a los animales heridos otra oportunidad de vivir en su hábitat natural."
+    },
+    "news-00392b3c37184d45805f2ee51ad71ad2": {
+      "source_title": "Kenya’s last Ebola patient returns home after recovering",
+      "title": "El último paciente de ébola de Kenia regresa a casa tras recuperarse",
+      "summary": "Siete pacientes se recuperaron en Kenia de la enfermedad causada por el virus de Bundibugyo. El último recibió el alta el 11 de noviembre de 2026. La OMS confirmó que en ese momento no quedaban pacientes en tratamiento.",
+      "body": "El 11 de noviembre, Kenia alcanzó un hito importante con el alta del último paciente que recibía tratamiento por la enfermedad del ébola causada por el virus de Bundibugyo. La Organización Mundial de la Salud informó de que siete personas se habían recuperado durante el brote. Las once personas que aún estaban bajo vigilancia por haber tenido contacto con casos también regresaron a casa en buen estado de salud. Los trabajadores sanitarios habían identificado a 135 contactos estrechos del primer paciente, y la última infección confirmada se registró el 19 de octubre. Dos personas fallecieron durante el brote, y este logro en la recuperación no resta importancia a esas pérdidas. El alta fue un logro efectivo para los pacientes y los equipos que los apoyaron. Kenia inició entonces un periodo de observación de 42 días, durante el cual era fundamental mantener la vigilancia epidemiológica. En el momento del anuncio del 11 de noviembre, el país aún no había sido declarado oficialmente libre de ébola."
     }
   }
 }

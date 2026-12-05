@@ -1,6 +1,6 @@
 {
   "language": "fr",
-  "updated_at": "2026-12-05T10:15:00Z",
+  "updated_at": "2026-12-05T18:03:56.252Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -473,6 +473,12 @@
       "title": "La tortue marine Oscar retrouve la baie de Biscayne après son sauvetage et une opération",
       "summary": "Une opération de nettoyage des déchets marins a permis de secourir une tortue verte, soignée à la fois pour des blessures causées par un fil de pêche et pour des tumeurs. Oscar a retrouvé la vie sauvage en février 2026.",
       "body": "À l’été 2025, une opération de nettoyage dans le parc national de Biscayne s’est transformée en sauvetage lorsqu’une équipe chargée de retirer des casiers de pêche abandonnés a découvert une tortue verte prise dans des engins de pêche. L’animal, baptisé Oscar, a été confié à des spécialistes. Les vétérinaires du Zoo Miami ont retiré le fil de pêche incrusté dans les tissus et traité chirurgicalement des tumeurs, une seconde menace pour sa santé découverte pendant sa réhabilitation. Après l’accord des vétérinaires, Oscar a été relâché dans la baie de Biscayne en février 2026 avec l’aide des spécialistes de la faune du parc national. La NOAA a relaté son rétablissement le 31 mars. Ce sauvetage montre que le retrait des engins de pêche abandonnés peut protéger la faune marine et que la coopération entre équipes de terrain et vétérinaires peut offrir aux animaux blessés une nouvelle chance dans leur habitat naturel."
+    },
+    "news-00392b3c37184d45805f2ee51ad71ad2": {
+      "source_title": "Kenya’s last Ebola patient returns home after recovering",
+      "title": "Au Kenya, le dernier patient atteint d’Ebola rentre chez lui après sa guérison",
+      "summary": "Sept patients ont guéri au Kenya de la maladie causée par le virus Bundibugyo. Le dernier est sorti de l’hôpital le 11 novembre 2026. L’OMS a confirmé qu’aucun patient n’était encore en traitement à cette date.",
+      "body": "Le 11 novembre, le Kenya a franchi une étape importante avec la sortie du dernier patient traité pour la maladie à virus Ebola causée par le virus Bundibugyo. L’Organisation mondiale de la santé a indiqué que sept personnes avaient guéri au cours de la flambée épidémique. Les onze dernières personnes faisant l’objet d’un suivi en raison de leurs contacts avec des malades sont également rentrées chez elles en bonne santé. Les soignants avaient recensé 135 contacts étroits du premier patient, et la dernière infection confirmée avait été enregistrée le 19 octobre. Deux personnes sont mortes pendant cette flambée, et ces guérisons ne diminuent en rien la gravité de ces pertes. La sortie du dernier patient constitue un résultat concret pour les malades et les équipes qui les ont accompagnés. Le Kenya a ensuite entamé une période d’observation de 42 jours, durant laquelle la poursuite de la surveillance épidémiologique était essentielle. À la date de l’annonce du 11 novembre, le pays n’avait pas encore été officiellement déclaré exempt d’Ebola."
     }
   }
 }
