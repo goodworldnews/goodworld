@@ -88,10 +88,15 @@ def main(mode):
         if created.date()==now.date() and created.hour==now.hour:
             print("Post already exists this hour")
             return
-    s=todo[0]
-    card,image=make_card(s)
-    if not image:
-        raise ValueError("No explicitly eligible article preview; skipping")
+    # Do not let one article without a verified preview block the whole edition.
+    # Preserve the existing photo-rights check; never post an ineligible image.
+    for s in todo:
+        card,image=make_card(s)
+        if image:
+            break
+        print("Skipping article without explicitly eligible preview:",s["slug"])
+    else:
+        raise ValueError("No remaining article has an explicitly eligible preview")
     link=card["uri"].replace("utm_source=bluesky","utm_source=facebook")
     # Include source/credit text, including representative-image disclosure.
     message=card["title"]+"\n\n"+card["description"]+"\n\n"+link
