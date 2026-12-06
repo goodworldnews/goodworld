@@ -1,6 +1,6 @@
 {
   "language": "pt",
-  "updated_at": "2026-12-05T10:15:00Z",
+  "updated_at": "2026-12-06T01:01:15Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -473,6 +473,12 @@
       "title": "A tartaruga-marinha Oscar regressa à baía de Biscayne após resgate e cirurgia",
       "summary": "Uma operação de limpeza de resíduos marinhos permitiu resgatar uma tartaruga-verde cujo tratamento veterinário incluiu lesões provocadas por linha de pesca e tumores. Oscar regressou à natureza em fevereiro de 2026.",
       "body": "No verão de 2025, uma operação de limpeza no Parque Nacional de Biscayne transformou-se num resgate quando uma equipa que recolhia armadilhas de pesca abandonadas encontrou uma tartaruga-verde presa em artes de pesca. O animal, batizado Oscar, foi entregue aos cuidados de especialistas. Os veterinários do Zoo Miami removeram a linha incrustada nos tecidos e trataram cirurgicamente os tumores, um segundo problema de saúde descoberto durante a reabilitação. Após receber autorização dos veterinários, Oscar foi devolvido à baía de Biscayne em fevereiro de 2026, com a ajuda dos especialistas em fauna do parque nacional. A NOAA relatou a recuperação a 31 de março. O resgate mostra como a recolha de equipamentos de pesca descartados pode proteger a fauna marinha e como a cooperação entre equipas de campo e veterinários pode dar aos animais feridos outra oportunidade de viver no seu habitat natural."
+    },
+    "news-00392b3c37184d45805f2ee51ad71ad2": {
+      "source_title": "Kenya’s last Ebola patient returns home after recovering",
+      "title": "Último paciente com Ebola no Quênia volta para casa após se recuperar",
+      "summary": "Sete pacientes se recuperaram da doença causada pelo vírus Bundibugyo no Quênia, e o último recebeu alta em 11 de novembro de 2026. A OMS confirmou que, naquele momento, já não havia pacientes em tratamento.",
+      "body": "Em 11 de novembro, o Quênia alcançou um marco importante com a alta do último paciente em tratamento contra a doença pelo vírus Ebola causada pelo vírus Bundibugyo. A Organização Mundial da Saúde informou que sete pessoas haviam se recuperado durante o surto. As outras onze pessoas que estavam sob monitoramento por terem tido contato com casos também voltaram para casa em boas condições de saúde. Profissionais de saúde haviam identificado 135 contatos próximos do primeiro paciente, e a última infecção confirmada foi registrada em 19 de outubro. Duas pessoas morreram durante o surto, e esse marco de recuperação não diminui a importância dessas perdas. A alta representou uma conquista concreta para os pacientes e as equipes que os acompanharam. O Quênia iniciou então um período de observação de 42 dias, durante o qual a manutenção da vigilância era essencial. Na data do anúncio, 11 de novembro, o país ainda não havia sido oficialmente declarado livre do Ebola."
     }
   }
 }
