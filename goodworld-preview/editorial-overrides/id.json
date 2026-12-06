@@ -1,6 +1,6 @@
 {
   "language": "id",
-  "updated_at": "2026-12-05T10:15:00Z",
+  "updated_at": "2026-12-06T05:01:58.591Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -473,6 +473,12 @@
       "title": "Penyu laut Oscar kembali ke Teluk Biscayne setelah diselamatkan dan menjalani operasi",
       "summary": "Pembersihan sampah laut berujung pada penyelamatan seekor penyu hijau yang mendapat perawatan untuk cedera akibat tali pancing dan tumor. Oscar kembali ke alam liar pada Februari 2026.",
       "body": "Pada musim panas 2025, kegiatan pembersihan di Taman Nasional Biscayne berubah menjadi operasi penyelamatan satwa liar ketika tim yang mengangkat perangkap ikan terbengkalai menemukan seekor penyu hijau terjerat alat tangkap. Penyu yang diberi nama Oscar itu dibawa untuk mendapatkan perawatan. Dokter hewan di Zoo Miami mengangkat tali pancing yang tertanam di jaringan tubuhnya dan menangani tumor melalui pembedahan, masalah kesehatan kedua yang ditemukan selama rehabilitasi. Setelah dinyatakan layak dilepasliarkan oleh dokter hewan, Oscar dikembalikan ke Teluk Biscayne pada Februari 2026 dengan bantuan ahli satwa liar taman nasional. NOAA melaporkan pemulihannya pada 31 Maret. Penyelamatan ini menunjukkan bagaimana pembersihan alat tangkap yang dibuang dapat melindungi satwa laut, sementara kerja sama antara tim lapangan dan dokter hewan dapat memberi satwa yang terluka kesempatan lain untuk hidup di habitat alaminya."
+    },
+    "news-00392b3c37184d45805f2ee51ad71ad2": {
+      "source_title": "Kenya’s last Ebola patient returns home after recovering",
+      "title": "Pasien Ebola terakhir di Kenya pulang setelah sembuh",
+      "summary": "Tujuh pasien penyakit akibat virus Bundibugyo di Kenya telah sembuh. Pasien terakhir dipulangkan pada 11 November 2026. WHO mengonfirmasi bahwa saat itu tidak ada lagi pasien yang menjalani perawatan.",
+      "body": "Pada 11 November, Kenya mencapai tonggak penting ketika pasien terakhir yang menjalani perawatan penyakit Ebola akibat virus Bundibugyo dipulangkan. Organisasi Kesehatan Dunia melaporkan bahwa tujuh orang telah sembuh selama wabah tersebut. Sebelas orang terakhir yang menjalani pemantauan karena kontak dengan penderita juga pulang dalam keadaan sehat. Petugas kesehatan telah menelusuri 135 kontak erat pasien pertama, dan infeksi terkonfirmasi terakhir tercatat pada 19 Oktober. Dua orang meninggal selama wabah, dan keberhasilan pemulihan ini tidak mengurangi arti kehilangan tersebut. Kepulangan pasien merupakan pencapaian nyata bagi para pasien dan tim yang mendampingi mereka. Kenya kemudian memulai masa observasi selama 42 hari, ketika pengawasan berkelanjutan sangat diperlukan. Hingga pengumuman pada 11 November, negara itu belum secara resmi dinyatakan bebas Ebola."
     }
   }
 }
