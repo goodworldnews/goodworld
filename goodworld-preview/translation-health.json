@@ -469,14 +469,13 @@
     "ar": {
       "today_complete": 0,
       "today_missing": [],
-      "archive_complete": 73,
+      "archive_complete": 74,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
         "news-cc4a2cff11594463a13206d6c759948d",
         "news-dac9659c133a479ea2a8b3d5bbe45851",
         "news-ddb4b8e4f26b42829847ef7937552e25",
         "news-01578221e6b54ee3b2071aad5086f07d",
-        "news-00392b3c37184d45805f2ee51ad71ad2",
         "news-9e602e1f9696456f99eb3b4309d6133b",
         "news-0be34d92195a4b83a094e5e0bb16410d",
         "news-2757d7450acf474d96b62a457cb6ca40",
@@ -546,14 +545,13 @@
     "bn": {
       "today_complete": 0,
       "today_missing": [],
-      "archive_complete": 72,
+      "archive_complete": 73,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
         "news-cc4a2cff11594463a13206d6c759948d",
         "news-dac9659c133a479ea2a8b3d5bbe45851",
         "news-ddb4b8e4f26b42829847ef7937552e25",
         "news-01578221e6b54ee3b2071aad5086f07d",
-        "news-00392b3c37184d45805f2ee51ad71ad2",
         "news-9e602e1f9696456f99eb3b4309d6133b",
         "news-0be34d92195a4b83a094e5e0bb16410d",
         "news-2757d7450acf474d96b62a457cb6ca40",
@@ -624,14 +622,13 @@
     "id": {
       "today_complete": 0,
       "today_missing": [],
-      "archive_complete": 72,
+      "archive_complete": 73,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
         "news-cc4a2cff11594463a13206d6c759948d",
         "news-dac9659c133a479ea2a8b3d5bbe45851",
         "news-ddb4b8e4f26b42829847ef7937552e25",
         "news-01578221e6b54ee3b2071aad5086f07d",
-        "news-00392b3c37184d45805f2ee51ad71ad2",
         "news-9e602e1f9696456f99eb3b4309d6133b",
         "news-0be34d92195a4b83a094e5e0bb16410d",
         "news-2757d7450acf474d96b62a457cb6ca40",
@@ -702,14 +699,13 @@
     "ur": {
       "today_complete": 0,
       "today_missing": [],
-      "archive_complete": 72,
+      "archive_complete": 73,
       "archive_missing": [
         "news-b74bfe1fb0484791a5931dddfdc5cf23",
         "news-cc4a2cff11594463a13206d6c759948d",
         "news-dac9659c133a479ea2a8b3d5bbe45851",
         "news-ddb4b8e4f26b42829847ef7937552e25",
         "news-01578221e6b54ee3b2071aad5086f07d",
-        "news-00392b3c37184d45805f2ee51ad71ad2",
         "news-9e602e1f9696456f99eb3b4309d6133b",
         "news-0be34d92195a4b83a094e5e0bb16410d",
         "news-2757d7450acf474d96b62a457cb6ca40",
@@ -778,7 +774,7 @@
       ]
     }
   },
-  "checked_at": "2026-12-06T04:46:43.735613+00:00",
+  "checked_at": "2026-12-06T05:16:04.279156+00:00",
   "published_stories": 143,
   "target_languages": 48,
   "technically_complete_languages": 48,
