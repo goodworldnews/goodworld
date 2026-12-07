@@ -1,0 +1,55 @@
+name: GoodWorld daily Reels
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/goodworld-reels.yml','promotion/reels_publish.py']
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+        description: Publish one reel during an available daily slot
+  schedule:
+    - cron: '20 12,16,20 * * *'
+      timezone: Europe/Bratislava
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: goodworld-reels
+  cancel-in-progress: false
+jobs:
+  reel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install tested Kokoro CPU stack
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg fonts-dejavu-core
+          python3 -m venv .venv
+          .venv/bin/python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          .venv/bin/python -m pip install kokoro==0.9.4 soundfile==0.13.1 Pillow==12.1.1
+      - name: Generate and verify reel
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'check' }}
+        run: |
+          .venv/bin/python -m py_compile promotion/reels_publish.py
+          .venv/bin/python promotion/reels_publish.py --mode "$MODE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: GoodWorld-daily-reel
+          path: |
+            daily-reel/GoodWorld_Reel.mp4
+            daily-reel/caption.txt
+            daily-reel/manifest.json
+          if-no-files-found: warn
+          retention-days: 7
