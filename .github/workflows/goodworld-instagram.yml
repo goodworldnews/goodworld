@@ -1,0 +1,37 @@
+name: GoodWorld Instagram distribution
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/goodworld-instagram.yml','promotion/instagram_publish.py']
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+        description: Publish one current-day news card
+  schedule:
+    - cron: '53 10-22 * * *'
+      timezone: Europe/Bratislava
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: goodworld-instagram
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install image renderer
+        run: python3 -m pip install Pillow==12.1.1
+      - name: Verify and distribute
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || (github.event_name == 'push' && 'bootstrap' || 'check') }}
+        run: |
+          python3 -m py_compile promotion/instagram_publish.py
+          python3 promotion/instagram_publish.py "$MODE"
