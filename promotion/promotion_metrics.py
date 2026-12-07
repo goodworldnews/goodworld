@@ -151,6 +151,38 @@ def threads():
         result["state"]="partial";result["error_code"]="Threads token refresh failed"
     return result
 
+def instagram():
+    token=os.environ.get("INSTAGRAM_ACCESS_TOKEN","").strip()
+    if not token:raise ValueError("Missing Instagram token")
+    account="17841479780173338"
+    def get(path,params):
+        if not re.fullmatch(r"[0-9]+(?:/media)?",path):raise ValueError("Invalid Instagram path")
+        return json.loads(request("https://graph.facebook.com/v27.0/"+path+"?"+u.urlencode(params),token=token)[0])
+    identity=get(account,{"fields":"id,username,followers_count"})
+    if str(identity.get("id"))!=account or identity.get("username")!="goodworld.news.official":raise ValueError("Wrong Instagram identity")
+    followers=num(identity.get("followers_count"))
+    q={"fields":"id,caption,timestamp,like_count,comments_count","limit":50}
+    rows=[];seen=set();cursors=set()
+    for _ in range(20):
+        data=get(account+"/media",q)
+        if not isinstance(data.get("data"),list):raise ValueError("Invalid Instagram media")
+        items=data["data"]
+        for p in items:
+            pid=str(p.get("id",""))
+            if not pid or pid in seen:continue
+            seen.add(pid)
+            day=local_day(p["timestamp"]);caption=p.get("caption") or "";slug=story_slug(caption)
+            if day<START.date() or not slug:continue
+            rows.append(dict(day=day,slug=slug,title=caption.split("\n",1)[0][:250],likes=num(p.get("like_count")),comments=num(p.get("comments_count")),shares=None))
+        if not data.get("paging",{}).get("next") or (items and all(local_day(p["timestamp"])<START.date() for p in items)):break
+        cursor=data.get("paging",{}).get("cursors",{}).get("after")
+        if not cursor or cursor in cursors:raise ValueError("Incomplete Instagram pagination")
+        cursors.add(cursor);q["after"]=cursor
+    else:raise ValueError("Instagram pagination limit")
+    result=metrics("instagram",followers,rows,"Insights permission unavailable")
+    result["shares_30d"]=None
+    return result
+
 def safe_error(exc):
     if isinstance(exc,HTTPFailure):return "HTTP "+str(exc.status)
     if isinstance(exc,RuntimeError) and re.fullmatch(r"Meta HTTP \d+; code \d+; subcode \d+",str(exc)):return str(exc)
@@ -167,7 +199,7 @@ def workflow(channel):
 
 def main():
     channels=[]
-    for channel,fn in [("bluesky",bluesky),("facebook",facebook),("threads",threads)]:
+    for channel,fn in [("bluesky",bluesky),("facebook",facebook),("threads",threads),("instagram",instagram)]:
         try:result=fn()
         except Exception as exc:result=dict(channel=channel,state="error",error_code=safe_error(exc))
         result.update(workflow(channel))
