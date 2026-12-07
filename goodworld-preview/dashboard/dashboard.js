@@ -9,21 +9,40 @@ function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.
 function line(parent,label,val,cls){let r=node("div",null,"line");r.append(node("span",label),node("span",val,cls));parent.append(r);return r}
 function metric(label,value,sub){let e=node("div",null,"metric");e.append(node("small",label),node("div",value,"value"),node("small",sub));return e}
 function bar(parent,n,total){let e=node("div",null,"progress"),s=node("span");s.style.width=Math.max(0,Math.min(100,total?n/total*100:0))+"%";e.append(s);parent.append(e)}
+// Compact overview uses the same verified data as the expanded reports.
+function overview(id,items){
+ const el=$("overview-"+id);if(!el)return;
+ el.replaceChildren();
+ for(const [label,value,state] of items){
+  const row=node("span",null,"overview-row");
+  row.append(node("span",label,"overview-label"),node("span",value,"overview-number"+(state?" "+state:"")));
+  el.append(row);
+ }
+}
+function unavailable(id){overview(id,[["Данные","Недоступны","warn"]])}
+function resetOverview(){for(const el of document.querySelectorAll(".overview-values"))el.replaceChildren(node("span","Загрузка…","muted"))}
 let generation=0,timer=null;
-function hide(message){const pp=$("paypalsetup");if(pp){pp.replaceChildren();delete pp.dataset.init}if($("paypal"))$("paypal").replaceChildren();const gscBox=$("gscsetup");if(gscBox){gscBox.replaceChildren();delete gscBox.dataset.init}if($("gsc"))$("gsc").replaceChildren();const setup=$("ga4setup");if(setup){setup.replaceChildren();delete setup.dataset.init}if($("promotionsetup"))delete $("promotionsetup").dataset.init;if($("inspectionsetup"))delete $("inspectionsetup").dataset.init;generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","runs","promotion","promotionsetup","inspection","inspectionsetup","browserAudit"])$(id).replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
+function hide(message){resetOverview();for(const d of document.querySelectorAll(".overview-section"))d.open=false;const pp=$("paypalsetup");if(pp){pp.replaceChildren();delete pp.dataset.init}if($("paypal"))$("paypal").replaceChildren();const gscBox=$("gscsetup");if(gscBox){gscBox.replaceChildren();delete gscBox.dataset.init}if($("gsc"))$("gsc").replaceChildren();const setup=$("ga4setup");if(setup){setup.replaceChildren();delete setup.dataset.init}if($("promotionsetup"))delete $("promotionsetup").dataset.init;if($("inspectionsetup"))delete $("inspectionsetup").dataset.init;generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","runs","promotion","promotionsetup","inspection","inspectionsetup","browserAudit"])$(id).replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
 function render(row){const m=row.metrics||{},core=m.reserve||[],expansion=m.expansion_reserve||[],transition=m.edition_transition||{},r=[...core,...expansion],sum=r.reduce((s,x)=>s+Number(x.ready||0),0),target=r.reduce((s,x)=>s+Number(x.target||0),0);
 $("updated").textContent="Данные базы: "+date(row.updated_at)+" · Вена · обновление каждые 5 минут";$("status").hidden=Date.now()-Date.parse(row.updated_at)<15*60000;$("status").textContent="Данные старше 15 минут. Проверьте обновление базы.";
 $("metrics").replaceChildren(metric("Всего новостей",fmt(m.published_total),"Опубликовано"),metric("Сегодня",fmt(m.published_today)+" / "+fmt(transition.active_daily_target??7),fmt(m.published_categories_today)+" категорий"),metric("Готовый резерв",fmt(sum)+" / "+fmt(target),fmt(m.full_days)+" дней по действующему плану"),metric("Лайки",fmt(m.likes),"За всё время"),metric("Подтверждённые аккаунты",fmt(m.accounts),"Включая владельца"),metric("Онлайн (GA4)","—","Не подключено"),metric("Посетители за сутки","—","Не подключено"),metric("Донаты","—","Не подключено"));
+overview("reserve",[["Готово",fmt(sum)+" / "+fmt(target),sum>=target&&target>0?"ok":"warn"],["Дней в резерве",fmt(m.full_days)],["Все 10 категорий · дней",fmt(transition.full_days_all_topics)]]);
 let e=$("reserve");e.replaceChildren();e.append(node("h2","Действующие категории"));for(const x of core){line(e,labels[x.category]||x.category,fmt(x.ready)+" / "+fmt(x.target),x.ready>=x.target?"ok":"warn");bar(e,x.ready,x.target)}if(expansion.length){e.append(node("h2","Новые категории"));for(const x of expansion){line(e,labels[x.category]||x.category,fmt(x.ready)+" / "+fmt(x.target),x.ready>=x.target?"ok":"warn");bar(e,x.ready,x.target)}line(e,"До целевого резерва",fmt(transition.remaining_slots));line(e,"Полных дней по 10 категориям",fmt(transition.full_days_all_topics));e.append(node("p",transition.reserve_ready_for_review?"Резерв готов к проверке перед расширением выпуска.":"Расширение выпуска пока не активировано: продолжается подготовка резерва.","muted"));}
 e=$("chart");e.replaceChildren();for(const x of m.daily||[]){const c=node("div",null,"barcol"),b=node("div",null,"bar");b.style.height=Math.max(2,Math.min(100,Number(x.n)*12))+"px";c.append(node("div",x.n),b,node("div",String(x.pub_date).slice(5)));e.append(c)}
-const p=m.publication_check||{};$("publication").textContent="Последняя проверка: "+(p.status||"—")+" · "+date(p.checked_at);
+const p=m.publication_check||{};
+overview("publication",[["Сегодня",fmt(m.published_today)+" / "+fmt(transition.active_daily_target??7)],["Категорий",fmt(m.published_categories_today)],["Контроль",p.status||"—"]]);
+overview("indexnow",[["HTTP",m.indexnow?.last_status??"—",m.indexnow?.last_status===200?"ok":"warn"],["Пакет URL",fmt(m.indexnow?.last_submitted_count)],["Отправка",date(m.indexnow?.last_success_at)]]);
+overview("top",[["Лайки всего",fmt(m.likes)],["В рейтинге",fmt(m.top_stories?.length)],["Лидер",m.top_stories?.[0]?fmt(m.top_stories[0].likes)+" ♥":"—"]]);
+overview("work",[["На проверке текста",fmt((m.work||[]).find(x=>x.stage==="needs_text_review")?.n)],["На проверке фото",fmt((m.work||[]).find(x=>x.stage==="needs_photo_review")?.n)],["Задания фото",m.photo_jobs?.length?fmt(m.photo_jobs.reduce((a,x)=>a+Number(x.n||0),0)):"—"]]);
+const lastRun=m.editorial_runs?.[0];overview("runs",[["Последний запуск",date(lastRun?.started_at)],["Статус",lastRun?.outcome||"—"],["Готово за запуск",fmt(lastRun?.new_ready)]]);
+$("publication").textContent="Последняя проверка: "+(p.status||"—")+" · "+date(p.checked_at);
 e=$("indexnow");e.replaceChildren();line(e,"HTTP статус",m.indexnow?.last_status??"—",m.indexnow?.last_status===200?"ok":"warn");line(e,"Последняя успешная отправка",date(m.indexnow?.last_success_at));line(e,"Последний пакет URL",fmt(m.indexnow?.last_submitted_count));
 e=$("external");e.replaceChildren();for(const k of ["Страны аудитории","Просмотры","Репосты","Пожертвования PayPal / крипто","Расходы проекта"])line(e,k,"—");
 e=$("top");e.replaceChildren();if(!m.top_stories?.length)e.append(node("p","Пока нет лайков.","muted"));for(const s of m.top_stories||[]){const r=node("div",null,"line"),a=node("a",s.title);a.href="/read.html?story="+encodeURIComponent(s.slug);r.append(a,node("span",fmt(s.likes)+" ♥"));e.append(r)}
 e=$("work");e.replaceChildren();for(const x of m.work||[])line(e,labels[x.stage]||x.stage,fmt(x.n));e.append(node("h2","Задания поиска фото"));for(const x of m.photo_jobs||[])line(e,x.status,fmt(x.n));
 e=$("runs");e.replaceChildren();for(const x of m.editorial_runs||[]){const tr=node("tr");for(const v of [date(x.started_at),x.outcome,fmt(x.new_text),fmt(x.new_ready),x.blocker||"—"])tr.append(node("td",v));e.append(tr)}
 }
-async function translations(g){try{const res=await fetch("/translation-health.json",{cache:"no-store"});if(!res.ok)throw Error();const t=await res.json();if(g!==generation)return;const e=$("translations");e.replaceChildren();line(e,"Языки с полным покрытием",fmt(t.technically_complete_languages)+" / "+fmt(t.target_languages));bar(e,t.technically_complete_languages,t.target_languages);line(e,"Отсутствующие / устаревшие",fmt(t.missing_or_stale_translations));line(e,"Редактура сегодня",fmt(t.today_editorial_complete)+" / "+fmt(t.today_editorial_expected));bar(e,t.today_editorial_complete,t.today_editorial_expected);e.append(node("p","Обновлено: "+date(t.checked_at)+" · машинные переводы не гарантируют редакционное качество.","muted"))}catch{if(g===generation)$("translations").textContent="Отчёт недоступен"}}
+async function translations(g){try{const res=await fetch("/translation-health.json",{cache:"no-store"});if(!res.ok)throw Error();const t=await res.json();if(g!==generation)return;overview("translations",[["Языки",fmt(t.technically_complete_languages)+" / "+fmt(t.target_languages)],["Нет / устарели",fmt(t.missing_or_stale_translations),t.missing_or_stale_translations>0?"warn":"ok"],["Редактура сегодня",fmt(t.today_editorial_complete)+" / "+fmt(t.today_editorial_expected)]]);const e=$("translations");e.replaceChildren();line(e,"Языки с полным покрытием",fmt(t.technically_complete_languages)+" / "+fmt(t.target_languages));bar(e,t.technically_complete_languages,t.target_languages);line(e,"Отсутствующие / устаревшие",fmt(t.missing_or_stale_translations));line(e,"Редактура сегодня",fmt(t.today_editorial_complete)+" / "+fmt(t.today_editorial_expected));bar(e,t.today_editorial_complete,t.today_editorial_expected);e.append(node("p","Обновлено: "+date(t.checked_at)+" · машинные переводы не гарантируют редакционное качество.","muted"))}catch{if(g===generation){$("translations").textContent="Отчёт недоступен";unavailable("translations")}}}
 
 const GW_GA_SCRIPT="// GoodWorld GA4 sync. Private Google Apps Script only.\nconst GW_PROPERTY = 'properties/561555821';\nconst GW_ENDPOINT = 'https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-ga4-sync';\nconst GW_TOKEN = '__TOKEN__';\nfunction install() {\n  syncGoodWorldGA4();\n  ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='syncGoodWorldGA4').forEach(t=>ScriptApp.deleteTrigger(t));\n  ScriptApp.newTrigger('syncGoodWorldGA4').timeBased().everyMinutes(5).create();\n}\nfunction syncGoodWorldGA4() {\n  const lock=LockService.getScriptLock(); if(!lock.tryLock(1000))return;\n  try {\n    const metrics=['totalUsers','activeUsers','sessions','screenPageViews'];\n    const names=['users','active_users','sessions','views'];\n    const values=r=>Object.fromEntries(names.map((k,i)=>[k,Number(r?.metricValues?.[i]?.value||0)]));\n    const query=(start,end,dimensions=[],metricNames=metrics,extra={})=>AnalyticsData.Properties.runReport({\n      dateRanges:[{startDate:start,endDate:end}],metrics:metricNames.map(name=>({name})),\n      dimensions:dimensions.map(name=>({name})),...extra\n    },GW_PROPERTY);\n    const props=PropertiesService.getScriptProperties();\n    let core;\n    try{core=JSON.parse(props.getProperty('GW_CORE')||'null')}catch(e){}\n    const now=Date.now();\n    // Refresh realtime every five minutes; refresh core reports every 30 minutes.\n    if(!core||now-core.at>=30*60*1000||new Date(core.at).getUTCDate()!==new Date(now).getUTCDate()){\n      const today=query('today','today');\n      const month=query('29daysAgo','today');\n      const daily=query('13daysAgo','today',['date'],metrics,{orderBys:[{dimension:{dimensionName:'date'}}]});\n      const geo=query('29daysAgo','today',['country'],['activeUsers'],{limit:20,orderBys:[{metric:{metricName:'activeUsers'},desc:true}]});\n      const share=query('6daysAgo','today',[],['eventCount'],{dimensionFilter:{filter:{fieldName:'eventName',stringFilter:{matchType:'EXACT',value:'share'}}}});\n      core={at:now,today:values(today.rows?.[0]),month:values(month.rows?.[0]),\n        daily:(daily.rows||[]).map(r=>({date:r.dimensionValues[0].value.replace(/^(....)(..)(..)$/,'$1-$2-$3'),...values(r)})),\n        countries:(geo.rows||[]).map(r=>({country:r.dimensionValues[0].value,active_users:Number(r.metricValues[0].value)})),\n        shares:Number(share.rows?.[0]?.metricValues?.[0]?.value||0)};\n      props.setProperty('GW_CORE',JSON.stringify(core));\n    }\n    const live=AnalyticsData.Properties.runRealtimeReport({metrics:[{name:'activeUsers'}]},GW_PROPERTY);\n    const response=UrlFetchApp.fetch(GW_ENDPOINT,{method:'post',contentType:'application/json',headers:{'x-gw-sync-token':GW_TOKEN},payload:JSON.stringify({property_id:'561555821',realtime_users:Number(live.rows?.[0]?.metricValues?.[0]?.value||0),...core}),muteHttpExceptions:true});\n    if(response.getResponseCode()!==200)throw Error('GoodWorld sync rejected: '+response.getResponseCode());\n    console.log('GoodWorld GA4 sync OK');\n  } finally {lock.releaseLock()}\n}";
 let pairingBusy=false;
@@ -57,8 +76,9 @@ async function ga4(g){
   if(g!==generation)return;if(error||!data)throw Error();
   ga4Setup(data);
   const m=data.metrics||{},e=$("external");
-  if(!data.updated_at||!m.today){e.replaceChildren(node("p","GA4: ожидается первая синхронизация.","muted"));line(e,"Расходы","—");return}
+  if(!data.updated_at||!m.today){unavailable("audience");e.replaceChildren(node("p","GA4: ожидается первая синхронизация.","muted"));line(e,"Расходы","—");return}
   const stale=Date.now()-Date.parse(data.updated_at)>15*60000;
+  overview("audience",[["Посетители сегодня",fmt(m.today.users)],["За 30 дней",fmt(m.month?.users)],["Активные за 30 мин",fmt(m.realtime_users),stale?"warn":"ok"]]);
   const cards=$("metrics").children;
   cards[5]?.replaceWith(metric("Активные за 30 минут",fmt(m.realtime_users),stale?"Данные устарели":"GA4 Realtime"));
   cards[6]?.replaceWith(metric("Посетители сегодня",fmt(m.today.users),"GA4 · текущий день"));
@@ -75,7 +95,7 @@ async function ga4(g){
   for(const x of m.daily||[]){const c=node("div",null,"barcol"),b=node("div",null,"bar");b.style.height=Math.max(2,x.users/peak*100)+"px";c.append(node("div",fmt(x.users)),b,node("div",x.date.slice(5)));ch.append(c)}e.append(ch);
   line(e,"Расходы","—");
   e.append(node("p","GA4: "+date(data.updated_at)+(stale?" · данные устарели":"")+" · учитывается аналитика с согласием, включая тестовые визиты. Исторические отчёты GA4 могут обновляться с задержкой.","muted"));
- }catch{if(g===generation)$("external").textContent="GA4: не удалось получить данные."}
+ }catch{if(g===generation){$("external").textContent="GA4: не удалось получить данные.";unavailable("audience")}}
 }
 
 
@@ -93,9 +113,9 @@ async function gsc(g){
  const {data,error}=await client.from("goodworld_gsc_dashboard").select("updated_at,metrics").maybeSingle();
  if(g!==generation)return;if(error||!data)throw Error();gscSetup();
  const e=$("gsc"),m=data.metrics||{};e.replaceChildren();
- if(!data.updated_at||!m.total){e.append(node("p","Ожидается первая синхронизация Search Console.","muted"));return}
+ if(!data.updated_at||!m.total){unavailable("gsc");e.append(node("p","Ожидается первая синхронизация Search Console.","muted"));return}
  const stale=Date.now()-Date.parse(data.updated_at)>36*3600000;
- const t=m.total;e.append(node("p",m.start+" – "+m.end+" · Google Web Search","muted"));
+ const t=m.total;overview("gsc",[["Показы",fmt(t.impressions)],["Клики",fmt(t.clicks)],["CTR",t.ctr==null?"—":(t.ctr*100).toLocaleString("ru-RU",{maximumFractionDigits:2})+"%",stale?"warn":""]]);e.append(node("p",m.start+" – "+m.end+" · Google Web Search","muted"));
  line(e,"Показы",fmt(t.impressions));line(e,"Клики",fmt(t.clicks));line(e,"CTR",(t.ctr*100).toLocaleString("ru-RU",{maximumFractionDigits:2})+"%");line(e,"Средняя позиция",t.impressions?t.position.toLocaleString("ru-RU",{maximumFractionDigits:1}):"—");
  const graph=node("div",null,"chart gw-daily"),days=m.daily||[],max=Math.max(1,...days.map(x=>x.impressions));
  e.append(node("h2","Показы по дням"));
@@ -106,7 +126,7 @@ async function gsc(g){
  for(const x of items||[]){const r=line(e,x[key],fmt(x.clicks)+" / "+fmt(x.impressions));r.style.overflowWrap="anywhere";r.lastChild.style.flexShrink="0"}
  }
  e.append(node("p","Клики / показы · обновлено "+date(data.updated_at)+(stale?" · данные устарели":"")+". Данные Google с задержкой, запросы могут быть неполными. Общее число проиндексированных страниц не предоставляется этим отчётом.","muted"));
- }catch{if(g===generation)$("gsc").textContent="Search Console: не удалось получить данные."}
+ }catch{if(g===generation){$("gsc").textContent="Search Console: не удалось получить данные.";unavailable("gsc")}}
 }
 
 
@@ -124,9 +144,10 @@ async function paypal(g){
  const {data,error}=await client.from("goodworld_paypal_dashboard").select("updated_at,metrics").maybeSingle();
  if(g!==generation)return;if(error||!data)throw Error();paypalSetup();
  const e=$("paypal"),m=data.metrics||{};e.replaceChildren();
- if(!data.updated_at||!Array.isArray(m.currencies)){e.append(node("p","Ожидается первая синхронизация PayPal.","muted"));return}
+ if(!data.updated_at||!Array.isArray(m.currencies)){unavailable("paypal");e.append(node("p","Ожидается первая синхронизация PayPal.","muted"));return}
  const stale=Date.now()-Date.parse(data.updated_at)>3*3600000;
  const count=m.currencies.reduce((s,c)=>s+c.count,0);
+ overview("paypal",[["Платежи",fmt(count)],["После комиссий",m.currencies.length?m.currencies.map(c=>fmt(c.net)+" "+c.currency).join(" · "):"0"],["Синхронизация",date(data.updated_at),stale?"warn":"ok"]]);
  $("metrics").children[7]?.replaceWith(metric("Пожертвования PayPal",fmt(count),stale?"Данные устарели":"Входящие T0013"));
  e.append(node("p",m.start+" – "+m.end+" · PayPal · UTC","muted"));
  line(e,"Количество платежей",fmt(count));
@@ -136,7 +157,7 @@ async function paypal(g){
  e.append(node("h2",c.currency));line(e,"Поступления до комиссий",money(c.gross));line(e,"Комиссии платежей",money(c.fees));line(e,"После комиссий",money(c.net));line(e,"Платежи",fmt(c.count));
  }
  e.append(node("p","Обновлено: "+date(data.updated_at)+(stale?" · данные устарели":"")+". Все входящие пожертвования T0013 данного PayPal-аккаунта. Не подтверждена принадлежность каждого платежа GoodWorld. Возвраты, чарджбэки и отдельные комиссии не вычитаются; это не баланс счёта. Отчёт PayPal может запаздывать.","muted"));
- }catch{if(g===generation)$("paypal").textContent="PayPal: не удалось получить данные."}
+ }catch{if(g===generation){$("paypal").textContent="PayPal: не удалось получить данные.";unavailable("paypal")}}
 }
 
 
@@ -157,6 +178,7 @@ async function promotion(g){
  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Vienna",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  const dateAgo=n=>new Date(Date.parse(today+"T12:00:00Z")-n*86400000).toISOString().slice(0,10);
  const traffic=data.find(x=>x.channel==="ga4");$("promotionsetup").hidden=Boolean(traffic&&traffic.metrics?.today?.threads&&Date.now()-Date.parse(traffic.updated_at)<3*3600000);
+ overview("promotion",[["Сегодня","Посты / переходы"],...["facebook","bluesky","threads"].map(key=>{const r=data.find(x=>x.channel===key);return [({facebook:"Facebook",bluesky:"Bluesky",threads:"Threads"})[key],(r?.day===today?fmt(r.metrics?.posts_today):"—")+" / "+(traffic?.day===today?fmt(traffic.metrics?.today?.[key]?.sessions):"—"),!r||r.metrics?.state!=="ok"||Date.now()-Date.parse(r.updated_at)>3*3600000?"warn":""]})]);
  const grid=node("div",null,"cols promotion-grid");
  for(const [key,title,profile] of [["bluesky","Bluesky","https://bsky.app/profile/goodworldnews.bsky.social"],["facebook","Facebook","https://www.facebook.com/1511722615351347"],["threads","Threads","https://www.threads.com/@goodworld.news.official"]]){
  const rows=data.filter(x=>x.channel===key),latest=rows[0],lastGood=rows.find(x=>x.metrics.state!=="error"),m=lastGood?.metrics||{},latestM=latest?.metrics||{};
@@ -196,7 +218,7 @@ async function promotion(g){
  grid.append(panel);
  }
  e.append(grid,node("p","GA4: "+(traffic?date(traffic.updated_at):"ожидается подключение")+". Сессии по UTM-ссылкам. Прочерк = нет данных.","promo-note"));
- }catch{if(g===generation)e.textContent="Статистика продвижения недоступна."}
+ }catch{if(g===generation){e.textContent="Статистика продвижения недоступна.";unavailable("promotion")}}
 }
 
 
@@ -215,10 +237,10 @@ async function inspection(g){
  if(g!==generation)return;if(error)throw Error();
  const latest=data[0],r=latest?.metrics?.results||[];
  inspectionSetup(r.some(x=>x.verdict!=="ERROR"));e.replaceChildren();
- if(!latest){e.append(node("p","Ожидается первая проверка Google. Ноль проиндексированных страниц пока не подтверждён.","muted"));return;}
+ if(!latest){unavailable("inspection");e.append(node("p","Ожидается первая проверка Google. Ноль проиндексированных страниц пока не подтверждён.","muted"));return;}
  const kinds={core:"Основные страницы",recent_article:"Свежие статьи",archive_article:"Архив статей",language_home:"Языковые главные",localized_article:"Переведённые статьи"};
  const counted=a=>({ok:a.filter(x=>x.verdict==="PASS").length,checked:a.filter(x=>x.verdict!=="ERROR").length,errors:a.filter(x=>x.verdict==="ERROR").length});
- const c=counted(r),kpis=node("div",null,"promo-kpis");kpis.append(metric("URL в sitemap",fmt(latest.metrics.sitemap_total),"Не число в индексе"),metric("В индексе",fmt(c.ok)+" / "+fmt(c.checked),"Проверенная выборка"),metric("Ошибки API",fmt(c.errors),"Не статус индексации"));e.append(kpis);
+ const c=counted(r);overview("inspection",[["В индексе · выборка",fmt(c.ok)+" / "+fmt(c.checked)],["URL в sitemap",fmt(latest.metrics.sitemap_total)],["Ошибки API",fmt(c.errors),c.errors?"warn":"ok"]]);const kpis=node("div",null,"promo-kpis");kpis.append(metric("URL в sitemap",fmt(latest.metrics.sitemap_total),"Не число в индексе"),metric("В индексе",fmt(c.ok)+" / "+fmt(c.checked),"Проверенная выборка"),metric("Ошибки API",fmt(c.errors),"Не статус индексации"));e.append(kpis);
  line(e,"URL в новостной карте",fmt(latest.metrics.news_sitemap_total));
  line(e,"Последняя проверка",date(latest.updated_at),Date.now()-Date.parse(latest.updated_at)>36*3600000?"warn":"ok");
  for(const [k,label] of Object.entries(kinds)){const a=r.filter(x=>x.kind===k);if(!a.length)continue;const n=counted(a);line(e,label,fmt(n.ok)+" / "+fmt(n.checked)+(n.errors?" · ошибок "+n.errors:""));bar(e,n.ok,n.checked)}
@@ -230,7 +252,7 @@ async function inspection(g){
  const hist=node("details",null,"promo-details");hist.append(node("summary","История проверок ("+data.length+" дн.)"));
  for(const d of data){const n=counted(d.metrics.results||[]);line(hist,d.day,n.ok+" / "+n.checked+(n.errors?" · ошибок "+n.errors:""))}e.append(hist);
  e.append(node("p","Ежедневно до 40 URL. Свежие статьи и основные страницы проверяются регулярно, остальные выбираются по ротации. Доля в индексе относится только к проверенной выборке; состав меняется. URL Inspection показывает известную Google версию, не запрашивает индексацию и не тестирует живую страницу.","promo-note"));
- }catch{if(g===generation){e.textContent="Не удалось загрузить результаты проверки индексации.";inspectionSetup(false)}}
+ }catch{if(g===generation){e.textContent="Не удалось загрузить результаты проверки индексации.";unavailable("inspection");inspectionSetup(false)}}
 }
 
 async function browserAudit(g){
@@ -238,8 +260,9 @@ async function browserAudit(g){
  try{
  const {data,error}=await client.from("goodworld_browser_audits").select("run_id,run_attempt,updated_at,metrics").order("run_id",{ascending:false}).order("run_attempt",{ascending:false}).limit(12);
  if(g!==generation)return;if(error)throw Error();
- e.replaceChildren();const r=data[0];if(!r){e.append(node("p","Нет результатов браузерной проверки.","muted"));return;}
+ e.replaceChildren();const r=data[0];if(!r){unavailable("browser");e.append(node("p","Нет результатов браузерной проверки.","muted"));return;}
  const m=r.metrics||{},ok=m.outcome==="success",fresh=Date.now()-Date.parse(r.updated_at)<36*3600000;
+ overview("browser",[["Тест",ok?"Пройден":"Проверить",ok&&fresh?"ok":"warn"],["Проверки",fmt(m.passed)+" / "+fmt(m.expected_checks)],["Ошибки",fmt(m.failed),m.failed?"warn":"ok"]]);
  const k=node("div",null,"promo-kpis");k.append(metric("Последний тест",ok?"Пройден":"Проверить",fresh?"Актуальный":"Данные устарели"),metric("Проверки",fmt(m.passed)+" / "+fmt(m.expected_checks),"Пройдено"),metric("Ошибки",fmt(m.failed),"Не включает пропущенные"));e.append(k);
  line(e,"Последний отчёт",date(r.updated_at),fresh?"ok":"warn");line(e,"Проверенная версия",m.commit?.slice(0,8)||"—");
  const names={"desktop-chromium":"Chromium · ПК","mobile-chromium-320":"Chromium · 320 px","mobile-webkit-ru":"WebKit · русский","mobile-webkit-ar":"WebKit · арабский"};
@@ -250,7 +273,7 @@ async function browserAudit(g){
  const detail=node("details",null,"promo-details");detail.append(node("summary","Проверки ("+(m.checks||[]).length+")"));for(const c of m.checks||[])line(detail,c.name,c.passed?"OK":"Ошибка",c.passed?"ok":"error");e.append(detail);
  const hist=node("details",null,"promo-details");hist.append(node("summary","История запусков ("+data.length+")"));for(const x of data){const a=node("a",date(x.updated_at));a.href="https://github.com/goodworldnews/goodworld/actions/runs/"+Number(x.run_id);a.target="_blank";a.rel="noopener noreferrer";const row=node("div",null,"line");row.append(a,node("span",x.metrics.outcome==="success"?"Пройден":"Не пройден",x.metrics.outcome==="success"?"ok":"warn"));hist.append(row)}e.append(hist);
  e.append(node("p","Лабораторные измерения GitHub Actions, без имитации медленной сети. Не показатели реальных посетителей. Реальные аккаунты и лайки не создаются; отправка формы не выполняется.","promo-note"));
- }catch{if(g===generation)e.textContent="Не удалось загрузить результаты браузерной проверки."}
+ }catch{if(g===generation){e.textContent="Не удалось загрузить результаты браузерной проверки.";unavailable("browser")}}
 }
 
 async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;translations(g);ga4(g);gsc(g);paypal(g);promotion(g);inspection(g);browserAudit(g);if(!timer)timer=setInterval(refresh,60000)}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
