@@ -9,6 +9,7 @@ import {buildLocalized,localizedPath,alternates,languageLinks} from "./localized
 import {relatedStories,archiveLanguageLinks} from "./seo-links.mjs";
 import {EXTRA_SEO,hreflangCode} from "./seo-locales-extra.mjs";
 import {buildTopics,navHtml,TOPICS,topicPath} from "./category-seo.mjs";
+import {NEW_LABELS} from "./new-topics.mjs";
 let localizedArticles=new Map(),topicNavigation={},archiveLangs=[];
 
 const OUT=path.resolve(process.env.GOODWORLD_OUTPUT_DIR||"goodworld-preview");
@@ -193,6 +194,7 @@ for(const [lang,p] of Object.entries(EXTRA_SEO)){
  ILLUSTRATION_LABELS[lang]=p.illustration;
  FEED_LABELS[lang]={representative:p.representative,read:p.home,source:p.source};
 }
+for(const [locale,labels] of Object.entries(NEW_LABELS)) CATEGORY_LABELS[locale]={...(CATEGORY_LABELS[locale]||{}),...labels};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=s=>new Date(s).toISOString();
 const formatDate=s=>new Date(s).toLocaleDateString("en-US",{timeZone:"UTC",year:"numeric",month:"long",day:"numeric"});

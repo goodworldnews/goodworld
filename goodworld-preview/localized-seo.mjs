@@ -1,4 +1,5 @@
 import {relatedStories} from "./seo-links.mjs";
+import {NEW_TOPICS} from "./new-topics.mjs";
 // Static language-specific editorial pages. Only complete, current, AI-postedited translations qualify.
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -57,7 +58,7 @@ export function renderLocalized(s,t,lang,langs,opts){
  const [home,source,note,more,crop]=labels[lang];
  const url=SITE+localizedPath(s.slug,lang),pub=new Date(s.published_at).toISOString();
  const category=opts.categories[lang]?.[s.category]||s.category;
- const topicSlug={"Medical Miracles":"medical-miracles","Animal Rescues":"animal-rescues","Human Kindness":"human-kindness","Nature Returns":"nature-returns","Happy Endings":"happy-endings","Breakthroughs for Good":"breakthroughs-for-good","Lucky Breaks":"lucky-breaks"}[s.category];
+ const topicSlug={"Medical Miracles":"medical-miracles","Animal Rescues":"animal-rescues","Human Kindness":"human-kindness","Nature Returns":"nature-returns","Happy Endings":"happy-endings","Breakthroughs for Good":"breakthroughs-for-good","Lucky Breaks":"lucky-breaks",...NEW_TOPICS}[s.category];
  const categoryMarkup=topicSlug?'<a href="/'+lang+'/categories/'+topicSlug+'/">'+esc(category)+'</a>':esc(category);
  const photo=!!(s.image_url&&s.image_credit&&s.image_credit_url&&s.image_alt_text);
  const illustration=s.image_kind==="illustration",representative=s.image_kind==="representative";
