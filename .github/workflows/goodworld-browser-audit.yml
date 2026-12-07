@@ -1,0 +1,43 @@
+name: GoodWorld production browser audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'goodworld-preview/**'
+      - 'qa/**'
+      - '.github/workflows/goodworld-browser-audit.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '25 9 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: goodworld-browser-audit
+  cancel-in-progress: true
+jobs:
+  browser-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned browser testing library
+        run: |
+          python3 -m venv /tmp/gw-qa
+          /tmp/gw-qa/bin/pip install --disable-pip-version-check playwright==1.65.3
+          /tmp/gw-qa/bin/python -m playwright install --with-deps chromium webkit
+      - name: Check script and test deployed site
+        env:
+          EXPECTED_COMMIT: ${{ github.event_name == 'push' && github.sha || '' }}
+        run: |
+          /tmp/gw-qa/bin/python -m py_compile qa/browser_audit.py
+          /tmp/gw-qa/bin/python qa/browser_audit.py
+      - name: Save audit results and screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: goodworld-browser-audit
+          path: qa-results/
+          retention-days: 7
+          if-no-files-found: warn

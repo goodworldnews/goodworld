@@ -829,6 +829,9 @@ async function main(){
   const newsReady=stories.filter(s=>{const age=Date.now()-Date.parse(s.published_at);return age>=0&&age<=48*60*60*1000});
   const largePreview=s=>s.image_url&&s.image_kind!=="illustration"&&editorialPreview(s.image_url).width>=1200;
   console.log("GoodWorld news readiness: "+JSON.stringify({editorialArticles:stories.length,newsSitemapArticles:newsReady.length,verifiedLargePreviews:stories.filter(largePreview).length,freshLargePreviews:newsReady.filter(largePreview).length,localizedArticles:localized.paths.length}));
+  // Public non-secret deployment marker: match browser tests to the deployed commit.
+  const revision=String(process.env.RENDER_GIT_COMMIT||"");
+  await fs.writeFile(path.join(OUT,"build-info.json"),JSON.stringify({commit:/^[a-f0-9]{40}$/.test(revision)?revision:null,built_at:new Date().toISOString()})+"\n","utf8");
   console.log("Google News sitemap contains only editorially eligible articles dated within the last 48 hours.");
 }
 main().catch(error=>{console.error("GoodWorld SEO build failed:",error instanceof Error?error.message:"Unknown error");process.exitCode=1});
