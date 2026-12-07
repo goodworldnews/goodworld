@@ -61,18 +61,42 @@ def shared(story, post):
 
 def prepare(story):
     card,image=make_card(story)
-    if not image: return None
+    if not image:
+        print("Photo provenance or preview not approved:",story["slug"],flush=True)
+        return None
     page=Page()
     page.feed(request(story["url"])[0].decode("utf-8"))
     credit=" ".join(page.caption.split())
-    rights=" ".join(page.credit_links)
+    rights=" ".join(dict.fromkeys(page.credit_links))
     link=card["uri"].replace("utm_source=bluesky","utm_source=threads")
-    # Keep attribution and license URLs intact, including representative-photo disclosure.
-    text=card["title"]+"\n\n"+credit+"\n"+rights+"\n\n"+link
-    if len(text)>500: return None
+    # Threads accepts the article URL separately as link_attachment.
+    # Preserve the complete photo attribution and source/license links.
+    attribution=credit+"\n"+rights
+    def fits(value):
+        return len(value.encode("utf-8"))<=500
+    title=card["title"]
     desc=page.meta.get("og:description","").strip()
-    if desc and len(text)+len(desc)+2<=500:
-        text=card["title"]+"\n\n"+desc+"\n\n"+credit+"\n"+rights+"\n\n"+link
+    base=title+"\n\n"+attribution
+    if not fits(base):
+        budget=500-len(("\n\n"+attribution).encode("utf-8"))
+        if budget<24:
+            print("Full attribution exceeds text budget:",story["slug"],flush=True)
+            return None
+        prefix=title.encode("utf-8")[:budget-3].decode("utf-8","ignore")
+        title=(prefix.rsplit(" ",1)[0] or prefix).rstrip()+"…"
+        base=title+"\n\n"+attribution
+    # Prefer an explicit article URL for readability if it fits. Otherwise
+    # use the API's separate link attachment, which is also checked for duplicates.
+    suffix="\n\n"+link if fits(base+"\n\n"+link) else ""
+    if desc and fits(title+"\n\n"+desc+"\n\n"+attribution+suffix):
+        base=title+"\n\n"+desc+"\n\n"+attribution
+    text=base+suffix
+    if not fits(text):
+        print("Text exceeds safe Threads budget:",story["slug"],flush=True)
+        return None
+    if len(set(re.findall(r"https?://[^\\s]+",text)+[link]))>5:
+        print("Too many attribution URLs:",story["slug"],flush=True)
+        return None
     return text,link
 
 def main(mode):
@@ -91,7 +115,11 @@ def main(mode):
     print(f"Today's stories: {len(stories)}; remaining: {len(todo)}",flush=True)
     eligible=[]
     for s in todo:
-        content=prepare(s)
+        try:
+            content=prepare(s)
+        except (ValueError, RuntimeError) as e:
+            print("Article validation failed:",s["slug"],type(e).__name__,flush=True)
+            continue
         if content: eligible.append((s,content))
         else: print("Skipping ineligible or overlength preview:",s["slug"],flush=True)
     print("Eligible remaining:",len(eligible),flush=True)
