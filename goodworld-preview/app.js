@@ -59,7 +59,14 @@ const overlay=document.getElementById("menuOverlay");
 const menuButton=document.getElementById("menuButton");
 const modal=document.getElementById("modal");
 let stories=[],currentTab="new",session=null,currentPage="feed",toastTimer=null;
-let feedRequestSequence=0;
+let feedRequestSequence=0,gwFeedReady=false;
+let gwQrPromise=null;
+function gwLoadQr(){
+ if(typeof window.qrcode==="function")return Promise.resolve(true);
+ if(gwQrPromise)return gwQrPromise;
+ gwQrPromise=new Promise(resolve=>{const script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";script.async=true;script.onload=()=>resolve(typeof window.qrcode==="function");script.onerror=()=>{script.remove();gwQrPromise=null;resolve(false)};document.head.appendChild(script)});
+ return gwQrPromise;
+}
 const i18n=window.GW_I18N;
 const tx=k=>i18n?.t(k)||k;
 const ui=s=>i18n?.uiPhrase?.(s)||s;
@@ -198,6 +205,8 @@ function gwHydrateHero(markup){
  return true;
 }
 function renderFeed(){
+ // Keep the already published static edition while initial feed/locale requests are pending.
+ if(currentTab==="new"&&feed.querySelector("[data-goodworld-server-rendered]")&&(!gwFeedReady||i18n?.isReady?.()===false))return;
  const position=feed.scrollTop;
  const header=gwFeedHeading();
  const chosenLanguage=i18n?.getLang()||"en";
@@ -303,6 +312,7 @@ async function loadStories(preserveId){
  const rights=await fetchGoodworldImageRights(latest);
  if(requestId!==feedRequestSequence||requestedTab!==currentTab)return;
  stories=latest;
+ gwFeedReady=true;
  gwImageRights=rights||new Map();
  renderFeed();
  if(preserveId){const node=[...feed.querySelectorAll(".story")].find(x=>x.dataset.id===preserveId);node?.scrollIntoView({block:"start",behavior:"instant"})}
@@ -337,7 +347,7 @@ if(client){
   }
  });
 }else{
- feed.innerHTML='<div class="emptyfeed"><h1>GoodWorld</h1><p>News service could not be loaded. Please refresh this page.</p></div>';
+ if(!feed.querySelector("[data-goodworld-server-rendered] .story"))feed.innerHTML='<div class="emptyfeed"><h1>GoodWorld</h1><p>News service could not be loaded. Please refresh this page.</p></div>';
 }
 function setFeedTab(tab){
  if(tab!=="new"&&tab!=="top")return;
@@ -367,7 +377,7 @@ async function quietlyRefreshFeed(){
   return (old?.image_url||"")!==(now?.image_url||"")||(old?.credit||"")!==(now?.credit||"")||(old?.image_rights_status||"")!==(now?.image_rights_status||"")||(old?.image_kind||"")!==(now?.image_kind||"");
  });
  if(same&&!rightsChanged)return;
- stories=data;gwImageRights=nextRights;renderFeed();
+ stories=data;gwFeedReady=true;gwImageRights=nextRights;renderFeed();
  if(previousTop&&stories[0]?.id!==previousTop)showToast(ui("Fresh good news just arrived ✳"));
 }
 window.addEventListener("goodworld:language-changed",()=>{if(currentPage==="feed")renderFeed();else if(currentPage!=="reset-password")showPage(currentPage)});
@@ -543,6 +553,7 @@ function showPage(which){
    }
   });
   renderDonationChoice();
+  gwLoadQr().then(ok=>{if(ok&&qrBox.isConnected)renderDonationChoice()});
  }
  page.querySelector("#signOut")?.addEventListener("click",async()=>{await client.auth.signOut();showPage("feed");showToast(ui("Signed out"))});
  if(which==="profile"&&!session?.user){
