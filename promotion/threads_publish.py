@@ -99,9 +99,23 @@ def prepare(story):
         return None
     return text,link
 
+def managed_token():
+    bootstrap=os.environ.get("THREADS_ACCESS_TOKEN","").strip()
+    url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+    url+=("&" if "?" in url else "?")+u.urlencode({"audience":"https://www.goodworld.news/threads-token"})
+    oidc=json.loads(request(url,token=os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])[0])["value"]
+    result=json.loads(request("https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-threads-token",payload={"bootstrap":bootstrap},token=oidc)[0])
+    token=result.get("token")
+    if not isinstance(token,str) or not token:raise RuntimeError("Managed Threads token unavailable")
+    status=result.get("status")
+    if status not in ("initialized","refreshed","refresh_failed"):raise RuntimeError("Invalid token manager status")
+    print("Threads token manager:",status,flush=True)
+    if status=="refresh_failed":
+        print("::warning::Threads token refresh failed; retry scheduled within one day")
+    return token,result
+
 def main(mode):
-    token=os.environ.get("THREADS_ACCESS_TOKEN","").strip()
-    if not token: raise ValueError("Missing THREADS_ACCESS_TOKEN")
+    token,_=managed_token()
     now=dt.datetime.now(TZ)
     me=graph("me",token,{"fields":"id,username"})
     if me.get("username")!=HANDLE or not re.fullmatch(r"[0-9]+",str(me.get("id",""))):
