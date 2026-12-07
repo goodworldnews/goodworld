@@ -417,8 +417,6 @@ async function writeSearchLandingPages(rows,photos){
  const mainFeed=preRenderedFeed(rows,photos,"en",null);
  const heroPreload=heroPreloadFor(mainFeed);
  base=replaceFeedContent(base,mainFeed);
- const langNav=archiveLanguageLinks(["en",...indexed],"en",l=>l==="en"?"/":"/"+l+"/");
- base=base.replace("</main>",langNav+"</main>");
  base=base.replace('<style data-gw-home-css="1">',heroPreload+'<style data-gw-home-css="1">');
  base=base.replace("</head>",alternates+
   '<meta name="robots" content="index,follow,max-image-preview:large">'+
@@ -445,7 +443,6 @@ async function writeSearchLandingPages(rows,photos){
   if(!indexed.includes(language)){html=html.replace(/<link[^>]*hreflang="[^"]+"[^>]*>/g,"");html=html.replace(/<meta name="robots" content="[^"]*">/,'<meta name="robots" content="noindex,follow">');}
   const preRendered=preRenderedFeed(rows,photos,language,translations.get(language));
   html=html.replace(mainFeed,preRendered);
-  if(langNav)html=html.replace(langNav,archiveLanguageLinks(["en",...indexed],language,l=>l==="en"?"/":"/"+l+"/"));
   html=html.replace(/<link[^>]*data-gw-hero-preload="1"[^>]*>/g,"");
   html=html.replace('<style data-gw-home-css="1">',heroPreloadFor(preRendered)+'<style data-gw-home-css="1">');
   await fs.mkdir(path.join(OUT,language),{recursive:true});
