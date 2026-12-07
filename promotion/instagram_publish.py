@@ -74,28 +74,61 @@ def prepare(s):
         warnings.simplefilter("error",Image.DecompressionBombWarning)
         with Image.open(io.BytesIO(raw),formats=["JPEG","PNG","WEBP"]) as original:
             photo=ImageOps.exif_transpose(original).convert("RGB")
-            photo.thumbnail((1080,745),Image.Resampling.LANCZOS)
     canvas=Image.new("RGB",(1080,1350),"#111111");d=ImageDraw.Draw(canvas)
-    d.text((48,27),"goodworld",font=font(48,True),fill="white")
-    d.text((1032,52),"GOOD NEWS",font=font(21,True),fill="white",anchor="rm")
-    canvas.paste(photo,((1080-photo.width)//2,110+(745-photo.height)//2))
-    if representative:
-        d.rectangle((24,803,335,845),fill="#111111")
-        d.text((36,811),"Representative photo",font=font(23),fill="white")
-    d.text((48,876),s["category"].upper(),font=font(25,True),fill="#c9c9c9")
-    for size in range(58,30,-2):
+    # Anchor footer and calculate the photo height from the actual headline.
+    # Longer titles get more space, shorter titles get a taller photograph.
+    for size in range(58,35,-2):
         f=font(size,True);lines=wrap(d,card["title"],f,984)
-        if len(lines)*(size+10)<=295:break
+        if len(lines)<=5 and len(lines)*(size+8)<=315:break
     else:return None
-    y=926
-    for line in lines:
-        d.text((48,y),line,font=f,fill="white");y+=size+10
-    d.text((48,1290),"goodworld.news",font=font(28),fill="#c9c9c9")
+    step=size+8
+    title_y=1240-len(lines)*step
+    photo_top=85;photo_bottom=title_y-64
+    photo_h=photo_bottom-photo_top
+    if photo_h<660:return None
+    d.text((48,14),"goodworld",font=font(43,True),fill="white")
+    d.text((1032,39),"GOOD NEWS",font=font(21,True),fill="white",anchor="rm")
+    # Use the original licensed image, never an AI recreation. Limit cropping
+    # for very wide or tall images so the subject is not needlessly lost.
+    ratio=photo.width/photo.height;target=1080/photo_h
+    if min(ratio/target,target/ratio)>=0.67:
+        photo=ImageOps.fit(photo,(1080,photo_h),Image.Resampling.LANCZOS)
+    else:
+        photo=ImageOps.contain(photo,(1080,photo_h),Image.Resampling.LANCZOS)
+    canvas.paste(photo,((1080-photo.width)//2,photo_top+(photo_h-photo.height)//2))
+    if representative:
+        label="Representative photo";lf=font(21)
+        w=int(d.textlength(label,font=lf))+28
+        d.rectangle((24,photo_bottom-41,24+w,photo_bottom-7),fill="#111111")
+        d.text((38,photo_bottom-37),label,font=lf,fill="white")
+    d.text((48,photo_bottom+16),s["category"].upper(),font=font(25,True),fill="#c9c9c9")
+    for i,line in enumerate(lines):
+        d.text((48,title_y+i*step),line,font=f,fill="white")
+    d.text((48,1281),"goodworld.news",font=font(28),fill="#c9c9c9")
     out=io.BytesIO();canvas.save(out,"JPEG",quality=90,optimize=True)
     data=out.getvalue()
     if len(data)>2000000:return None
-    link=s["url"]+"?utm_source=instagram&utm_medium=social&utm_campaign=daily_news"
-    caption=card["title"]+"\n\n"+p.meta.get("og:description","").strip()+"\n\nRead the full story on goodworld.news (link in bio).\n"+link+"\n\nPhoto: "+credit+"\n"+rights+"\nImage resized and placed in a GoodWorld editorial layout.\n\n#GoodWorld #GoodNews #PositiveNews"
+    # Preserve the complete author/source/license information and URLs.
+    # Only compact known boilerplate; never truncate attribution.
+    compact=credit
+    compact=re.sub(r"^Representative photo, not a photograph of the reported event\.\s*", "Representative photo (not the reported event). ",compact,flags=re.I)
+    compact=re.sub(r"^Photo:\s*","",compact,flags=re.I)
+    compact=compact.replace("Representative photo (not the reported event). Photo: ","Representative photo (not the reported event). ")
+    compact=compact.replace("Resized/compressed for web where available; cropped to fit layout","Resized/compressed; cropped for layout")
+    topics={
+        "Happy Endings":("#HappyEndings","#InspiringStories"),
+        "Animal Rescues":("#AnimalRescue","#AnimalWelfare"),
+        "Human Kindness":("#KindnessMatters","#HumanKindness"),
+        "Breakthroughs for Good":("#ScienceNews","#Innovation"),
+        "Medical Miracles":("#MedicalNews","#MedicalResearch"),
+        "Lucky Breaks":("#HappyEndings","#HopefulNews"),
+        "Nature Returns":("#NatureNews","#Conservation"),
+        "AI for Good":("#AIForGood","#ArtificialIntelligence"),
+        "Technology for Good":("#TechForGood","#Innovation"),
+        "Incredible Achievements":("#InspiringStories","#HumanAchievement"),
+    }
+    tags=" ".join(("#GoodWorld","#GoodNews","#PositiveNews")+topics.get(s["category"],("#HopefulNews","#InspiringStories")))
+    caption=card["title"]+"\n\n"+p.meta.get("og:description","").strip()+"\n\nRead the full story on goodworld.news (link in bio).\n\n"+compact+"\n"+rights+"\nImage resized/reframed for GoodWorld.\n\n"+tags
     if len(caption)>2150:return None
     return data,caption
 
@@ -152,7 +185,7 @@ def main(mode):
     if not re.fullmatch(r"[0-9]+",pid):raise ValueError("Publication not confirmed")
     r=graph(pid,{"fields":"id,caption,permalink,timestamp"})
     link=r.get("permalink","")
-    if str(r.get("id"))!=pid or s["url"] not in (r.get("caption") or "") or not re.fullmatch(r"https://(?:www\.)?instagram\.com/p/[A-Za-z0-9_-]+/?",link):raise ValueError("Published media could not be verified")
+    if str(r.get("id"))!=pid or  " ".join((r.get("caption") or "").split())!=" ".join(caption.split()) or not re.fullmatch(r"https://(?:www\.)?instagram\.com/p/[A-Za-z0-9_-]+/?",link):raise ValueError("Published media could not be verified")
     bridge("confirm",s["slug"],json.dumps({"media_id":pid,"permalink":link}).encode(),"application/json")
     print("Published:",link,flush=True)
 if __name__=="__main__":
