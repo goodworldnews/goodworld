@@ -1,6 +1,6 @@
 {
   "language": "es",
-  "updated_at": "2026-12-05T18:03:55.947Z",
+  "updated_at": "2026-12-07",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -479,6 +479,12 @@
       "title": "El último paciente de ébola de Kenia regresa a casa tras recuperarse",
       "summary": "Siete pacientes se recuperaron en Kenia de la enfermedad causada por el virus de Bundibugyo. El último recibió el alta el 11 de noviembre de 2026. La OMS confirmó que en ese momento no quedaban pacientes en tratamiento.",
       "body": "El 11 de noviembre, Kenia alcanzó un hito importante con el alta del último paciente que recibía tratamiento por la enfermedad del ébola causada por el virus de Bundibugyo. La Organización Mundial de la Salud informó de que siete personas se habían recuperado durante el brote. Las once personas que aún estaban bajo vigilancia por haber tenido contacto con casos también regresaron a casa en buen estado de salud. Los trabajadores sanitarios habían identificado a 135 contactos estrechos del primer paciente, y la última infección confirmada se registró el 19 de octubre. Dos personas fallecieron durante el brote, y este logro en la recuperación no resta importancia a esas pérdidas. El alta fue un logro efectivo para los pacientes y los equipos que los apoyaron. Kenia inició entonces un periodo de observación de 42 días, durante el cual era fundamental mantener la vigilancia epidemiológica. En el momento del anuncio del 11 de noviembre, el país aún no había sido declarado oficialmente libre de ébola."
+    },
+    "news-702dd9cda29e4d2bb29793c5e7914941": {
+      "source_title": "New rapid test can distinguish four infections from one skin lesion sample",
+      "title": "Una nueva prueba rápida distingue cuatro infecciones a partir de una sola muestra de una lesión cutánea",
+      "summary": "Según los NIH, el 20 de noviembre de 2026 la FDA autorizó el uso de emergencia de una prueba molecular que distingue cuatro patógenos en unos 15 minutos a partir de un solo hisopado de una lesión.",
+      "body": "Los profesionales sanitarios podrían disponer pronto de una forma más rápida de distinguir varias infecciones que provocan lesiones cutáneas de aspecto similar. Los Institutos Nacionales de Salud de Estados Unidos (NIH) anunciaron el 24 de noviembre de 2026 que, cuatro días antes, la FDA había concedido una autorización de uso de emergencia a un nuevo panel de diagnóstico molecular.\n\nDesarrollada por Roche, la prueba analiza una única muestra de una lesión para detectar la bacteria causante de la sífilis, dos tipos del virus del herpes simple y el virus causante de la mpox. Se espera obtener el resultado en unos 15 minutos. Los NIH apoyaron la evaluación clínica mediante un programa de evaluación diagnóstica.\n\nComo estas infecciones requieren distintos enfoques terapéuticos, identificar el patógeno durante la consulta podría ayudar a los profesionales a elegir antes el tratamiento adecuado. La autorización se limita al uso especificado en Estados Unidos y no equivale a una aprobación ni a una autorización ordinaria de comercialización de la FDA. Los NIH indicaron que se esperaba que la prueba estuviera disponible en los próximos meses; aún no se han demostrado su disponibilidad clínica generalizada ni una mejora de los resultados de los pacientes. Este artículo no constituye asesoramiento médico."
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "language": "fr",
-  "updated_at": "2026-12-05T18:03:56.252Z",
+  "updated_at": "2026-12-07",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -479,6 +479,12 @@
       "title": "Au Kenya, le dernier patient atteint d’Ebola rentre chez lui après sa guérison",
       "summary": "Sept patients ont guéri au Kenya de la maladie causée par le virus Bundibugyo. Le dernier est sorti de l’hôpital le 11 novembre 2026. L’OMS a confirmé qu’aucun patient n’était encore en traitement à cette date.",
       "body": "Le 11 novembre, le Kenya a franchi une étape importante avec la sortie du dernier patient traité pour la maladie à virus Ebola causée par le virus Bundibugyo. L’Organisation mondiale de la santé a indiqué que sept personnes avaient guéri au cours de la flambée épidémique. Les onze dernières personnes faisant l’objet d’un suivi en raison de leurs contacts avec des malades sont également rentrées chez elles en bonne santé. Les soignants avaient recensé 135 contacts étroits du premier patient, et la dernière infection confirmée avait été enregistrée le 19 octobre. Deux personnes sont mortes pendant cette flambée, et ces guérisons ne diminuent en rien la gravité de ces pertes. La sortie du dernier patient constitue un résultat concret pour les malades et les équipes qui les ont accompagnés. Le Kenya a ensuite entamé une période d’observation de 42 jours, durant laquelle la poursuite de la surveillance épidémiologique était essentielle. À la date de l’annonce du 11 novembre, le pays n’avait pas encore été officiellement déclaré exempt d’Ebola."
+    },
+    "news-702dd9cda29e4d2bb29793c5e7914941": {
+      "source_title": "New rapid test can distinguish four infections from one skin lesion sample",
+      "title": "Un nouveau test rapide distingue quatre infections à partir d’un seul prélèvement cutané",
+      "summary": "Selon les NIH, la FDA a délivré le 20 novembre 2026 une autorisation d’utilisation d’urgence pour un test moléculaire capable de distinguer quatre agents pathogènes en une quinzaine de minutes à partir d’un seul prélèvement sur une lésion.",
+      "body": "Les professionnels de santé pourraient bientôt disposer d’un moyen plus rapide de distinguer plusieurs infections susceptibles de provoquer des lésions cutanées d’apparence similaire. Le 24 novembre 2026, les Instituts nationaux de la santé des États-Unis (NIH) ont annoncé qu’un nouveau panel de diagnostic moléculaire avait reçu, quatre jours plus tôt, une autorisation d’utilisation d’urgence de la FDA.\n\nMis au point par Roche, le test analyse un seul prélèvement effectué sur une lésion pour rechercher la bactérie responsable de la syphilis, deux types de virus de l’herpès simplex et le virus responsable du mpox. Le résultat est attendu en une quinzaine de minutes. Les NIH ont soutenu l’évaluation clinique dans le cadre d’un programme d’évaluation diagnostique.\n\nCes infections nécessitant des prises en charge différentes, identifier l’agent pathogène pendant la consultation pourrait aider les soignants à choisir plus rapidement le traitement approprié. L’autorisation se limite à l’usage spécifié aux États-Unis et ne correspond pas à une approbation ou à une autorisation de mise sur le marché ordinaire de la FDA. Selon les NIH, le test devrait être disponible dans les prochains mois ; sa disponibilité généralisée en pratique clinique et l’amélioration des résultats pour les patients n’ont pas encore été établies. Cet article ne constitue pas un avis médical."
     }
   }
 }

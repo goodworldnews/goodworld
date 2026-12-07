@@ -1,6 +1,6 @@
 {
   "language": "pt",
-  "updated_at": "2026-12-06T01:01:15Z",
+  "updated_at": "2026-12-07",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -479,6 +479,12 @@
       "title": "Último paciente com Ebola no Quênia volta para casa após se recuperar",
       "summary": "Sete pacientes se recuperaram da doença causada pelo vírus Bundibugyo no Quênia, e o último recebeu alta em 11 de novembro de 2026. A OMS confirmou que, naquele momento, já não havia pacientes em tratamento.",
       "body": "Em 11 de novembro, o Quênia alcançou um marco importante com a alta do último paciente em tratamento contra a doença pelo vírus Ebola causada pelo vírus Bundibugyo. A Organização Mundial da Saúde informou que sete pessoas haviam se recuperado durante o surto. As outras onze pessoas que estavam sob monitoramento por terem tido contato com casos também voltaram para casa em boas condições de saúde. Profissionais de saúde haviam identificado 135 contatos próximos do primeiro paciente, e a última infecção confirmada foi registrada em 19 de outubro. Duas pessoas morreram durante o surto, e esse marco de recuperação não diminui a importância dessas perdas. A alta representou uma conquista concreta para os pacientes e as equipes que os acompanharam. O Quênia iniciou então um período de observação de 42 dias, durante o qual a manutenção da vigilância era essencial. Na data do anúncio, 11 de novembro, o país ainda não havia sido oficialmente declarado livre do Ebola."
+    },
+    "news-702dd9cda29e4d2bb29793c5e7914941": {
+      "source_title": "New rapid test can distinguish four infections from one skin lesion sample",
+      "title": "Novo teste rápido distingue quatro infeções a partir de uma única amostra de lesão cutânea",
+      "summary": "Segundo os NIH, em 20 de novembro de 2026 a FDA autorizou o uso de emergência de um teste molecular que distingue quatro agentes patogénicos em cerca de 15 minutos a partir de uma única amostra recolhida por zaragatoa numa lesão.",
+      "body": "Os profissionais de saúde poderão em breve dispor de uma forma mais rápida de distinguir várias infeções que podem causar lesões cutâneas de aspeto semelhante. Em 24 de novembro de 2026, os Institutos Nacionais de Saúde dos Estados Unidos (NIH) anunciaram que um novo painel de diagnóstico molecular tinha recebido, quatro dias antes, autorização de uso de emergência da FDA.\n\nDesenvolvido pela Roche, o teste analisa uma única amostra de uma lesão para detetar a bactéria responsável pela sífilis, dois tipos de vírus do herpes simples e o vírus que causa a mpox. Espera-se obter o resultado em cerca de 15 minutos. Os NIH apoiaram a avaliação clínica através de um programa de avaliação diagnóstica.\n\nComo estas infeções exigem abordagens terapêuticas diferentes, a identificação do agente patogénico durante a consulta poderá ajudar os profissionais de saúde a escolher mais cedo o tratamento adequado. A autorização limita-se à utilização especificada nos Estados Unidos e não equivale à aprovação ou autorização regulamentar habitual da FDA. Segundo os NIH, prevê-se que o teste fique disponível nos próximos meses; ainda não foi estabelecida a sua ampla disponibilidade clínica nem a melhoria dos resultados para os doentes. Este artigo não constitui aconselhamento médico."
     }
   }
 }

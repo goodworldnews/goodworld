@@ -1,6 +1,6 @@
 {
   "language": "id",
-  "updated_at": "2026-12-06T05:01:58.591Z",
+  "updated_at": "2026-12-07",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -479,6 +479,12 @@
       "title": "Pasien Ebola terakhir di Kenya pulang setelah sembuh",
       "summary": "Tujuh pasien penyakit akibat virus Bundibugyo di Kenya telah sembuh. Pasien terakhir dipulangkan pada 11 November 2026. WHO mengonfirmasi bahwa saat itu tidak ada lagi pasien yang menjalani perawatan.",
       "body": "Pada 11 November, Kenya mencapai tonggak penting ketika pasien terakhir yang menjalani perawatan penyakit Ebola akibat virus Bundibugyo dipulangkan. Organisasi Kesehatan Dunia melaporkan bahwa tujuh orang telah sembuh selama wabah tersebut. Sebelas orang terakhir yang menjalani pemantauan karena kontak dengan penderita juga pulang dalam keadaan sehat. Petugas kesehatan telah menelusuri 135 kontak erat pasien pertama, dan infeksi terkonfirmasi terakhir tercatat pada 19 Oktober. Dua orang meninggal selama wabah, dan keberhasilan pemulihan ini tidak mengurangi arti kehilangan tersebut. Kepulangan pasien merupakan pencapaian nyata bagi para pasien dan tim yang mendampingi mereka. Kenya kemudian memulai masa observasi selama 42 hari, ketika pengawasan berkelanjutan sangat diperlukan. Hingga pengumuman pada 11 November, negara itu belum secara resmi dinyatakan bebas Ebola."
+    },
+    "news-702dd9cda29e4d2bb29793c5e7914941": {
+      "source_title": "New rapid test can distinguish four infections from one skin lesion sample",
+      "title": "Tes cepat baru dapat membedakan empat infeksi dari satu sampel lesi kulit",
+      "summary": "Menurut NIH, pada 20 November 2026 FDA memberikan izin penggunaan darurat untuk tes molekuler yang dapat membedakan empat patogen dalam sekitar 15 menit dari satu sampel usap lesi.",
+      "body": "Tenaga klinis mungkin segera memiliki cara yang lebih cepat untuk membedakan beberapa infeksi yang dapat menimbulkan lesi kulit dengan tampilan serupa. Pada 24 November 2026, Institut Kesehatan Nasional Amerika Serikat (NIH) mengumumkan bahwa sebuah panel diagnostik molekuler baru telah memperoleh izin penggunaan darurat dari Badan Pengawas Obat dan Makanan Amerika Serikat (FDA) empat hari sebelumnya.\n\nTes yang dikembangkan Roche ini menganalisis satu sampel lesi untuk mendeteksi bakteri penyebab sifilis, dua tipe virus herpes simpleks, dan virus penyebab mpox. Hasilnya diperkirakan dapat diperoleh dalam sekitar 15 menit. NIH mendukung evaluasi klinis melalui program penilaian diagnostik.\n\nKarena infeksi-infeksi tersebut memerlukan pendekatan penanganan yang berbeda, identifikasi patogen saat kunjungan pasien dapat membantu tenaga klinis memilih pengobatan yang tepat lebih awal. Izin tersebut terbatas pada penggunaan yang ditentukan di Amerika Serikat dan tidak setara dengan persetujuan atau izin reguler FDA. NIH menyatakan tes ini diperkirakan tersedia dalam beberapa bulan mendatang; ketersediaan klinis secara luas dan perbaikan hasil kesehatan pasien belum terbukti. Laporan ini bukan nasihat medis."
     }
   }
 }
