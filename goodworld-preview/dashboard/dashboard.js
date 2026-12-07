@@ -176,7 +176,7 @@ async function promotion(g){
 
  line(panel,"Посты за 7 / 30 дней",fmt(m.posts_7d)+" / "+fmt(m.posts_30d));
  line(panel,key==="facebook"?"Реакции на посты за 30 дней":"Лайки на постах за 30 дней",fmt(m.likes_30d));
- line(panel,"Комментарии / ответы",fmt(m.comments_30d));line(panel,"Репосты",fmt(m.shares_30d));line(panel,"Охват",fmt(m.reach_30d));
+ line(panel,"Комментарии / ответы",fmt(m.comments_30d));line(panel,"Репосты",fmt(m.shares_30d));line(panel,key==="threads"?"Просмотры постов за 30 дней":"Охват",fmt(key==="threads"?m.views_30d:m.reach_30d));
  const tr=traffic?.metrics||{};
  for(const [period,label] of [["last7","Сессии GA4 за 7 дней"],["last30","Сессии GA4 за 30 дней"]]){
  line(panel,label,traffic?.day===today?fmt(tr[period]?.[key]?.sessions):"—");
