@@ -721,9 +721,46 @@ async function applyEditorialOverrides(rows){
  }
  console.log("GoodWorld translation quality: "+edits+" post-edited fields applied; "+stale+" stale overrides skipped.");
 }
+// Audit the actual deploy-time files AFTER editorial overrides have been applied.
+async function writeTranslationHealth(rows){
+ const langs=Object.keys(LOCALIZED).filter(l=>l!=="en"),editorial=["ru","es","fr","pt","zh","hi","ar","bn","id","ur"];
+ const dayOf=v=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Bratislava",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(v));
+ const today=dayOf(Date.now()),sorted=[...rows].sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at));
+ const fresh=sorted.filter(s=>Number.isFinite(Date.parse(s.published_at))&&dayOf(s.published_at)===today);
+ const ids=new Set(rows.map(s=>s.id)),languages={},editorial_queue={};
+ let todayComplete=0,complete=0,missingOrStale=0;
+ const fields=["title","summary","body"];
+ for(const lang of langs){
+  let base={stories:{}};
+  try{base=JSON.parse(await fs.readFile(path.join(OUT,"translations",lang+".json"),"utf8"));if(base.language!==lang||!base.stories||typeof base.stories!=="object")throw Error("Invalid translation pack");}
+  catch(e){if(e.code!=="ENOENT")throw e;base={stories:{}};}
+  let translated=0,missing=0,stale=0,invalid=0;
+  const reviewed=new Set();
+  for(const s of sorted){
+   const t=base.stories[s.id];
+   if(!t){missing++;continue}
+   if(fields.some(f=>t["original_"+f]!==s[f])){stale++;continue}
+   if(fields.some(f=>typeof t[f]!=="string"||!t[f].trim())){invalid++;continue}
+   translated++;
+   if(fields.every(f=>Array.isArray(t.ai_postedited_fields)&&t.ai_postedited_fields.includes(f)))reviewed.add(s.slug);
+  }
+  const done=missing+stale+invalid===0;if(done)complete++;missingOrStale+=missing+stale+invalid;
+  languages[lang]={translated,missing,stale,invalid,withdrawn_in_file:Object.keys(base.stories).filter(id=>!ids.has(id)).length,complete:done};
+  if(editorial.includes(lang)){
+   const today_missing=fresh.filter(s=>!reviewed.has(s.slug)).map(s=>s.slug);
+   const today_complete=fresh.length-today_missing.length;
+   editorial_queue[lang]={today_complete,today_missing,archive_complete:reviewed.size,archive_missing:sorted.filter(s=>!reviewed.has(s.slug)).map(s=>s.slug)};
+   todayComplete+=today_complete;
+  }
+ }
+ await fs.writeFile(path.join(OUT,"translation-health.json"),JSON.stringify({local_date:today,today_published:fresh.length,today_editorial_complete:todayComplete,today_editorial_expected:fresh.length*editorial.length,editorial_queue,checked_at:new Date().toISOString(),published_stories:rows.length,target_languages:langs.length,technically_complete_languages:complete,missing_or_stale_translations:missingOrStale,quality_notice:"Machine translation coverage and AI editorial fields are measured separately; this audit does not certify native-language review.",languages},null,2)+"\n","utf8");
+ console.log("GoodWorld live translation health: "+todayComplete+"/"+fresh.length*editorial.length+" editorial pairs; "+complete+"/"+langs.length+" complete translation languages");
+}
+
 async function main(){
   const rows=await fetchPublished();
   await applyEditorialOverrides(rows);
+  await writeTranslationHealth(rows);
   const curatedIds=await fetchCuratedIds();
   const byId=new Map(rows.map(row=>[row.id,row]));
   const visibleRows=curatedIds?[...curatedIds].map(id=>byId.get(id)).filter(Boolean):rows;
