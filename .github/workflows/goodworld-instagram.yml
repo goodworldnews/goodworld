@@ -31,7 +31,7 @@ jobs:
       - name: Verify and distribute
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
-          MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || (github.event_name == 'push' && 'bootstrap' || 'check') }}
+          MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'check' }}
         run: |
           python3 -m py_compile promotion/instagram_publish.py
           python3 promotion/instagram_publish.py "$MODE"
