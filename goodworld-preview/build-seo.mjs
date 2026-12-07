@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import {buildPhotoVariants,photoAttrs,editorialPreview} from "./optimize-photos.mjs";
 import {buildLocalized,localizedPath,alternates,languageLinks} from "./localized-seo.mjs";
+import {relatedStories,archiveLanguageLinks} from "./seo-links.mjs";
 import {EXTRA_SEO,hreflangCode} from "./seo-locales-extra.mjs";
 import {buildTopics,navHtml,TOPICS,topicPath} from "./category-seo.mjs";
 let localizedArticles=new Map(),topicNavigation={},archiveLangs=[];
@@ -224,7 +225,7 @@ function articleHtml(s,other){
   };
   const safeLd=JSON.stringify(ld).replace(/</g,"\\u003c");
   const paragraphs=s.body.trim().split(/\n\s*\n/g).map(p=>"<p>"+esc(p)+"</p>").join("\n");
-  const related=other.filter(x=>x.slug!==s.slug).sort((a,b)=>Number(b.category===s.category)-Number(a.category===s.category)).slice(0,4).map(x=>
+  const related=relatedStories(s,[s,...other]).map(x=>
     '<a class="related-card" href="/stories/'+encodeURIComponent(x.slug)+'.html">'+
     esc(x.title)+'<span>Read brief ↗</span></a>').join("");
   return '<!doctype html><html lang="en"><head>'+
@@ -302,7 +303,7 @@ function archiveHtml(stories){
     '<p class="archive-intro">'+(stories.length
       ? 'Original, source-linked positive news briefs from around the world. For the latest hourly updates, visit our <a href="/">live news feed</a>.'
       : 'Our editorial library is being reviewed for source permissions and publishing rights. We will add independently reported or properly licensed positive stories when they are ready.')+'</p>'+
-    navHtml(topicNavigation.en)+'<section class="archive-grid" aria-label="Browse GoodWorld news stories">'+cards+'</section>'+
+    navHtml(topicNavigation.en)+archiveLanguageLinks(archiveLangs,"en",l=>l==="en"?"/stories/":"/"+l+"/stories/")+'<section class="archive-grid" aria-label="Browse GoodWorld news stories">'+cards+'</section>'+
     '<p class="bottom-home"><a href="/">← Back to the live GoodWorld feed</a></p></main>'+
     '<footer class="site-footer">GoodWorld · Free positive news for everyone. · <a href="/privacy.html">Privacy &amp; analytics</a></footer>'+
     '<script src="/archive.js" defer></script></body></html>\n';
@@ -414,6 +415,8 @@ async function writeSearchLandingPages(rows,photos){
  const mainFeed=preRenderedFeed(rows,photos,"en",null);
  const heroPreload=heroPreloadFor(mainFeed);
  base=replaceFeedContent(base,mainFeed);
+ const langNav=archiveLanguageLinks(["en",...indexed],"en",l=>l==="en"?"/":"/"+l+"/");
+ base=base.replace("</main>",langNav+"</main>");
  base=base.replace('<style data-gw-home-css="1">',heroPreload+'<style data-gw-home-css="1">');
  base=base.replace("</head>",alternates+
   '<meta name="robots" content="index,follow,max-image-preview:large">'+
@@ -440,6 +443,7 @@ async function writeSearchLandingPages(rows,photos){
   if(!indexed.includes(language)){html=html.replace(/<link[^>]*hreflang="[^"]+"[^>]*>/g,"");html=html.replace(/<meta name="robots" content="[^"]*">/,'<meta name="robots" content="noindex,follow">');}
   const preRendered=preRenderedFeed(rows,photos,language,translations.get(language));
   html=html.replace(mainFeed,preRendered);
+  if(langNav)html=html.replace(langNav,archiveLanguageLinks(["en",...indexed],language,l=>l==="en"?"/":"/"+l+"/"));
   html=html.replace(/<link[^>]*data-gw-hero-preload="1"[^>]*>/g,"");
   html=html.replace('<style data-gw-home-css="1">',heroPreloadFor(preRendered)+'<style data-gw-home-css="1">');
   await fs.mkdir(path.join(OUT,language),{recursive:true});
