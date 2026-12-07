@@ -14,6 +14,7 @@ on:
       timezone: Europe/Bratislava
 permissions:
   contents: read
+  id-token: write
 concurrency:
   group: goodworld-threads
   cancel-in-progress: false
