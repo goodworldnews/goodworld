@@ -155,6 +155,12 @@ def instagram():
     token=os.environ.get("INSTAGRAM_ACCESS_TOKEN","").strip()
     if not token:raise ValueError("Missing Instagram token")
     account="17841479780173338"
+    oidc_url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+    oidc_url+=("&" if "?" in oidc_url else "?")+u.urlencode({"audience":AUDIENCE})
+    oidc=json.loads(request(oidc_url,token=os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])[0])["value"]
+    ledger=json.loads(request(ENDPOINT,payload={"action":"instagram_ledger"},token=oidc)[0])
+    if not ledger.get("ok") or not isinstance(ledger.get("publications"),list):raise ValueError("Instagram ledger unavailable")
+    slug_by_media={str(r["media_id"]):r["slug"] for r in ledger["publications"]}
     def get(path,params):
         if not re.fullmatch(r"[0-9]+(?:/media)?",path):raise ValueError("Invalid Instagram path")
         return json.loads(request("https://graph.facebook.com/v27.0/"+path+"?"+u.urlencode(params),token=token)[0])
@@ -171,7 +177,7 @@ def instagram():
             pid=str(p.get("id",""))
             if not pid or pid in seen:continue
             seen.add(pid)
-            day=local_day(p["timestamp"]);caption=p.get("caption") or "";slug=story_slug(caption)
+            day=local_day(p["timestamp"]);caption=p.get("caption") or "";slug=slug_by_media.get(pid) or story_slug(caption)
             if day<START.date() or not slug:continue
             rows.append(dict(day=day,slug=slug,title=caption.split("\n",1)[0][:250],likes=num(p.get("like_count")),comments=num(p.get("comments_count")),shares=None))
         if not data.get("paging",{}).get("next") or (items and all(local_day(p["timestamp"])<START.date() for p in items)):break
