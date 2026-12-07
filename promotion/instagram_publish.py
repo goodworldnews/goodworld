@@ -32,11 +32,12 @@ def graph(path,params=None,post=False):
 def posts():
     params={"fields":"id,caption,timestamp,permalink","limit":50}
     rows=[];seen=set()
+    cutoff=dt.datetime.now(TZ).date()-dt.timedelta(days=7)
     for _ in range(10):
         r=graph(ACCOUNT+"/media",params)
         if not isinstance(r.get("data"),list):raise ValueError("Invalid media list")
         rows.extend(r["data"])
-        if not r.get("paging",{}).get("next"):return rows
+        if not r.get("paging",{}).get("next") or (r["data"] and all(dt.datetime.fromisoformat(x["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()<cutoff for x in r["data"])):return rows
         cursor=r["paging"].get("cursors",{}).get("after")
         if not cursor or cursor in seen:raise ValueError("Incomplete media pagination")
         seen.add(cursor);params["after"]=cursor
