@@ -7,6 +7,7 @@ import re
 import urllib.parse as u
 from bluesky_publish import request, rpc, HTTPFailure, TZ, DID
 from facebook_publish import graph, PAGE
+from threads_publish import graph as threads_graph, recent as threads_recent, HANDLE as THREADS_HANDLE
 
 NOW = dt.datetime.now(TZ)
 DAY = NOW.date()
@@ -106,6 +107,49 @@ def facebook():
         for key in ("likes_30d","comments_30d","shares_30d"):result[key]=None
     return result
 
+def threads():
+    token=os.environ.get("THREADS_ACCESS_TOKEN","").strip()
+    if not token:raise ValueError("Missing Threads token")
+    identity=threads_graph("me",token,{"fields":"id,username"})
+    if identity.get("username")!=THREADS_HANDLE:raise ValueError("Wrong Threads identity")
+    followers=None; partial=None
+    def insight(path, names):
+        data=threads_graph(path,token,{"metric":",".join(names)})
+        result={}
+        for m in data.get("data",[]):
+            value=m.get("total_value",{}).get("value")
+            if value is None and len(m.get("values",[]))==1:
+                value=m["values"][0].get("value")
+            result[m.get("name")]=num(value)
+        return result
+    try:
+        followers=insight("me/threads_insights",["followers_count"]).get("followers_count")
+    except (RuntimeError, ValueError):
+        partial="Follower count unavailable"
+    posts=threads_recent(token,START)
+    rows=[];seen=set();insights_available=True
+    for p in posts:
+        pid=str(p.get("id",""))
+        if not re.fullmatch(r"[0-9]+",pid) or pid in seen:continue
+        seen.add(pid)
+        slug=story_slug(p.get("link_attachment_url","")) or story_slug(p.get("text",""))
+        if not slug:continue
+        day=local_day(p["timestamp"])
+        if not START.date()<=day<=DAY:continue
+        m={}
+        if insights_available:
+            try:
+                m=insight(pid+"/insights",["likes","replies","reposts","views"])
+            except (RuntimeError, ValueError):
+                insights_available=False;partial="Engagement unavailable"
+        rows.append(dict(day=day,slug=slug,title=(p.get("text") or "").split("\n",1)[0][:250],
+            likes=m.get("likes"),comments=m.get("replies"),shares=m.get("reposts"),views=m.get("views")))
+    result=metrics("threads",followers,rows,partial)
+    if not insights_available:
+        for key in ("likes_30d","comments_30d","shares_30d"):result[key]=None
+    result["views_30d"]=total(rows,"views") if insights_available else None
+    return result
+
 def safe_error(exc):
     if isinstance(exc,HTTPFailure):return "HTTP "+str(exc.status)
     if isinstance(exc,RuntimeError) and re.fullmatch(r"Meta HTTP \d+; code \d+; subcode \d+",str(exc)):return str(exc)
@@ -122,7 +166,7 @@ def workflow(channel):
 
 def main():
     channels=[]
-    for channel,fn in [("bluesky",bluesky),("facebook",facebook)]:
+    for channel,fn in [("bluesky",bluesky),("facebook",facebook),("threads",threads)]:
         try:result=fn()
         except Exception as exc:result=dict(channel=channel,state="error",error_code=safe_error(exc))
         result.update(workflow(channel))
