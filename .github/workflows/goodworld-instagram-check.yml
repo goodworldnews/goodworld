@@ -1,0 +1,64 @@
+name: GoodWorld Instagram API check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/goodworld-instagram-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify own Instagram account and read-only publishing limit
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse, urllib.error
+          token = os.environ.get("INSTAGRAM_ACCESS_TOKEN","").strip()
+          if not token:
+              raise SystemExit("Missing Instagram secret")
+          expected = "17841479780173338"
+          username = "goodworld.news.official"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(host, path, **params):
+              url="https://"+host+"/v27.0/"+path+"?"+urllib.parse.urlencode(params)
+              try:
+                  with opener.open(urllib.request.Request(url,headers={"Authorization":"Bearer "+token}),timeout=12) as res:
+                      return json.load(res)
+              except urllib.error.HTTPError as e:
+                  try:
+                      x=json.load(e).get("error",{})
+                      print("HTTP",e.code,"Meta code",x.get("code"),"subcode",x.get("error_subcode"))
+                  except Exception:
+                      print("HTTP",e.code)
+                  return {}
+              except Exception:
+                  print("Network or response error")
+                  return {}
+          verified=False
+          for host in ("graph.facebook.com","graph.instagram.com"):
+              print("Checking",host)
+              account=get(host,expected,fields="id,username")
+              if account.get("username")!=username or str(account.get("id"))!=expected:
+                  continue
+              verified=True
+              print("Verified account",username,expected,"host",host)
+              q=get(host,expected+"/content_publishing_limit",fields="quota_usage,config")
+              print("Publishing-limit endpoint:", "OK" if isinstance(q.get("data"),list) and q["data"] else "not confirmed")
+              m=get(host,expected+"/media",fields="id",limit=1)
+              print("Media read:", "OK" if isinstance(m.get("data"),list) else "not confirmed")
+              if host=="graph.facebook.com":
+                  p=get(host,"me/permissions")
+                  allowed={"instagram_basic","instagram_content_publish","instagram_manage_insights","instagram_manage_comments","instagram_manage_messages","ads_read","ads_management","business_management"}
+                  granted=sorted(x["permission"] for x in p.get("data",[]) if x.get("permission") in allowed and x.get("status")=="granted")
+                  print("Granted scopes from permissions endpoint:", ",".join(granted) or "not confirmed")
+              break
+          if not verified:
+              raise SystemExit("Instagram account authorization not verified")
+          print("Read-only diagnostic complete; no media created or published")
+          PY
