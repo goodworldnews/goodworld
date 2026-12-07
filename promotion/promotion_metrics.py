@@ -7,7 +7,7 @@ import re
 import urllib.parse as u
 from bluesky_publish import request, rpc, HTTPFailure, TZ, DID
 from facebook_publish import graph, PAGE
-from threads_publish import graph as threads_graph, recent as threads_recent, HANDLE as THREADS_HANDLE
+from threads_publish import graph as threads_graph, recent as threads_recent, HANDLE as THREADS_HANDLE, managed_token
 
 NOW = dt.datetime.now(TZ)
 DAY = NOW.date()
@@ -108,8 +108,7 @@ def facebook():
     return result
 
 def threads():
-    token=os.environ.get("THREADS_ACCESS_TOKEN","").strip()
-    if not token:raise ValueError("Missing Threads token")
+    token,token_state=managed_token()
     identity=threads_graph("me",token,{"fields":"id,username"})
     if identity.get("username")!=THREADS_HANDLE:raise ValueError("Wrong Threads identity")
     followers=None; partial=None
@@ -148,6 +147,8 @@ def threads():
     if not insights_available:
         for key in ("likes_30d","comments_30d","shares_30d"):result[key]=None
     result["views_30d"]=total(rows,"views") if insights_available else None
+    if token_state.get("status")=="refresh_failed":
+        result["state"]="partial";result["error_code"]="Threads token refresh failed"
     return result
 
 def safe_error(exc):
