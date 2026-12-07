@@ -11,6 +11,7 @@ on:
     - cron: '25 9 * * *'
 permissions:
   contents: read
+  id-token: write
 concurrency:
   group: goodworld-browser-audit
   cancel-in-progress: true
@@ -28,11 +29,17 @@ jobs:
           /tmp/gw-qa/bin/pip install --disable-pip-version-check playwright==1.65.3
           /tmp/gw-qa/bin/python -m playwright install --with-deps chromium webkit
       - name: Check script and test deployed site
+        id: audit
         env:
           EXPECTED_COMMIT: ${{ github.event_name == 'push' && github.sha || '' }}
         run: |
           /tmp/gw-qa/bin/python -m py_compile qa/browser_audit.py
           /tmp/gw-qa/bin/python qa/browser_audit.py
+      - name: Sync private audit results
+        if: always()
+        env:
+          AUDIT_OUTCOME: ${{ steps.audit.outcome || 'skipped' }}
+        run: python3 qa/sync_audit.py
       - name: Save audit results and screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
