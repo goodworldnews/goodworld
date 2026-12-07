@@ -15,7 +15,7 @@ BASE = "https://graph.threads.net/v1.0"
 HANDLE = "goodworld.news.official"
 
 def graph(path, token, params=None, post=False):
-    if not re.fullmatch(r"(?:me|[0-9]+)(?:/(?:threads|threads_publish))?",path):
+    if not re.fullmatch(r"(?:me|[0-9]+)(?:/(?:threads|threads_publish|threads_insights|insights))?",path):
         raise ValueError("Invalid Threads path")
     data=u.urlencode(params or {}).encode()
     url=BASE+"/"+path
