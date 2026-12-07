@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Create and distribute a maximum of three rights-checked GoodWorld Reels per local day."""
+import argparse, datetime as dt, io, json, os, re, subprocess, time, warnings
+from pathlib import Path
+import urllib.parse as u
+from PIL import Image, ImageOps, ImageDraw
+from bluesky_publish import SITE, TZ, ORDER, Page, request, stories_from_feed, make_card
+from instagram_publish import graph, ACCOUNT, HANDLE
+from reel_preview import voice_pipeline, narrate, font, lines, VOICE
+BRIDGE="https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-reels-publisher"
+AUDIENCE="https://www.goodworld.news/reels-publisher"
+SLOTS={12:1,16:2,20:3}
+def bridge(action,slug="",data=b"",mime="application/json"):
+    url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+    url+=("&" if "?" in url else "?")+u.urlencode({"audience":AUDIENCE})
+    oidc=json.loads(request(url,token=os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])[0])["value"]
+    import urllib.request, urllib.error
+    from bluesky_publish import OPENER
+    req=urllib.request.Request(BRIDGE,data=data,headers={"Authorization":"Bearer "+oidc,"Content-Type":mime,"x-gw-action":action,"x-gw-slug":slug})
+    try:
+        with OPENER.open(req,timeout=60) as r:return json.loads(r.read(16384))
+    except urllib.error.HTTPError as e:raise RuntimeError("Reels guard HTTP "+str(e.code)+"; inspect ledger before retrying") from None
+
+def candidate(story):
+    card,image=make_card(story)
+    if not image:return None
+    p=Page();p.feed(request(story["url"])[0].decode("utf-8"))
+    credit=" ".join(p.caption.split())
+    rights=" ".join(dict.fromkeys(p.credit_links))
+    if not credit or not rights:return None
+    if re.search(r"CC BY[- ]?(?:NC|ND|SA)|non.?commercial|no.?derivatives|share.?alike|AI.generated|illustration",credit+" "+rights,re.I):return None
+    if not re.search(r"creativecommons\.org/(?:licenses/by/[0-9.]+|publicdomain/(?:zero|mark)/[0-9.]+)|public domain|PD-US|PD-NASA|CC0",credit+" "+rights,re.I):return None
+    summary=" ".join(p.meta.get("og:description","").split())
+    title=card["title"]
+    if not 15<=len(summary.split())<=85 or not title:return None
+    if len(title)>165 or len(credit)+len(rights)>800:return None
+    representative=bool(re.search(r"representative|illustrative",credit,re.I))
+    priority={"Happy Endings":12,"Animal Rescues":11,"Human Kindness":11,"Medical Miracles":10,"Nature Returns":9,"Breakthroughs for Good":8,"Incredible Achievements":7,"Technology for Good":6,"AI for Good":6,"Lucky Breaks":7}
+    # Prefer strong human/animal stories and an actual event photo when available.
+    score=priority.get(story["category"],5)+(0 if representative else 5)
+    score+=2 if re.search(r"\b(?:[1-9]\d+|million|first|record|years)\b",title,re.I) else 0
+    return dict(story=story,title=title,summary=summary,credit=credit,rights=rights,image=image,representative=representative,score=score)
+
+def photo_of(c):
+    raw,mime=request(c["image"],limit=12000000)
+    if mime not in ("image/jpeg","image/png","image/webp"):raise ValueError("Invalid image")
+    Image.MAX_IMAGE_PIXELS=40000000
+    with warnings.catch_warnings():
+        warnings.simplefilter("error",Image.DecompressionBombWarning)
+        with Image.open(io.BytesIO(raw),formats=["JPEG","PNG","WEBP"]) as im:
+            return ImageOps.exif_transpose(im).convert("RGB")
+
+def script(c):
+    # Extractive narration: use published title and summary, never fabricate facts.
+    sentences=re.split(r"(?<=[.!?])\s+(?=[A-Z])",c["summary"])
+    parts=[c["title"].rstrip(".!?")+"."]+sentences+["Find more good news at GoodWorld dot news."]
+    if not 25<=sum(len(p.split()) for p in parts)<=105:raise ValueError("Narration length")
+    return parts
+
+def fit(d,text,width,height,large=58,small=32,bold=False):
+    for size in range(large,small-1,-2):
+        f=font(size,bold);ls=lines(d,text,f,width)
+        step=round(size*1.22)
+        if all(d.textlength(x,font=f)<=width for x in ls) and len(ls)*step<=height:return f,ls,step
+    raise ValueError("Text cannot fit safe area")
+
+def render(c,photo,text,i,total,png):
+    im=Image.new("RGB",(1080,1920),"#111111");d=ImageDraw.Draw(im)
+    d.text((80,158),"goodworld",font=font(64,True),fill="white")
+    d.text((80,252),c["story"]["category"].upper(),font=font(28,True),fill="#bdbdbd")
+    d.rectangle((80,310,940,314),fill="#777777")
+    target=(1080,650)
+    ratio=photo.width/photo.height/(target[0]/target[1])
+    img=ImageOps.fit(photo,target,Image.Resampling.LANCZOS) if .67<=ratio<=1.5 else ImageOps.contain(photo,target,Image.Resampling.LANCZOS)
+    im.paste(img,((1080-img.width)//2,350+(650-img.height)//2))
+    if c["representative"]:
+        d.rectangle((80,945,418,988),fill="#111111")
+        d.text((91,953),"REPRESENTATIVE PHOTO",font=font(23,True),fill="white")
+    d.text((80,1024),f"{i+1:02d} / {total:02d}",font=font(25),fill="#aaaaaa")
+    f,ls,step=fit(d,c["title"],840,230,54,34,True)
+    y=1070
+    for line in ls:d.text((80,y),line,font=f,fill="white");y+=step
+    d.rectangle((80,1322,920,1326),fill="#777777")
+    f,ls,step=fit(d,text.replace("GoodWorld dot news","goodworld.news"),840,240,46,26)
+    y=1350
+    for line in ls:d.text((80,y),line,font=f,fill="white");y+=step
+    d.text((80,1620),"goodworld.news",font=font(35,True),fill="#dedede")
+    d.text((80,1680),"Photo credits and license in caption",font=font(24),fill="#bdbdbd")
+    d.rectangle((80,1730,920,1734),fill="#555555")
+    d.rectangle((80,1730,80+int(840*(i+1)/total),1734),fill="white")
+    im.save(png)
+
+def build(c,out):
+    out.mkdir(parents=True,exist_ok=True)
+    photo=photo_of(c);parts=script(c);pipeline=voice_pipeline()
+    clips=[];duration=0
+    for i,part in enumerate(parts):
+        wav=out/f"{i:02}.wav";png=out/f"{i:02}.png";clip=out/f"{i:02}.mp4"
+        seconds=narrate(pipeline,part,wav)
+        if i==len(parts)-1 and duration+seconds<20:
+            seconds=20.1-duration
+        duration+=seconds
+        render(c,photo,part,i,len(parts),png)
+        subprocess.run(["ffmpeg","-v","error","-y","-loop","1","-framerate","30","-i",str(png),"-i",str(wav),"-af","apad","-t",f"{seconds:.6f}","-c:v","libx264","-preset","fast","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-ar","48000","-ac","1","-movflags","+faststart",str(clip)],check=True)
+        clips.append(clip.name)
+    if not 20<=duration<=40:raise ValueError("Rendered duration outside 20–40 seconds")
+    concat=out/"concat.txt";concat.write_text("".join(f"file '{p}'\n" for p in clips),encoding="utf-8")
+    final=out/"GoodWorld_Reel.mp4"
+    subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","1","-i",str(concat),"-c","copy","-movflags","+faststart",str(final)],check=True)
+    probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_entries","stream=codec_name,width,height:format=duration","-of","json",str(final)]))
+    if not any(x.get("codec_name")=="h264" and x.get("width")==1080 and x.get("height")==1920 for x in probe["streams"]) or not any(x.get("codec_name")=="aac" for x in probe["streams"]) or not 19.9<=float(probe["format"]["duration"])<=40.5 or final.stat().st_size>20000000:raise ValueError("Video validation failed")
+    tags={"Happy Endings":"#HappyEndings #InspiringStories","Animal Rescues":"#AnimalRescue #AnimalWelfare","Human Kindness":"#KindnessMatters #InspiringStories","Nature Returns":"#NatureNews #Conservation","Medical Miracles":"#MedicalNews #ScienceNews"}
+    caption=c["title"]+"\n\n"+c["summary"]+"\n\nRead more at goodworld.news (link in bio).\n\n"+c["credit"]+"\n"+c["rights"]+"\nPhoto resized/reframed. AI narration: Kokoro.\n\n#GoodWorld #GoodNews #PositiveNews "+tags.get(c["story"]["category"],"#InspiringStories #HopefulNews")
+    if len(caption)>2150:raise ValueError("Caption too long")
+    (out/"caption.txt").write_text(caption,encoding="utf-8")
+    (out/"manifest.json").write_text(json.dumps({"slug":c["story"]["slug"],"source":c["story"]["url"],"voice":VOICE,"duration":duration,"narration":parts,"credit":c["credit"],"rights":c["rights"]},ensure_ascii=False,indent=2),encoding="utf-8")
+    print(f"Rendered {c['story']['slug']}, {duration:.2f}s, {VOICE}, validated MP4",flush=True)
+    return final,caption
+
+def recent_reels():
+    q={"fields":"id,caption,media_product_type,timestamp","limit":50};rows=[];seen=set()
+    cutoff=dt.datetime.now(TZ).date()-dt.timedelta(days=7)
+    for _ in range(10):
+        r=graph(ACCOUNT+"/media",q)
+        if not isinstance(r.get("data"),list):raise ValueError("Incomplete media")
+        items=r["data"];rows.extend(x for x in items if x.get("media_product_type")=="REELS")
+        if not r.get("paging",{}).get("next") or (items and all(dt.datetime.fromisoformat(x["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()<cutoff for x in items)):return rows
+        cursor=r["paging"].get("cursors",{}).get("after")
+        if not cursor or cursor in seen:raise ValueError("Incomplete media pagination")
+        seen.add(cursor);q["after"]=cursor
+    raise ValueError("Media pagination limit")
+
+def main(mode,out):
+    me=graph(ACCOUNT,{"fields":"id,username"})
+    if str(me.get("id"))!=ACCOUNT or me.get("username")!=HANDLE:raise ValueError("Wrong Instagram account")
+    now=dt.datetime.now(TZ);ledger=bridge("list")
+    if ledger.get("day")!=now.date().isoformat() or not isinstance(ledger.get("rows"),list):raise ValueError("Invalid ledger")
+    if mode=="publish" and (now.hour not in SLOTS or ledger.get("pending") or any(r["slot"]==SLOTS[now.hour] for r in ledger["rows"])):
+        print("Slot unavailable or pending confirmation; no publication.");return
+    recent=recent_reels()
+    if mode=="publish" and sum(dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()==now.date() for r in recent)>=3:
+        print("Daily reel limit reached.");return
+    used={r["slug"] for r in ledger["rows"]}
+    feed=stories_from_feed(request(SITE+"/feed.xml")[0],now.date())
+    if not feed or len(feed)>len(ORDER) or len({s["category"] for s in feed})!=len(feed):raise ValueError("Invalid edition")
+    candidates=[]
+    for s in feed:
+        if s["slug"] in used or any(s["title"] in (r.get("caption") or "") for r in recent):continue
+        try:c=candidate(s)
+        except Exception:c=None
+        if c:candidates.append(c)
+    candidates.sort(key=lambda c:(-c["score"],c["story"]["slug"]))
+    print("Eligible reels:",len(candidates),flush=True)
+    if not candidates:return
+    for c in candidates:
+        try:
+            video,caption=build(c,out)
+            break
+        except ValueError as e:
+            print("Skipped candidate:",c["story"]["slug"],str(e),flush=True)
+    else:return
+    if mode=="check":
+        print("DRY RUN: no reel published",flush=True);return
+    slug=c["story"]["slug"]
+    signed=bridge("prepare",slug,video.read_bytes(),"video/mp4").get("video_url","")
+    if not signed.startswith("https://jdmpmrhyjitmjyjuhtds.supabase.co/storage/v1/object/sign/goodworld-reels-private/"):raise ValueError("Invalid signed video URL")
+    cid=str(graph(ACCOUNT+"/media",{"media_type":"REELS","video_url":signed,"caption":caption,"share_to_feed":"false"},True).get("id",""))
+    if not re.fullmatch(r"[0-9]+",cid):raise ValueError("Invalid container")
+    for _ in range(36):
+        status=graph(cid,{"fields":"status_code"}).get("status_code")
+        if status=="FINISHED":break
+        if status in ("ERROR","EXPIRED","PUBLISHED"):raise ValueError("Container "+status)
+        time.sleep(5)
+    else:raise ValueError("Container not ready")
+    pid=str(graph(ACCOUNT+"/media_publish",{"creation_id":cid},True).get("id",""))
+    if not re.fullmatch(r"[0-9]+",pid):raise ValueError("Invalid media ID")
+    p=graph(pid,{"fields":"id,caption,permalink,media_product_type"})
+    link=p.get("permalink","")
+    if str(p.get("id"))!=pid or p.get("media_product_type")!="REELS" or " ".join((p.get("caption") or "").split())!=" ".join(caption.split()) or not re.fullmatch(r"https://(?:www\.)?instagram\.com/(?:p|reel)/[A-Za-z0-9_-]+/?",link):raise ValueError("Publication not verified")
+    if not bridge("confirm",slug,json.dumps({"media_id":pid,"permalink":link}).encode()).get("ok"):raise ValueError("Ledger confirmation failed")
+    print("Published reel:",link,flush=True)
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--mode",choices=["check","publish"],default="check")
+    parser.add_argument("--out",type=Path,default=Path("daily-reel"))
+    args=parser.parse_args()
+    try:main(args.mode,args.out)
+    except Exception as e:
+        print("Reel failed:",type(e).__name__,str(e) if isinstance(e,(ValueError,RuntimeError)) else "safe diagnostic",flush=True)
+        raise SystemExit(1)
