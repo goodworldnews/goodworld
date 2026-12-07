@@ -69,7 +69,7 @@ def main(mode):
         raise ValueError("Wrong Page identity")
     print("Authenticated verified GoodWorld Page.")
     stories = stories_from_feed(request(SITE+"/feed.xml")[0],now.date())
-    if not stories or len(stories)>7 or len({s["category"] for s in stories})!=len(stories):
+    if not stories or len(stories)>10 or len({s["category"] for s in stories})!=len(stories):
         raise ValueError("Invalid daily edition")
     posts = recent(token, now.replace(hour=0,minute=0,second=0,microsecond=0)-dt.timedelta(days=7))
     todo = [s for s in stories if not any(s["url"] in p.get("message","") for p in posts)]

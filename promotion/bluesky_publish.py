@@ -24,7 +24,8 @@ DID = "did:plc:qaincorgv7gkiszmptnmm35z"
 COLLECTION = "app.bsky.feed.post"
 TZ = ZoneInfo("Europe/Bratislava")
 ORDER = ["Happy Endings", "Animal Rescues", "Human Kindness",
-         "Breakthroughs for Good", "Medical Miracles", "Lucky Breaks", "Nature Returns"]
+         "Breakthroughs for Good", "Medical Miracles", "Lucky Breaks", "Nature Returns",
+         "AI for Good", "Technology for Good", "Incredible Achievements"]
 BASE32 = "234567abcdefghijklmnopqrstuvwxyz"
 
 class HTTPFailure(Exception):
@@ -206,7 +207,7 @@ def main(mode):
     stories = stories_from_feed(request(SITE + "/feed.xml")[0], now.date())
     if not stories:
         raise ValueError("No current-day canonical RSS stories")
-    if len(stories) > 7 or len({s["category"] for s in stories}) != len(stories):
+    if len(stories) > len(ORDER) or len({s["category"] for s in stories}) != len(stories):
         raise ValueError("Unexpected daily edition, refusing ambiguous posts")
     posted = [s for s in stories if existing(pds, token, s)]
     todo = [s for s in stories if s not in posted]
