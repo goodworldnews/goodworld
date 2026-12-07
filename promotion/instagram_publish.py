@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Publish a branded, rights-checked GoodWorld news card."""
+import datetime as dt
+import io, json, os, re, sys, time, warnings
+import urllib.parse as u
+import urllib.request, urllib.error
+from PIL import Image, ImageOps, ImageDraw, ImageFont
+from bluesky_publish import SITE, TZ, ORDER, OPENER, request, stories_from_feed, Page, make_card
+
+ACCOUNT="17841479780173338"
+HANDLE="goodworld.news.official"
+BASE="https://graph.facebook.com/v27.0/"
+BRIDGE="https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-instagram-publisher"
+TOKEN=os.environ.get("INSTAGRAM_ACCESS_TOKEN","").strip()
+def graph(path,params=None,post=False):
+    if not re.fullmatch(r"[0-9]+(?:/(?:media|media_publish|content_publishing_limit))?",path):raise ValueError("Invalid graph path")
+    data=u.urlencode(params or {}).encode()
+    url=BASE+path+("?" + data.decode() if data and not post else "")
+    req=urllib.request.Request(url,data=data if post else None,headers={"Authorization":"Bearer "+TOKEN,"Content-Type":"application/x-www-form-urlencoded"})
+    try:
+        with OPENER.open(req,timeout=30) as r:
+            x=json.loads(r.read(4000000))
+    except urllib.error.HTTPError as e:
+        try:
+            err=json.loads(e.read(16000)).get("error",{})
+            code=int(err.get("code",0));sub=int(err.get("error_subcode",0))
+        except Exception:code=sub=0
+        raise RuntimeError(f"Instagram HTTP {e.code}; code {code}; subcode {sub}") from None
+    if not isinstance(x,dict) or "error" in x:raise RuntimeError("Graph response invalid")
+    return x
+
+def posts():
+    params={"fields":"id,caption,timestamp,permalink","limit":50}
+    rows=[];seen=set()
+    for _ in range(10):
+        r=graph(ACCOUNT+"/media",params)
+        if not isinstance(r.get("data"),list):raise ValueError("Invalid media list")
+        rows.extend(r["data"])
+        if not r.get("paging",{}).get("next"):return rows
+        cursor=r["paging"].get("cursors",{}).get("after")
+        if not cursor or cursor in seen:raise ValueError("Incomplete media pagination")
+        seen.add(cursor);params["after"]=cursor
+    raise ValueError("Media pagination exceeds safe limit")
+
+def font(size,bold=False):
+    return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans"+("-Bold" if bold else "")+".ttf",size)
+def wrap(draw,text,f,width):
+    result=[];line=""
+    for word in text.split():
+        trial=(line+" "+word).strip()
+        if draw.textlength(trial,font=f)<=width:line=trial
+        else:
+            if not line or draw.textlength(word,font=f)>width:raise ValueError("Text cannot fit")
+            result.append(line);line=word
+    if line:result.append(line)
+    return result
+
+def prepare(s):
+    card,image=make_card(s)
+    if not image:return None
+    p=Page();p.feed(request(s["url"])[0].decode("utf-8"))
+    credit=" ".join(p.caption.split())
+    rights=" ".join(dict.fromkeys(p.credit_links))
+    # Do not use NC, ND, share-alike or ambiguous licenses in branded compositions.
+    if re.search(r"CC BY[- ]?(?:NC|ND|SA)|non.?commercial|no.?derivatives|share.?alike|AI.generated|illustration",credit+" "+rights,re.I):return None
+    if not re.search(r"creativecommons\.org/(?:licenses/by/[0-9.]+|publicdomain/(?:zero|mark)/[0-9.]+)|public domain|PD-US|PD-NASA|CC0",credit+" "+rights,re.I):return None
+    if not credit or not rights:return None
+    representative=bool(re.search(r"representative|illustrative",credit,re.I))
+    raw,mime=request(image,limit=12000000)
+    if mime not in ("image/jpeg","image/png","image/webp"):return None
+    Image.MAX_IMAGE_PIXELS=40000000
+    with warnings.catch_warnings():
+        warnings.simplefilter("error",Image.DecompressionBombWarning)
+        with Image.open(io.BytesIO(raw),formats=["JPEG","PNG","WEBP"]) as original:
+            photo=ImageOps.exif_transpose(original).convert("RGB")
+            photo.thumbnail((1080,745),Image.Resampling.LANCZOS)
+    canvas=Image.new("RGB",(1080,1350),"#111111");d=ImageDraw.Draw(canvas)
+    d.text((48,27),"goodworld",font=font(48,True),fill="white")
+    d.text((1032,52),"GOOD NEWS",font=font(21,True),fill="white",anchor="rm")
+    canvas.paste(photo,((1080-photo.width)//2,110+(745-photo.height)//2))
+    if representative:
+        d.rectangle((24,803,335,845),fill="#111111")
+        d.text((36,811),"Representative photo",font=font(23),fill="white")
+    d.text((48,876),s["category"].upper(),font=font(25,True),fill="#c9c9c9")
+    for size in range(58,30,-2):
+        f=font(size,True);lines=wrap(d,card["title"],f,984)
+        if len(lines)*(size+10)<=295:break
+    else:return None
+    y=926
+    for line in lines:
+        d.text((48,y),line,font=f,fill="white");y+=size+10
+    d.text((48,1290),"goodworld.news",font=font(28),fill="#c9c9c9")
+    out=io.BytesIO();canvas.save(out,"JPEG",quality=90,optimize=True)
+    data=out.getvalue()
+    if len(data)>2000000:return None
+    link=s["url"]+"?utm_source=instagram&utm_medium=social&utm_campaign=daily_news"
+    caption=card["title"]+"\n\n"+p.meta.get("og:description","").strip()+"\n\nRead the full story on goodworld.news (link in bio).\n"+link+"\n\nPhoto: "+credit+"\n"+rights+"\nImage resized and placed in a GoodWorld editorial layout.\n\n#GoodWorld #GoodNews #PositiveNews"
+    if len(caption)>2150:return None
+    return data,caption
+
+def bridge(action,slug,data,mime):
+    url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+    url+=("&" if "?" in url else "?")+u.urlencode({"audience":"https://www.goodworld.news/instagram-publisher"})
+    oidc=json.loads(request(url,token=os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])[0])["value"]
+    req=urllib.request.Request(BRIDGE,data=data,headers={"Authorization":"Bearer "+oidc,"Content-Type":mime,"x-gw-action":action,"x-gw-slug":slug})
+    try:
+        with OPENER.open(req,timeout=40) as r:return json.loads(r.read(8192))
+    except urllib.error.HTTPError as e:raise RuntimeError("Publication guard HTTP "+str(e.code)+"; inspect ledger before retrying") from None
+
+def main(mode):
+    if not TOKEN:raise ValueError("Missing Instagram secret")
+    me=graph(ACCOUNT,{"fields":"id,username"})
+    if str(me.get("id"))!=ACCOUNT or me.get("username")!=HANDLE:raise ValueError("Wrong Instagram account")
+    now=dt.datetime.now(TZ)
+    records=posts()
+    stories=stories_from_feed(request(SITE+"/feed.xml")[0],now.date())
+    if not stories or len(stories)>len(ORDER) or len({s["category"] for s in stories})!=len(stories):raise ValueError("Invalid current edition")
+    todo=[s for s in stories if not any(s["url"] in (r.get("caption") or "") or s["title"] in (r.get("caption") or "") for r in records)]
+    eligible=[]
+    for s in todo:
+        try:
+            prepared=prepare(s)
+        except Exception:
+            prepared=None
+        if prepared:eligible.append((s,prepared))
+        print("Card",s["slug"],"eligible" if prepared else "skipped: photo rights or rendering",flush=True)
+    print("Eligible cards:",len(eligible),flush=True)
+    if mode=="check":return
+    if mode=="bootstrap" and records:
+        print("Account already has media; push does not publish.");return
+    if not 10<=now.hour<=22:
+        print("Outside distribution hours");return
+    for r in records:
+        t=dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ)
+        if t.date()==now.date() and t.hour==now.hour:
+            print("Already posted this hour");return
+    if not todo:return
+    if not eligible:raise ValueError("No legally eligible cards")
+    s,(data,caption)=eligible[0]
+    signed=bridge("prepare",s["slug"],data,"image/jpeg").get("image_url","")
+    if not signed.startswith("https://jdmpmrhyjitmjyjuhtds.supabase.co/storage/v1/object/sign/goodworld-instagram-cards/"):raise ValueError("Invalid media URL")
+    c=str(graph(ACCOUNT+"/media",{"image_url":signed,"caption":caption},True).get("id",""))
+    if not re.fullmatch(r"[0-9]+",c):raise ValueError("Unconfirmed container")
+    for _ in range(15):
+        status=graph(c,{"fields":"status_code"}).get("status_code")
+        if status=="FINISHED":break
+        if status in ("ERROR","EXPIRED","PUBLISHED"):raise ValueError("Container "+status)
+        time.sleep(4)
+    else:raise ValueError("Container not ready")
+    pid=str(graph(ACCOUNT+"/media_publish",{"creation_id":c},True).get("id",""))
+    if not re.fullmatch(r"[0-9]+",pid):raise ValueError("Publication not confirmed")
+    r=graph(pid,{"fields":"id,caption,permalink,timestamp"})
+    link=r.get("permalink","")
+    if str(r.get("id"))!=pid or s["url"] not in (r.get("caption") or "") or not re.fullmatch(r"https://(?:www\.)?instagram\.com/p/[A-Za-z0-9_-]+/?",link):raise ValueError("Published media could not be verified")
+    bridge("confirm",s["slug"],json.dumps({"media_id":pid,"permalink":link}).encode(),"application/json")
+    print("Published:",link,flush=True)
+if __name__=="__main__":
+    try:main(sys.argv[1] if len(sys.argv)>1 else "check")
+    except Exception as e:
+        print("Failed:",type(e).__name__,str(e) if isinstance(e,(RuntimeError,ValueError)) else "safe diagnostic",file=sys.stderr)
+        sys.exit(1)
