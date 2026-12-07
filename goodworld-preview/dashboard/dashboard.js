@@ -197,6 +197,7 @@ async function promotion(g){
  }
 
  line(panel,"Посты за 7 / 30 дней",fmt(m.posts_7d)+" / "+fmt(m.posts_30d));
+ if(key==="instagram"){line(panel,"Reels сегодня",lastGood?.day===today?fmt(m.reels_today):"—");line(panel,"Reels за 7 / 30 дней",fmt(m.reels_7d)+" / "+fmt(m.reels_30d));line(panel,"Лайки / комментарии Reels за 30 дней",fmt(m.reels_likes_30d)+" / "+fmt(m.reels_comments_30d));}
  line(panel,key==="facebook"?"Реакции на посты за 30 дней":"Лайки на постах за 30 дней",fmt(m.likes_30d));
  line(panel,"Комментарии / ответы",fmt(m.comments_30d));line(panel,"Репосты",fmt(m.shares_30d));line(panel,key==="threads"?"Просмотры постов за 30 дней":"Охват",fmt(key==="threads"?m.views_30d:m.reach_30d));
  const tr=traffic?.metrics||{};
