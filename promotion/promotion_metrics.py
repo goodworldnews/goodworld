@@ -160,15 +160,17 @@ def instagram():
     oidc=json.loads(request(oidc_url,token=os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])[0])["value"]
     ledger=json.loads(request(ENDPOINT,payload={"action":"instagram_ledger"},token=oidc)[0])
     if not ledger.get("ok") or not isinstance(ledger.get("publications"),list):raise ValueError("Instagram ledger unavailable")
+    if not isinstance(ledger.get("reels"),list):raise ValueError("Reel ledger unavailable")
     slug_by_media={str(r["media_id"]):r["slug"] for r in ledger["publications"]}
+    reel_by_media={str(r["media_id"]):r["slug"] for r in ledger["reels"]}
     def get(path,params):
         if not re.fullmatch(r"[0-9]+(?:/media)?",path):raise ValueError("Invalid Instagram path")
         return json.loads(request("https://graph.facebook.com/v27.0/"+path+"?"+u.urlencode(params),token=token)[0])
     identity=get(account,{"fields":"id,username,followers_count"})
     if str(identity.get("id"))!=account or identity.get("username")!="goodworld.news.official":raise ValueError("Wrong Instagram identity")
     followers=num(identity.get("followers_count"))
-    q={"fields":"id,caption,timestamp,like_count,comments_count","limit":50}
-    rows=[];seen=set();cursors=set()
+    q={"fields":"id,caption,timestamp,like_count,comments_count,media_product_type","limit":50}
+    rows=[];reels=[];seen=set();cursors=set()
     for _ in range(20):
         data=get(account+"/media",q)
         if not isinstance(data.get("data"),list):raise ValueError("Invalid Instagram media")
@@ -177,9 +179,10 @@ def instagram():
             pid=str(p.get("id",""))
             if not pid or pid in seen:continue
             seen.add(pid)
-            day=local_day(p["timestamp"]);caption=p.get("caption") or "";slug=slug_by_media.get(pid) or story_slug(caption)
+            day=local_day(p["timestamp"]);caption=p.get("caption") or "";slug=slug_by_media.get(pid) or reel_by_media.get(pid) or story_slug(caption)
             if day<START.date() or not slug:continue
-            rows.append(dict(day=day,slug=slug,title=caption.split("\n",1)[0][:250],likes=num(p.get("like_count")),comments=num(p.get("comments_count")),shares=None))
+            target=reels if p.get("media_product_type")=="REELS" or pid in reel_by_media else rows
+            target.append(dict(day=day,slug=slug,title=caption.split("\n",1)[0][:250],likes=num(p.get("like_count")),comments=num(p.get("comments_count")),shares=None))
         if not data.get("paging",{}).get("next") or (items and all(local_day(p["timestamp"])<START.date() for p in items)):break
         cursor=data.get("paging",{}).get("cursors",{}).get("after")
         if not cursor or cursor in cursors:raise ValueError("Incomplete Instagram pagination")
@@ -187,6 +190,7 @@ def instagram():
     else:raise ValueError("Instagram pagination limit")
     result=metrics("instagram",followers,rows,"Insights permission unavailable")
     result["shares_30d"]=None
+    result.update(reels_today=sum(r["day"]==DAY for r in reels),reels_7d=sum(r["day"]>=DAY-dt.timedelta(days=6) for r in reels),reels_30d=len(reels),reels_likes_30d=total(reels,"likes"),reels_comments_30d=total(reels,"comments"))
     return result
 
 def safe_error(exc):
