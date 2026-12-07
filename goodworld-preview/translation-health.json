@@ -1,27 +1,14 @@
 {
   "local_date": "2026-12-07",
   "today_published": 7,
-  "today_editorial_complete": 10,
+  "today_editorial_complete": 16,
   "today_editorial_expected": 70,
   "editorial_queue": {
     "ru": {
-      "today_complete": 1,
-      "today_missing": [
-        "news-fd173d44e9bb438c8c1a80c7aa32a86f",
-        "news-b31811babe1e45b7bf5f3a295dec6854",
-        "news-d35f125499054b49bc50e8ed9fc64ae5",
-        "news-ee5227f9de644aefb9167a7c0c5ee2fe",
-        "news-9a460a35d0eb498f8da7ff56c6791f6b",
-        "news-6d45cf4f14174579a6679e634dd05ec0"
-      ],
-      "archive_complete": 74,
+      "today_complete": 7,
+      "today_missing": [],
+      "archive_complete": 80,
       "archive_missing": [
-        "news-fd173d44e9bb438c8c1a80c7aa32a86f",
-        "news-b31811babe1e45b7bf5f3a295dec6854",
-        "news-d35f125499054b49bc50e8ed9fc64ae5",
-        "news-ee5227f9de644aefb9167a7c0c5ee2fe",
-        "news-9a460a35d0eb498f8da7ff56c6791f6b",
-        "news-6d45cf4f14174579a6679e634dd05ec0",
         "news-bf661bb75a404eeca8c77e677a6b1780",
         "news-b84c7e705be84e88855682ade81ff5f9",
         "news-8de4e2174e6841c78004b92f13c97c7d",
@@ -974,7 +961,7 @@
       ]
     }
   },
-  "checked_at": "2026-12-07T21:09:50.779940+00:00",
+  "checked_at": "2026-12-07T22:14:52.862707+00:00",
   "published_stories": 157,
   "target_languages": 48,
   "technically_complete_languages": 48,
