@@ -1,6 +1,6 @@
 {
   "language": "ar",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-08T10:00:13Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -491,6 +491,14 @@
       "title": "اختبار سريع جديد يميّز بين أربع عدوى باستخدام عينة واحدة من آفة جلدية",
       "summary": "أفادت المعاهد الوطنية للصحة في الولايات المتحدة بأن إدارة الغذاء والدواء أصدرت في 20 نوفمبر 2026 تصريحًا للاستخدام الطارئ لاختبار جزيئي يميّز بين أربعة مسببات للأمراض خلال نحو 15 دقيقة باستخدام مسحة واحدة من آفة جلدية.",
       "body": "قد تتوفر للأطباء قريبًا وسيلة أسرع للتمييز بين عدة أنواع من العدوى التي يمكن أن تسبب آفات جلدية متشابهة في مظهرها. ففي 24 نوفمبر 2026، أعلنت المعاهد الوطنية للصحة في الولايات المتحدة (NIH) أن مجموعة جديدة من اختبارات التشخيص الجزيئي حصلت قبل أربعة أيام على تصريح للاستخدام الطارئ من إدارة الغذاء والدواء الأمريكية (FDA).\n\nيحلل الاختبار، الذي طورته شركة روش، عينة واحدة من الآفة للكشف عن البكتيريا المسببة للزهري ونوعين من فيروس الهربس البسيط والفيروس المسبب لجدري القردة (إمبوكس). ومن المتوقع ظهور النتيجة في نحو 15 دقيقة. وقد دعمت المعاهد الوطنية للصحة التقييم السريري للاختبار ضمن برنامج لتقييم وسائل التشخيص.\n\nونظرًا إلى أن هذه العدوى تتطلب أساليب مختلفة للرعاية، فقد يساعد تحديد مسبب المرض أثناء زيارة المريض الأطباء على اختيار العلاج المناسب في وقت أقرب. ويقتصر التصريح على الاستخدام المحدد في الولايات المتحدة، ولا يعادل الموافقة أو الترخيص الاعتيادي من إدارة الغذاء والدواء. وأوضحت المعاهد الوطنية للصحة أن الاختبار يُتوقع أن يصبح متاحًا في الأشهر المقبلة؛ ولم يثبت بعد توفره على نطاق واسع في الممارسة السريرية أو تحسّن النتائج الصحية للمرضى. ولا يُعد هذا التقرير مشورة طبية."
+    },
+    "news-faaf2eeb89764946a5a8b8bee2289497": {
+      "source_title": "Firefighters bring Hector the Labradoodle and his owner safely home from river rescue",
+      "source_summary": "Firefighters rescued a dog trapped in riverside brambles and helped his owner reach safety in Essex.",
+      "source_body": "A walk along the River Lea ended with a safe reunion on November 28 after Hector, a Labradoodle, became entangled in dense vegetation beside the water. His owner also needed help. Firefighters from three local stations responded, first bringing the person to safety. The rescue team then crossed the water using specialist equipment and freed the dog from the brambles. Essex County Fire and Rescue Service confirmed that Hector was unharmed and back with his owner on dry land. The incident was closed following the successful rescue.",
+      "title": "رجال الإطفاء ينقذون الكلب هيكتور وصاحبه ويعيدونهما إلى بر الأمان",
+      "summary": "أنقذ رجال الإطفاء كلبًا علق بين الشجيرات الشائكة على ضفة نهر في إسيكس، وساعدوا صاحبه على الوصول إلى مكان آمن.",
+      "body": "انتهت نزهة على ضفاف نهر ليا في 28 نوفمبر بلقاء آمن بين الكلب هيكتور، من سلالة اللابرادودل، وصاحبه، بعدما علق الكلب وسط نباتات كثيفة قرب المياه. وكان صاحبه بحاجة إلى المساعدة أيضًا. واستجاب رجال الإطفاء من ثلاثة مراكز محلية، فنقلوا صاحب الكلب أولًا إلى مكان آمن. ثم عبر فريق الإنقاذ المياه باستخدام معدات متخصصة وحرر الكلب من الشجيرات الشائكة. وأكدت خدمة الإطفاء والإنقاذ في مقاطعة إسيكس أن هيكتور لم يصب بأذى وأنه عاد إلى صاحبه على اليابسة. وانتهت العملية بعد نجاح الإنقاذ."
     }
   }
 }
