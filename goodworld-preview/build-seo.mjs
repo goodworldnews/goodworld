@@ -320,16 +320,30 @@ function pageAlternates(available){
 function relativeStaticPathToRoot(html){
  return html.replace(/(\b(?:href|src)=["'])\.\//g,"$1/");
 }
+// Homepage discovery is separate from editorial approval of standalone articles.
+function currentLocalizedFeedRows(allRows,lang,translations){
+ return (allRows||[]).filter(x=>{
+   if(!(x.status==="published"&&x.title&&x.summary&&x.source_url))return false;
+   if(lang==="en")return true;
+   const t=translations?.stories?.[x.id];
+   return !!(t&&t.original_title===x.title&&t.original_summary===x.summary&&t.original_body===x.body&&
+     typeof t.title==="string"&&t.title.trim().length>=5&&typeof t.summary==="string"&&t.summary.trim().length>=20&&
+     typeof t.body==="string"&&t.body.trim().length>=100);
+  }).slice(0,24);
+}
+function homeIndexability(rows,lang,translations){
+ const verified=currentLocalizedFeedRows(rows,lang,translations).filter(s=>{
+  if(!eligible(s))return false;
+  const t=translations?.stories?.[s.id];
+  return lang==="en"||!!(t&&t.seo_source_unverified!==true&&t.title.trim()!==s.title.trim()&&t.summary.trim()!==s.summary.trim());
+ });
+ return new Set(verified.map(s=>s.id)).size;
+}
 function preRenderedFeed(allRows,photos,lang,translations){
  const meta=LOCALIZED[lang];
  const title=meta?.heading||"Real positive news, from verified sources";
  const summary=meta?.label||"Latest news";
- const readable=(allRows||[]).filter(x=>{
-   if(!(x.status==="published"&&x.title&&x.summary&&x.source_url))return false;
-   if(lang==="en")return true;
-   const t=translations?.stories?.[x.id];
-   return !!(t&&t.original_title===x.title&&t.original_summary===x.summary&&t.original_body===x.body);
-  }).slice(0,24);
+ const readable=currentLocalizedFeedRows(allRows,lang,translations);
  const cards=readable.map((s,i)=>{
   const translation=translations?.stories?.[s.id];
   const matched=translation&&translation.original_title===s.title&&
@@ -412,7 +426,11 @@ async function writeSearchLandingPages(rows,photos){
   }catch(err){if(err?.code!=="ENOENT")console.warn("Translation file invalid for",language)}
  }
  const langs=[...translations.keys()];
- const indexed=langs.filter(l=>!Object.hasOwn(EXTRA_SEO,l)||[...localizedArticles.values()].some(v=>v.includes(l)));
+ // A useful, fully translated news landing page need not wait for a separate
+ // AI-postedited article URL. Keep the stricter article-level gate untouched.
+ const homeCounts=Object.fromEntries(langs.map(l=>[l,homeIndexability(rows,l,translations.get(l))]));
+ const indexed=langs.filter(l=>homeCounts[l]>=5);
+ console.log("GoodWorld localized home eligibility: "+JSON.stringify({minimum:5,eligible:indexed.length+1,counts:homeCounts,held:langs.filter(l=>!indexed.includes(l))}));
  const alternates=pageAlternates(indexed);
  const mainFeed=preRenderedFeed(rows,photos,"en",null);
  const heroPreload=heroPreloadFor(mainFeed);
@@ -446,6 +464,17 @@ async function writeSearchLandingPages(rows,photos){
   html=html.replace(/<link[^>]*data-gw-hero-preload="1"[^>]*>/g,"");
   html=html.replace('<style data-gw-home-css="1">',heroPreloadFor(preRendered)+'<style data-gw-home-css="1">');
   await fs.mkdir(path.join(OUT,language),{recursive:true});
+  if(indexed.includes(language)){
+   const canonical=SITE+"/"+language+"/";
+   if(!html.includes('<link rel="canonical" href="'+canonical+'"/>')||
+     !html.includes('<meta name="robots" content="index,follow,max-image-preview:large">')||
+     html.includes('<meta name="robots" content="noindex,follow">')||
+     !html.includes('<html lang="'+language+'"')||
+     (html.match(/<h2 class="story-title">/g)||[]).length<5||
+     !html.includes('<link rel="alternate" hreflang="'+hreflangCode(language)+'" href="'+canonical+'">')){
+    throw new Error("Indexable localized homepage failed validation: "+language);
+   }
+  }
   await fs.writeFile(path.join(OUT,language,"index.html"),html,"utf8");
  }
  return indexed;
