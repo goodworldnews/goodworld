@@ -10,13 +10,13 @@ from youtube_first_short import CHANNEL,token,get,call,op
 BRIDGE="https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-reels-publisher"
 AUDIENCE="https://www.goodworld.news/reels-publisher"
 SLOTS={12:1,16:2,20:3}
-def bridge(action,slug="",payload=None):
+def bridge(action,slug="",payload=None,catchup=False):
     url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
     url+=("&" if "?" in url else "?")+u.urlencode({"audience":AUDIENCE})
     oidc=json.loads(request(url,token=os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])[0])["value"]
     data=json.dumps(payload or {}).encode()
     try:
-        with op.open(req.Request(BRIDGE,data=data,headers={"Authorization":"Bearer "+oidc,"Content-Type":"application/json","x-gw-action":action,"x-gw-slug":slug}),timeout=25) as r:
+        with op.open(req.Request(BRIDGE,data=data,headers={"Authorization":"Bearer "+oidc,"Content-Type":"application/json","x-gw-action":action,"x-gw-slug":slug,**({"x-gw-catchup":"1"} if catchup else {})}),timeout=25) as r:
             return json.loads(r.read(16384))
     except urllib.error.HTTPError as e:raise RuntimeError("YouTube publication guard HTTP "+str(e.code)) from None
 def channel(t):
@@ -88,10 +88,14 @@ def main(mode,out):
         verify(t,"RaAGfKNf-Tg",False)
         if (out/"manifest.json").is_file():manifest(out)
         print("YouTube shared workflow check passed; no upload",flush=True);return
-    if now.hour not in SLOTS or ledger.get("pending") or len(ledger["rows"])>=3 or any(r["slot"]==SLOTS[now.hour] for r in ledger["rows"]):
+    catchup=mode=="catchup"
+    if catchup and not (now.date().isoformat()=="2026-12-08" and now.hour in (14,15) and now.minute<50):
+        print("Catchup window closed; no upload");return
+    slot=1 if catchup else SLOTS.get(now.hour)
+    if not slot or ledger.get("pending") or len(ledger["rows"])>=3 or any(r["slot"]==slot for r in ledger["rows"]):
         print("YouTube slot unavailable or previous claim pending; no upload");return
     from reels_publish import load_queued
-    loaded=load_queued(out)
+    loaded=load_queued(out,catchup=catchup)
     if loaded is None:
         print("No ready video for this slot; no YouTube upload");return
     slug,headline,metadata,video=manifest(out)
@@ -101,14 +105,14 @@ def main(mode,out):
         print("YouTube already has this story; no upload");return
     if sum(local_day(r["snippet"]["publishedAt"])==now.date() for r in rows)>=3:
         print("YouTube daily limit reached");return
-    if not bridge("youtube-claim",slug,{"sha256":hashlib.sha256(video).hexdigest()}).get("ok"):raise RuntimeError("YouTube claim failed")
+    if not bridge("youtube-claim",slug,{"sha256":hashlib.sha256(video).hexdigest()},catchup=catchup).get("ok"):raise RuntimeError("YouTube claim failed")
     vid=upload(t,metadata,video)
     print("Uploaded Short: https://www.youtube.com/shorts/"+vid,flush=True)
     verify(t,vid)
     if not bridge("youtube-confirm",slug,{"video_id":vid}).get("ok"):raise RuntimeError("YouTube ledger confirmation failed")
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("--mode",choices=["check","publish"],default="check")
+    p.add_argument("--mode",choices=["check","publish","catchup"],default="check")
     p.add_argument("--out",type=Path,default=Path("daily-reel"))
     a=p.parse_args()
     try:main(a.mode,a.out)

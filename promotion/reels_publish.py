@@ -199,8 +199,8 @@ def prepare_queue():
     if not q["rows"]:raise ValueError("No videos ready")
     if slots:print("::warning::Partial queue: not enough eligible stories; retry at next preparation run",flush=True)
 
-def load_queued(out):
-    q=bridge("queue-get")
+def load_queued(out,catchup=False):
+    q=bridge("queue-get",extra={"x-gw-catchup":"1"} if catchup else None)
     if q.get("ready") is not True:return None
     slug=q["slug"];m=q["manifest"];caption=q["caption"]
     if m.get("slug")!=slug or m.get("source")!=SITE+"/stories/"+slug+".html" or q["title"]!=caption.split("\n",1)[0]:raise ValueError("Invalid queue manifest")

@@ -9,6 +9,10 @@ on:
         type: boolean
         default: false
         description: Publish one already prepared video during its daily slot (otherwise fill queue)
+      youtube_catchup:
+        type: boolean
+        default: false
+        description: Publish only missed YouTube slot 1 on 8 December 2026 before 15:50 Bratislava time
   schedule:
     - cron: '25 7,8,9 * * *'
     - cron: '20 10,11,14,15,18,19 * * *'
@@ -28,13 +32,15 @@ jobs:
       - id: slot
         name: Resolve Bratislava time and permitted mode
         env:
-          REQUESTED: ${{ github.event_name == 'push' && 'check' || ((github.event_name == 'schedule' && github.event.schedule == '20 10,11,14,15,18,19 * * *') || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'prepare' }}
+          REQUESTED: ${{ github.event_name == 'push' && 'check' || (github.event_name == 'workflow_dispatch' && inputs.youtube_catchup) && 'catchup' || ((github.event_name == 'schedule' && github.event.schedule == '20 10,11,14,15,18,19 * * *') || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'prepare' }}
         run: |
           python3 - <<'PY'
           import datetime as dt, os
           from zoneinfo import ZoneInfo
           now=dt.datetime.now(ZoneInfo("Europe/Bratislava"))
           mode=os.environ["REQUESTED"]
+          if mode=="publish" and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and now.date().isoformat()=="2026-12-08" and now.hour==15 and now.minute<50: mode="catchup"
+          if mode=="catchup" and not (now.date().isoformat()=="2026-12-08" and now.hour in (14,15) and now.minute<50): mode="skip"
           if mode=="publish" and now.hour not in (12,16,20): mode="skip"
           if mode=="prepare" and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and now.hour not in (9,10): mode="skip"
           print("Bratislava:",now.isoformat(),"mode:",mode)
@@ -101,7 +107,7 @@ jobs:
           retention-days: 7
   youtube:
     needs: plan
-    if: needs.plan.outputs.mode == 'publish' || needs.plan.outputs.mode == 'check'
+    if: needs.plan.outputs.mode == 'publish' || needs.plan.outputs.mode == 'check' || needs.plan.outputs.mode == 'catchup'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -120,7 +126,7 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: python3 promotion/youtube_publish.py --mode "$MODE" --out daily-short
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always() && needs.plan.outputs.mode == 'publish'
+        if: always() && (needs.plan.outputs.mode == 'publish' || needs.plan.outputs.mode == 'catchup')
         with:
           name: GoodWorld-youtube-short
           path: |
