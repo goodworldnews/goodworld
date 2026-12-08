@@ -32,12 +32,12 @@ def total(rows, key):
 
 def metrics(channel, followers, rows, partial=None):
     rows = [r for r in rows if START.date() <= r["day"] <= DAY]
-    top = sorted(rows,key=lambda r:sum(r.get(k) or 0 for k in ("likes","comments","shares")),reverse=True)[:5]
+    top = sorted(rows,key=lambda r:(r.get("views") or 0,sum(r.get(k) or 0 for k in ("likes","comments","shares"))),reverse=True)[:5]
     return dict(channel=channel,state="partial" if partial or followers is None or any(total(rows,k) is None for k in ("likes","comments","shares")) else "ok",
         error_code=partial,followers=followers,posts_today=sum(r["day"]==DAY for r in rows),
         posts_7d=sum(r["day"]>=DAY-dt.timedelta(days=6) for r in rows),posts_30d=len(rows),
         likes_30d=total(rows,"likes"),comments_30d=total(rows,"comments"),shares_30d=total(rows,"shares"),
-        reach_30d=None,top=[{k:r[k] for k in ("slug","title","likes","comments","shares")} for r in top])
+        reach_30d=None,top=[{k:r.get(k) for k in ("slug","title","likes","comments","shares","views")} for r in top])
 
 def bluesky():
     base="https://public.api.bsky.app"
