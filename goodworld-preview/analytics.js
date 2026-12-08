@@ -20,7 +20,7 @@
  // Explicit allowlists: attribution is useful but auth tokens and arbitrary
  // visitor-supplied query strings must never be sent to analytics.
  const CAMPAIGN_VALUES={
-  utm_source:new Set(["x","bluesky","facebook","instagram","linkedin","reddit","threads","mastodon","newsletter","rss","partner","goodworld"]),
+  utm_source:new Set(["x","bluesky","facebook","instagram","youtube","pinterest","tiktok","linkedin","reddit","threads","mastodon","newsletter","rss","partner","goodworld"]),
   utm_medium:new Set(["social","organic_social","email","referral","rss","share"]),
   utm_campaign:new Set(["launch","daily_news","weekly_digest","reader_share"])
  };
