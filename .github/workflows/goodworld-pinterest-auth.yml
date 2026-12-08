@@ -1,0 +1,50 @@
+name: GoodWorld Pinterest OAuth
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/goodworld-pinterest-auth.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: goodworld-pinterest-auth
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Exchange authorization code securely and verify account
+        env:
+          PINTEREST_APP_ID: ${{ secrets.PINTEREST_APP_ID }}
+          PINTEREST_APP_SECRET: ${{ secrets.PINTEREST_APP_SECRET }}
+          PINTEREST_AUTH_CALLBACK: ${{ secrets.PINTEREST_AUTH_CALLBACK }}
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request as r,urllib.parse as u,urllib.error,sys,re
+          class NoRedirect(r.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k):return None
+          op=r.build_opener(NoRedirect())
+          def fetch(url,token,data=None):
+              req=r.Request(url,data=data,headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+              try:
+                  with op.open(req,timeout=60) as f:return json.load(f)
+              except urllib.error.HTTPError as e:
+                  try:msg=json.load(e).get("error","")
+                  except Exception:msg=""
+                  if not isinstance(msg,str) or not re.fullmatch(r"[A-Za-z0-9 ]{1,100}",msg):msg=""
+                  raise SystemExit("Verification failed: HTTP "+str(e.code)+" "+msg) from None
+              except Exception:raise SystemExit("Network or response error") from None
+          url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+          url+=("&" if "?" in url else "?")+u.urlencode({"audience":"https://www.goodworld.news/pinterest-token"})
+          oidc=fetch(url,os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])["value"]
+          data=json.dumps({k:os.environ.get(v,"").strip() for k,v in {"app_id":"PINTEREST_APP_ID","app_secret":"PINTEREST_APP_SECRET","callback":"PINTEREST_AUTH_CALLBACK"}.items()}).encode()
+          result=fetch("https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-pinterest-token",oidc,data)
+          if result.get("ok") is not True or result.get("username")!="goodworldnews":raise SystemExit("Identity not confirmed")
+          print("Verified Pinterest account: @goodworldnews")
+          print("OAuth tokens encrypted in Vault; scopes verified")
+          print("Boards returned:",len(result["boards"]))
+          print("More boards:",bool(result.get("more_boards")))
+          print("Read-only verification complete; no Pin created")
+          PY
