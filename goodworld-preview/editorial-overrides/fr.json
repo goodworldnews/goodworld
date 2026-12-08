@@ -1,6 +1,6 @@
 {
   "language": "fr",
-  "updated_at": "2026-12-08T08:01:20Z",
+  "updated_at": "2026-12-08T10:04:14.247Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -501,6 +501,14 @@
       "title": "Les pompiers sauvent Hector, un labradoodle, et son maître au bord d’une rivière",
       "summary": "Dans le comté anglais de l’Essex, les pompiers ont dégagé un chien pris dans des ronces au bord d’une rivière et mis son maître en sécurité.",
       "body": "Le 28 novembre, une promenade le long de la rivière Lea s’est terminée par d’heureuses retrouvailles après qu’Hector, un labradoodle, s’est retrouvé empêtré dans la végétation dense au bord de l’eau. Son maître avait lui aussi besoin d’aide. Des pompiers de trois casernes locales sont intervenus et ont d’abord mis la personne en sécurité. L’équipe de secours a ensuite traversé la rivière à l’aide de matériel spécialisé et libéré le chien des ronces. Le service d’incendie et de secours du comté de l’Essex a confirmé qu’Hector était indemne et avait retrouvé son maître sur la terre ferme. L’intervention a pris fin après le succès du sauvetage."
+    },
+    "news-247fb9b91f84450fb803f5ce0227d878": {
+      "source_title": "Giant wētā establish new wild populations after years of conservation breeding",
+      "source_summary": "A scientific review documents the release of 11,000 giant wētā across ten sites in New Zealand, with multiple generations now confirmed on two islands.",
+      "source_body": "New Zealand conservationists have documented a long-running effort to restore one of the country's largest insects. A review announced by the Department of Conservation on October 2 describes how breeding programmes at Butterfly Creek and Auckland Zoo supplied thousands of wētāpunga for release. By 2025 the programme had moved around 11,000 insects to ten sites. Monitoring on Motuora and Tiritiri Matangi has confirmed at least four generations born locally, evidence that the species has established itself there. The recovery offers a practical example of how breeding and habitat protection can help threatened invertebrates.",
+      "title": "Les wētā géants forment de nouvelles populations sauvages après des années d’élevage à des fins de conservation",
+      "summary": "Une synthèse scientifique fait état de la remise en liberté de 11 000 wētā géants dans dix sites de Nouvelle-Zélande et confirme la naissance de plusieurs générations sur deux îles.",
+      "body": "Les spécialistes néo-zélandais de la conservation ont documenté un effort de longue haleine pour rétablir l’un des plus grands insectes du pays. Une synthèse annoncée le 2 octobre par le Département de la conservation décrit comment les programmes d’élevage de Butterfly Creek et du zoo d’Auckland ont permis de disposer de milliers de wētāpunga à relâcher dans la nature. En 2025, quelque 11 000 insectes avaient été transférés sur dix sites dans le cadre du programme. Le suivi effectué à Motuora et à Tiritiri Matangi a confirmé la naissance d’au moins quatre générations sur place, signe que l’espèce s’y est implantée. Ce rétablissement illustre concrètement comment l’élevage et la protection des habitats peuvent contribuer à la sauvegarde des invertébrés menacés."
     }
   }
 }

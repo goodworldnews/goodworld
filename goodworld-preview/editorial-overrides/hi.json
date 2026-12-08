@@ -1,6 +1,6 @@
 {
   "language": "hi",
-  "updated_at": "2026-12-08T09:04:20Z",
+  "updated_at": "2026-12-08T10:04:17.349Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -493,6 +493,14 @@
       "title": "दमकलकर्मियों ने नदी के पास फँसे लैब्राडूडल हेक्टर और उसके मालिक को सुरक्षित बचाया",
       "summary": "एसेक्स में दमकलकर्मियों ने नदी किनारे कँटीली झाड़ियों में फँसे एक कुत्ते को बचाया और उसके मालिक को सुरक्षित स्थान तक पहुँचाया।",
       "body": "28 नवंबर को ली नदी के किनारे टहलने निकले लैब्राडूडल नस्ल के कुत्ते हेक्टर और उसके मालिक का सुरक्षित पुनर्मिलन हुआ। हेक्टर पानी के पास घनी झाड़ियों में उलझ गया था और उसके मालिक को भी मदद की जरूरत पड़ी। तीन स्थानीय दमकल केंद्रों के कर्मी मौके पर पहुँचे और सबसे पहले मालिक को सुरक्षित स्थान पर पहुँचाया। इसके बाद बचाव दल ने विशेष उपकरणों की मदद से नदी पार की और कुत्ते को कँटीली झाड़ियों से मुक्त कराया। एसेक्स काउंटी की अग्निशमन एवं बचाव सेवा ने पुष्टि की कि हेक्टर को कोई चोट नहीं आई थी और वह सूखी जमीन पर अपने मालिक के पास लौट आया था। सफल बचाव के बाद अभियान समाप्त कर दिया गया।"
+    },
+    "news-247fb9b91f84450fb803f5ce0227d878": {
+      "source_title": "Giant wētā establish new wild populations after years of conservation breeding",
+      "source_summary": "A scientific review documents the release of 11,000 giant wētā across ten sites in New Zealand, with multiple generations now confirmed on two islands.",
+      "source_body": "New Zealand conservationists have documented a long-running effort to restore one of the country's largest insects. A review announced by the Department of Conservation on October 2 describes how breeding programmes at Butterfly Creek and Auckland Zoo supplied thousands of wētāpunga for release. By 2025 the programme had moved around 11,000 insects to ten sites. Monitoring on Motuora and Tiritiri Matangi has confirmed at least four generations born locally, evidence that the species has established itself there. The recovery offers a practical example of how breeding and habitat protection can help threatened invertebrates.",
+      "title": "वर्षों के संरक्षण प्रजनन के बाद विशाल वेटा की नई जंगली आबादियाँ स्थापित हुईं",
+      "summary": "एक वैज्ञानिक समीक्षा में न्यूज़ीलैंड के दस स्थानों पर 11,000 विशाल वेटा छोड़ने का दस्तावेज़ीकरण किया गया है। दो द्वीपों पर अब इनकी कई पीढ़ियों के जन्म की पुष्टि हुई है।",
+      "body": "न्यूज़ीलैंड के संरक्षण विशेषज्ञों ने देश के सबसे बड़े कीटों में से एक की आबादी बहाल करने के लंबे प्रयास का दस्तावेज़ीकरण किया है। संरक्षण विभाग ने 2 अक्टूबर को एक समीक्षा की जानकारी दी, जिसमें बताया गया है कि बटरफ्लाई क्रीक और ऑकलैंड चिड़ियाघर के प्रजनन कार्यक्रमों से हज़ारों वेटापुंगा (wētāpunga) को प्रकृति में छोड़ना संभव हुआ। 2025 तक कार्यक्रम के तहत लगभग 11,000 कीटों को दस स्थानों पर पहुँचाया गया था। मोटुओरा और तिरितिरी मातांगी द्वीपों पर निगरानी में स्थानीय रूप से जन्मी कम से कम चार पीढ़ियों की पुष्टि हुई है। इससे पता चलता है कि प्रजाति वहाँ स्थापित हो चुकी है। यह सुधार दिखाता है कि संरक्षण प्रजनन और प्राकृतिक आवास की सुरक्षा से संकटग्रस्त अकशेरुकी जीवों को कैसे मदद मिल सकती है।"
     }
   }
 }

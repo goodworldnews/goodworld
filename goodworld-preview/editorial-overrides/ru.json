@@ -1,6 +1,6 @@
 {
   "language": "ru",
-  "updated_at": "2026-12-08T08:01:20Z",
+  "updated_at": "2026-12-08T10:04:12.967Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -542,6 +542,14 @@
       "title": "Пожарные спасли лабрадудля Гектора и его хозяина у реки",
       "summary": "В английском графстве Эссекс пожарные вызволили собаку из колючих зарослей на берегу реки и помогли её хозяину добраться до безопасного места.",
       "body": "28 ноября прогулка вдоль реки Ли завершилась благополучным воссоединением хозяина с собакой: лабрадудль по кличке Гектор запутался в густой растительности у воды. Его хозяину тоже потребовалась помощь. На вызов прибыли пожарные из трёх местных частей, которые прежде всего эвакуировали человека в безопасное место. Затем спасатели с помощью специального оборудования перебрались через реку и освободили собаку из колючих зарослей. Пожарно-спасательная служба графства Эссекс подтвердила, что Гектор не пострадал и вновь оказался рядом с хозяином на суше. После успешного спасения операция была завершена."
+    },
+    "news-247fb9b91f84450fb803f5ce0227d878": {
+      "source_title": "Giant wētā establish new wild populations after years of conservation breeding",
+      "source_summary": "A scientific review documents the release of 11,000 giant wētā across ten sites in New Zealand, with multiple generations now confirmed on two islands.",
+      "source_body": "New Zealand conservationists have documented a long-running effort to restore one of the country's largest insects. A review announced by the Department of Conservation on October 2 describes how breeding programmes at Butterfly Creek and Auckland Zoo supplied thousands of wētāpunga for release. By 2025 the programme had moved around 11,000 insects to ten sites. Monitoring on Motuora and Tiritiri Matangi has confirmed at least four generations born locally, evidence that the species has established itself there. The recovery offers a practical example of how breeding and habitat protection can help threatened invertebrates.",
+      "title": "После многолетнего разведения гигантские вета образовали новые популяции в дикой природе",
+      "summary": "Научный обзор подтвердил, что в Новой Зеландии выпустили 11 тысяч гигантских вета в десяти местах, а на двух островах уже сменилось несколько поколений этих насекомых.",
+      "body": "Природоохранные специалисты Новой Зеландии подвели итоги многолетней работы по восстановлению численности одного из крупнейших насекомых страны. В обзоре, о котором Департамент охраны природы сообщил 2 октября, описаны программы разведения в Butterfly Creek и Оклендском зоопарке, благодаря которым тысячи гигантских вета (wētāpunga) удалось подготовить к выпуску в природу. К 2025 году около 11 тысяч насекомых расселили в десяти местах. Наблюдения на островах Мотуора и Тиритири-Матанги подтвердили появление как минимум четырёх поколений, родившихся на месте. Это свидетельствует о том, что вид там прижился. Такой результат наглядно показывает, как разведение и защита среды обитания помогают сохранить беспозвоночных, находящихся под угрозой исчезновения."
     }
   }
 }

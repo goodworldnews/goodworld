@@ -1,6 +1,6 @@
 {
   "language": "zh",
-  "updated_at": "2026-12-08T09:04:20Z",
+  "updated_at": "2026-12-08T10:04:16.341Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -505,6 +505,14 @@
       "title": "消防员在河边成功救出拉布拉多贵宾犬赫克托及其主人",
       "summary": "在英国埃塞克斯郡，消防员救出了一只被河边荆棘困住的狗，并帮助它的主人脱险。",
       "body": "11月28日，一次沿利河的散步最终以平安团聚告终。拉布拉多贵宾犬赫克托被水边茂密的植被缠住，它的主人也需要救助。当地三个消防站的消防员赶到现场，首先将狗主人转移到安全地带。随后，救援队利用专业设备渡过河流，将狗从荆棘丛中解救出来。埃塞克斯郡消防救援部门证实，赫克托没有受伤，已在岸上与主人团聚。救援成功后，此次事件的处置工作宣告结束。"
+    },
+    "news-247fb9b91f84450fb803f5ce0227d878": {
+      "source_title": "Giant wētā establish new wild populations after years of conservation breeding",
+      "source_summary": "A scientific review documents the release of 11,000 giant wētā across ten sites in New Zealand, with multiple generations now confirmed on two islands.",
+      "source_body": "New Zealand conservationists have documented a long-running effort to restore one of the country's largest insects. A review announced by the Department of Conservation on October 2 describes how breeding programmes at Butterfly Creek and Auckland Zoo supplied thousands of wētāpunga for release. By 2025 the programme had moved around 11,000 insects to ten sites. Monitoring on Motuora and Tiritiri Matangi has confirmed at least four generations born locally, evidence that the species has established itself there. The recovery offers a practical example of how breeding and habitat protection can help threatened invertebrates.",
+      "title": "经过多年保护性繁育，巨型维塔虫在野外建立新种群",
+      "summary": "一项科学综述记录了新西兰在十处地点放归1.1万只巨型维塔虫的工作，并确认其中两个岛屿已繁衍出多个世代。",
+      "body": "新西兰的自然保护工作者记录了恢复该国最大型昆虫之一的长期努力。新西兰自然保护部于10月2日公布的一项综述介绍了Butterfly Creek和奥克兰动物园的繁育项目如何为野外放归培育出数千只巨型维塔虫（wētāpunga）。截至2025年，该项目已将约1.1万只昆虫转移至十处地点。在莫图奥拉岛和蒂里蒂里马唐伊岛开展的监测证实，当地至少已繁衍出四个世代，表明该物种已经在两岛建立种群。这一恢复成果提供了一个实际案例，说明人工繁育和栖息地保护如何帮助受威胁的无脊椎动物。"
     }
   }
 }

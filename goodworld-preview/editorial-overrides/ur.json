@@ -1,6 +1,6 @@
 {
   "language": "ur",
-  "updated_at": "2026-12-08T10:00:13Z",
+  "updated_at": "2026-12-08T10:04:21.001Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -493,6 +493,14 @@
       "title": "دریا کے کنارے پھنسے لیبراڈوڈل ہیکٹر اور اس کے مالک کو فائر فائٹرز نے بحفاظت بچا لیا",
       "summary": "ایسیکس میں فائر فائٹرز نے دریا کے کنارے کانٹے دار جھاڑیوں میں پھنسے ایک کتے کو بچایا اور اس کے مالک کو محفوظ مقام تک پہنچنے میں مدد دی۔",
       "body": "28 نومبر کو دریائے لیا کے کنارے سیر کے دوران لیبراڈوڈل نسل کا کتا ہیکٹر پانی کے قریب گھنی جھاڑیوں میں الجھ گیا، تاہم آخرکار وہ بحفاظت اپنے مالک سے دوبارہ مل گیا۔ اس کے مالک کو بھی مدد کی ضرورت تھی۔ تین مقامی فائر اسٹیشنوں کے اہلکار موقع پر پہنچے اور پہلے مالک کو محفوظ مقام پر منتقل کیا۔ پھر امدادی ٹیم نے خصوصی آلات کی مدد سے پانی عبور کیا اور کتے کو کانٹے دار جھاڑیوں سے آزاد کرایا۔ ایسیکس کاؤنٹی فائر اینڈ ریسکیو سروس نے تصدیق کی کہ ہیکٹر کو کوئی چوٹ نہیں آئی اور وہ خشکی پر اپنے مالک کے پاس واپس پہنچ گیا۔ کامیاب امدادی کارروائی کے بعد واقعے کو نمٹا دیا گیا۔"
+    },
+    "news-247fb9b91f84450fb803f5ce0227d878": {
+      "source_title": "Giant wētā establish new wild populations after years of conservation breeding",
+      "source_summary": "A scientific review documents the release of 11,000 giant wētā across ten sites in New Zealand, with multiple generations now confirmed on two islands.",
+      "source_body": "New Zealand conservationists have documented a long-running effort to restore one of the country's largest insects. A review announced by the Department of Conservation on October 2 describes how breeding programmes at Butterfly Creek and Auckland Zoo supplied thousands of wētāpunga for release. By 2025 the programme had moved around 11,000 insects to ten sites. Monitoring on Motuora and Tiritiri Matangi has confirmed at least four generations born locally, evidence that the species has established itself there. The recovery offers a practical example of how breeding and habitat protection can help threatened invertebrates.",
+      "title": "برسوں کی تحفظاتی افزائش کے بعد دیوقامت ویٹا کی نئی جنگلی آبادیاں قائم ہوگئیں",
+      "summary": "ایک سائنسی جائزے میں نیوزی لینڈ کے دس مقامات پر 11 ہزار دیوقامت ویٹا چھوڑنے کا ریکارڈ پیش کیا گیا ہے، جبکہ دو جزائر پر اب کئی نسلوں کی پیدائش کی تصدیق ہو چکی ہے۔",
+      "body": "نیوزی لینڈ کے ماہرین تحفظِ فطرت نے ملک کے سب سے بڑے حشرات میں سے ایک کی آبادی بحال کرنے کی طویل کوشش کو دستاویزی شکل دی ہے۔ محکمہ تحفظِ فطرت نے 2 اکتوبر کو جس جائزے کا اعلان کیا، اس میں بتایا گیا ہے کہ بٹر فلائی کریک اور آکلینڈ چڑیا گھر کے افزائش کے پروگراموں سے ہزاروں ویٹاپونگا (wētāpunga) کو قدرتی ماحول میں چھوڑنے کے لیے تیار کیا گیا۔ 2025 تک اس پروگرام کے تحت تقریباً 11 ہزار حشرات کو دس مقامات پر منتقل کیا جا چکا تھا۔ موٹوورا اور تیریتیری ماتانگی جزائر پر نگرانی سے وہاں پیدا ہونے والی کم از کم چار نسلوں کی تصدیق ہوئی ہے۔ یہ اس بات کا ثبوت ہے کہ یہ نوع وہاں اپنی آبادی قائم کر چکی ہے۔ یہ بحالی ایک عملی مثال ہے کہ افزائش اور قدرتی مسکن کا تحفظ خطرے سے دوچار غیر فقاری جانوروں کی بقا میں کس طرح مدد دے سکتے ہیں۔"
     }
   }
 }

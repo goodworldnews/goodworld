@@ -1,6 +1,6 @@
 {
   "language": "bn",
-  "updated_at": "2026-12-08T10:00:13Z",
+  "updated_at": "2026-12-08T10:04:19.097Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -493,6 +493,14 @@
       "title": "নদীর তীর থেকে ল্যাব্রাডুডল হেক্টর ও তার মালিককে নিরাপদে ফিরিয়ে আনলেন দমকলকর্মীরা",
       "summary": "এসেক্সে নদীর তীরের কাঁটাঝোপে আটকে পড়া একটি কুকুরকে উদ্ধার করেছেন দমকলকর্মীরা। তাঁরা তার মালিককেও নিরাপদ স্থানে পৌঁছে দিয়েছেন।",
       "body": "২৮ নভেম্বর লিয়া নদীর তীরে হাঁটতে গিয়ে পানির পাশের ঘন ঝোপঝাড়ে আটকে পড়ে ল্যাব্রাডুডল জাতের কুকুর হেক্টর। শেষ পর্যন্ত সে নিরাপদে তার মালিকের কাছে ফিরে আসে। তার মালিকেরও সাহায্যের প্রয়োজন হয়েছিল। স্থানীয় তিনটি দমকল কেন্দ্রের কর্মীরা ঘটনাস্থলে এসে প্রথমে মালিককে নিরাপদ স্থানে নিয়ে যান। এরপর উদ্ধারকারী দল বিশেষ সরঞ্জাম ব্যবহার করে নদীর পানি পেরিয়ে কাঁটাঝোপ থেকে কুকুরটিকে মুক্ত করে। এসেক্স কাউন্টি ফায়ার অ্যান্ড রেসকিউ সার্ভিস নিশ্চিত করেছে, হেক্টর কোনো আঘাত পায়নি এবং শুকনো জমিতে তার মালিকের কাছে ফিরে এসেছে। সফল উদ্ধারের পর অভিযান সমাপ্ত ঘোষণা করা হয়।"
+    },
+    "news-247fb9b91f84450fb803f5ce0227d878": {
+      "source_title": "Giant wētā establish new wild populations after years of conservation breeding",
+      "source_summary": "A scientific review documents the release of 11,000 giant wētā across ten sites in New Zealand, with multiple generations now confirmed on two islands.",
+      "source_body": "New Zealand conservationists have documented a long-running effort to restore one of the country's largest insects. A review announced by the Department of Conservation on October 2 describes how breeding programmes at Butterfly Creek and Auckland Zoo supplied thousands of wētāpunga for release. By 2025 the programme had moved around 11,000 insects to ten sites. Monitoring on Motuora and Tiritiri Matangi has confirmed at least four generations born locally, evidence that the species has established itself there. The recovery offers a practical example of how breeding and habitat protection can help threatened invertebrates.",
+      "title": "বহু বছরের সংরক্ষণমূলক প্রজননের পর বুনো পরিবেশে নতুন আবাস গড়েছে দৈত্যাকার ওয়েটা",
+      "summary": "একটি বৈজ্ঞানিক পর্যালোচনায় নিউজিল্যান্ডের দশটি স্থানে ১১ হাজার দৈত্যাকার ওয়েটা ছেড়ে দেওয়ার তথ্য নথিভুক্ত হয়েছে। দুটি দ্বীপে এখন তাদের কয়েকটি প্রজন্মের জন্ম নিশ্চিত করা হয়েছে।",
+      "body": "নিউজিল্যান্ডের সংরক্ষণকর্মীরা দেশের অন্যতম বৃহৎ কীটপতঙ্গের সংখ্যা পুনরুদ্ধারের দীর্ঘমেয়াদি প্রচেষ্টা নথিভুক্ত করেছেন। প্রকৃতি সংরক্ষণ বিভাগ ২ অক্টোবর যে পর্যালোচনার কথা জানিয়েছে, তাতে বর্ণনা করা হয়েছে কীভাবে বাটারফ্লাই ক্রিক ও অকল্যান্ড চিড়িয়াখানার প্রজনন কর্মসূচির মাধ্যমে হাজার হাজার ওয়েটাপুঙ্গা (wētāpunga) প্রকৃতিতে ছেড়ে দেওয়া সম্ভব হয়েছে। ২০২৫ সাল নাগাদ কর্মসূচির আওতায় প্রায় ১১ হাজার কীটকে দশটি স্থানে স্থানান্তর করা হয়েছিল। মোটুওরা ও তিরিতিরি মাতাঙ্গি দ্বীপে পর্যবেক্ষণে স্থানীয়ভাবে জন্ম নেওয়া অন্তত চারটি প্রজন্মের সন্ধান মিলেছে। এটি প্রমাণ করে যে প্রজাতিটি সেখানে প্রতিষ্ঠিত হয়েছে। এই পুনরুদ্ধার দেখায়, প্রজনন ও আবাসস্থল সুরক্ষার মাধ্যমে হুমকির মুখে থাকা অমেরুদণ্ডী প্রাণীদের কীভাবে সহায়তা করা যায়।"
     }
   }
 }
