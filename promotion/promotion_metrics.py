@@ -240,7 +240,7 @@ def pinterest():
     oidc=json.loads(request(url,token=os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])[0])["value"]
     out=json.loads(request("https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-pinterest-token",payload={"action":"metrics"},token=oidc)[0])
     if out.get("ok") is not True:raise ValueError("Pinterest metrics not confirmed")
-    # Trial entities are not evidence of public visibility. Keep these totals separate.
+    # The server excludes known Sandbox board and pin IDs. Trial totals are not evidence of public visibility.
     return dict(channel="pinterest",state="partial",error_code="Trial access",followers=num(out.get("followers")),boards_total=num(out.get("boards_total")),pins_total=num(out.get("pins_total")),monthly_views=num(out.get("monthly_views")),oauth_expires_at=num(out.get("expires_at",0)//1000),top=[])
 
 def safe_error(exc):
