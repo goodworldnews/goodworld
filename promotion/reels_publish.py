@@ -137,6 +137,17 @@ def recent_reels():
         seen.add(cursor);q["after"]=cursor
     raise ValueError("Media pagination limit")
 
+def recent_feed():
+    today=dt.datetime.now(TZ).date()
+    raw=request(SITE+"/feed.xml")[0]
+    stories=[];seen=set()
+    for delta in range(7):
+        day=today-dt.timedelta(days=delta)
+        for story in stories_from_feed(raw,day):
+            if story["slug"] not in seen:
+                seen.add(story["slug"]);stories.append(story)
+    return stories
+
 def prepare_queue():
     now=dt.datetime.now(TZ);q=bridge("queue-list")
     if q.get("day")!=now.date().isoformat() or not isinstance(q.get("rows"),list):raise ValueError("Invalid daily queue")
@@ -149,17 +160,20 @@ def prepare_queue():
     try:bridge("queue-clean")
     except RuntimeError:print("Old queue cleanup unavailable; no current files removed",flush=True)
     used={r["slug"] for r in rows}|set(q["used"])
-    feed=stories_from_feed(request(SITE+"/feed.xml")[0],now.date())
-    if not feed or len(feed)>len(ORDER) or len({s["category"] for s in feed})!=len(feed):raise ValueError("Current edition not ready")
+    feed=recent_feed()
+    if not feed:raise ValueError("No current or recent published stories")
     candidates=[]
     for story in feed:
         if story["slug"] in used:continue
         try:c=candidate(story)
         except Exception:c=None
         if c:candidates.append(c)
-    candidates.sort(key=lambda c:(-c["score"],c["story"]["slug"]))
+    candidates.sort(key=lambda c:(-c["story"]["date"].astimezone(TZ).date().toordinal(),-c["score"],c["story"]["slug"]))
     print("Eligible fresh videos:",len(candidates),flush=True)
-    if not candidates:raise ValueError("No legally eligible videos")
+    if not candidates:
+        if rows:
+            print("::warning::Partial queue: no additional legally eligible recent stories; existing files retained",flush=True);return
+        raise ValueError("No legally eligible videos")
     from reel_preview import voice_pipeline
     pipeline=voice_pipeline()
     for c in candidates:
@@ -182,7 +196,8 @@ def prepare_queue():
             print("Ready video slot",slots.pop(0),slug,flush=True)
     q=bridge("queue-list")
     print("Verified ready queue:",len(q["rows"]),"/ 3",flush=True)
-    if slots:raise ValueError("Daily video queue incomplete; no unsuitable stories substituted")
+    if not q["rows"]:raise ValueError("No videos ready")
+    if slots:print("::warning::Partial queue: not enough eligible stories; retry at next preparation run",flush=True)
 
 def load_queued(out):
     q=bridge("queue-get")
@@ -195,7 +210,7 @@ def load_queued(out):
     if len(raw)!=q["byte_count"] or hashlib.sha256(raw).hexdigest()!=q["sha256"]:raise ValueError("Queued video checksum mismatch")
     # Revalidate the live story and its license immediately before distribution.
     today=dt.datetime.now(TZ).date()
-    story=next((x for x in stories_from_feed(request(SITE+"/feed.xml")[0],today) if x["slug"]==slug),None)
+    story=next((x for x in recent_feed() if x["slug"]==slug),None)
     current=candidate(story) if story else None
     if not current or current["title"]!=q["title"] or current["credit"]!=m["credit"] or current["rights"]!=m["rights"] or current["summary"] not in caption:raise ValueError("Article or photo provenance changed after rendering")
     out.mkdir(parents=True,exist_ok=True)
