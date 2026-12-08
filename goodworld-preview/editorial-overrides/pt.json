@@ -1,6 +1,6 @@
 {
   "language": "pt",
-  "updated_at": "2026-12-08T10:04:15.187Z",
+  "updated_at": "2026-12-08",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -501,6 +501,14 @@
       "title": "Wētā gigantes estabelecem novas populações na natureza após anos de criação para conservação",
       "summary": "Uma revisão científica documenta a libertação de 11 mil wētā gigantes em dez locais da Nova Zelândia e confirma o nascimento de várias gerações em duas ilhas.",
       "body": "Especialistas em conservação da Nova Zelândia documentaram um trabalho de longo prazo para recuperar um dos maiores insetos do país. Uma revisão divulgada pelo Departamento de Conservação a 2 de outubro descreve como os programas de criação do Butterfly Creek e do Jardim Zoológico de Auckland permitiram preparar milhares de wētāpunga para serem libertados na natureza. Até 2025, o programa tinha transferido cerca de 11 mil insetos para dez locais. A monitorização em Motuora e Tiritiri Matangi confirmou pelo menos quatro gerações nascidas nesses locais, o que demonstra que a espécie se estabeleceu nas duas ilhas. A recuperação constitui um exemplo prático de como a criação e a proteção dos habitats podem ajudar a conservar invertebrados ameaçados."
+    },
+    "news-2888fd0efcfe473486f86ce173cc1107": {
+      "source_title": "Welsh lifeboat volunteers rescue boat owner and dog from rocky shore",
+      "source_summary": "A man and his dog reached safety after their boat ran aground near Beaumaris in North Wales.",
+      "source_body": "A boating emergency in North Wales ended with both a man and his dog safely ashore on 2 November 2026. Volunteers from Beaumaris responded after the coastguard received a report of a vessel in trouble near Bangor Pier. They discovered the boat stranded on rocks at Gallows Point. Damage made towing it unsafe, so the rescuers brought the owner and his dog aboard their lifeboat instead. They delivered both to a coastguard team at Beaumaris Pier. A salvage crew subsequently recovered the damaged vessel. The rescue illustrates why protecting occupants takes precedence over recovering property.",
+      "title": "Voluntários de salvamento no País de Gales resgatam um navegante e seu cão junto a uma costa rochosa",
+      "summary": "Um homem e seu cão chegaram a terra em segurança depois que a embarcação encalhou perto de Beaumaris, no norte do País de Gales.",
+      "body": "Uma emergência marítima no norte do País de Gales teve um desfecho feliz em 2 de novembro de 2026, quando um homem e seu cão chegaram a terra em segurança. Voluntários de Beaumaris atenderam ao chamado após a guarda costeira receber um alerta sobre uma embarcação em dificuldades perto do píer de Bangor. Eles encontraram o barco encalhado nas rochas de Gallows Point. Como os danos tornavam o reboque inseguro, os socorristas levaram o proprietário e seu cão a bordo da embarcação de salvamento. Ambos foram entregues a uma equipe da guarda costeira no píer de Beaumaris. Posteriormente, uma equipe especializada recuperou o barco danificado. O resgate mostra por que a segurança dos ocupantes tem prioridade sobre a recuperação de bens."
     }
   }
 }
