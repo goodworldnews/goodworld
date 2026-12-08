@@ -16,6 +16,7 @@ def lines(*a,**k):
 BRIDGE="https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-reels-publisher"
 AUDIENCE="https://www.goodworld.news/reels-publisher"
 SLOTS={12:1,16:2,20:3}
+QUEUE_SLOTS={8:4,**SLOTS,23:5}
 def bridge(action,slug="",data=b"",mime="application/json",extra=None):
     url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
     url+=("&" if "?" in url else "?")+u.urlencode({"audience":AUDIENCE})
@@ -152,7 +153,7 @@ def prepare_queue():
     now=dt.datetime.now(TZ);q=bridge("queue-list")
     if q.get("day")!=now.date().isoformat() or not isinstance(q.get("rows"),list):raise ValueError("Invalid daily queue")
     rows=q["rows"];occupied={r["slot"] for r in rows}|set(q["occupied"])
-    remaining=[n for hour,n in SLOTS.items() if now.hour<hour or (now.hour==hour and now.minute<20)]
+    remaining=[n for hour,n in QUEUE_SLOTS.items() if (now.hour<hour or (now.hour==hour and now.minute<20)) and (now.hour>=8 or n==4)]
     slots=[n for n in remaining if n not in occupied]
     print("Previously ready:",len(rows),"remaining slots:",slots,flush=True)
     if not slots:return
@@ -195,7 +196,7 @@ def prepare_queue():
             if res.get("ok") is not True or res.get("slug")!=slug or res.get("slot")!=slots[0]:raise ValueError("Queue storage not confirmed")
             print("Ready video slot",slots.pop(0),slug,flush=True)
     q=bridge("queue-list")
-    print("Verified ready queue:",len(q["rows"]),"/ 3",flush=True)
+    print("Verified ready queue:",len(q["rows"]),"/ 5",flush=True)
     if not q["rows"]:raise ValueError("No videos ready")
     if slots:print("::warning::Partial queue: not enough eligible stories; retry at next preparation run",flush=True)
 
