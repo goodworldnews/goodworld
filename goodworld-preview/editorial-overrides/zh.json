@@ -1,6 +1,6 @@
 {
   "language": "zh",
-  "updated_at": "2026-12-08",
+  "updated_at": "2026-12-08T17:15:00Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -545,6 +545,14 @@
       "title": "博物馆化石揭示坦桑尼亚2.4亿年前一种未知动物",
       "summary": "布里斯托大学研究人员重新研究博物馆收藏的化石，描述了约2.4亿年前生活在今天坦桑尼亚境内的哺乳动物远古亲缘物种Dinodontosaurus isiyavamanda。",
       "body": "研究人员重新研究在坦桑尼亚采集的化石后，确认一种生活于约2.4亿年前的史前动物属于新物种。布里斯托大学于2026年9月16日公布了这一发现。\n\n新描述的动物Dinodontosaurus isiyavamanda属于二齿兽类，这是一群植食性的哺乳动物远古亲缘类群。这些动物生活的年代远早于现代哺乳动物的演化出现，其化石有助于科学家了解大规模物种灭绝之后生态系统如何发生变化。\n\n这项研究由布里斯托大学科学家牵头，并与国际同行合作开展。研究人员通过比较博物馆收藏的标本，发现了具有辨识意义的特征。这些化石早已为人所知，但此前人们对其差异的认识不足以将其描述为独立物种。\n\n这一新鉴定还有望帮助进一步确定坦桑尼亚一个重要含化石地层的年代。更准确的岩层测年可以帮助研究人员了解与早期恐龙共存的动物，以及不同物种出现的先后顺序。\n\n这一发现说明，即使没有新的发掘，博物馆藏品也能持续产生有价值的科研成果。当研究人员带着新的问题、运用改进的方法重新研究数十年前采集的化石时，仍可能获得新的认识。这项发现为了解三叠纪东非的生命图景补上了又一块拼图。"
+    },
+    "news-727e60c3fad3407da2361f9b56ab3a2c": {
+      "source_title": "NASA telescopes reconstruct first complete story of two stars merging in Andromeda",
+      "source_summary": "Webb observations helped astronomers track a rare stellar merger in the Andromeda galaxy, combining years of infrared and visible-light data to reveal the events before and after a giant star engulfed its companion.",
+      "source_body": "Astronomers have reconstructed how two stars merged in a galaxy about 2.5 million light-years away, using observations from several NASA space telescopes and ground-based facilities. In a report published on 18 November 2026, NASA described the unusual system, nicknamed Bao, in the Andromeda galaxy.\n\nThe researchers first noticed changing infrared light in February 2023 in data from NASA's retired NEOWISE mission. Subsequent observations showed signs that an aging giant star was surrounded by dust and gas. Scientists concluded that the star had been interacting with a smaller companion, gradually drawing the two objects closer together.\n\nIn November 2025, the system brightened as the stars finally merged. The James Webb Space Telescope captured infrared data in December, revealing heated dust around the newly merged star. Its powerful instruments helped researchers connect the latest observations to years of older measurements.\n\nBy combining the different telescopes' views, the team could investigate the system before, during and after the merger instead of seeing only a brief flash. This is valuable because close binary stars are common, but following their final interaction in such detail is unusual.\n\nThe findings improve scientists' understanding of the life cycles of stars and how stellar mergers redistribute material into space. They do not mean this is the first time two stars have been seen merging. The breakthrough is the detailed reconstruction of a specific system using multiple sources of evidence.",
+      "title": "NASA望远镜首次完整还原仙女座星系中两颗恒星的合并过程",
+      "summary": "韦布空间望远镜的观测帮助天文学家追踪了仙女座星系中一次罕见的恒星合并。研究人员结合多年的红外和可见光数据，揭示了一颗巨星吞没伴星前后的事件。",
+      "body": "天文学家利用NASA多台空间望远镜和地面观测设施的数据，还原了约250万光年外一个星系中两颗恒星的合并过程。NASA于2026年11月18日发布报告，介绍了仙女座星系中这个昵称为“Bao”的特殊恒星系统。\n\n2023年2月，研究人员首次在NASA已结束的NEOWISE任务数据中发现红外光发生变化。后续观测显示，一颗处于演化晚期的巨星周围存在尘埃和气体。科学家由此判断，这颗恒星一直与一颗较小的伴星相互作用，两者逐渐靠近。\n\n2025年11月，两颗恒星最终合并，整个系统随之变亮。12月，詹姆斯·韦布空间望远镜获取了红外数据，发现合并后形成的恒星周围存在受热尘埃。其强大的观测仪器帮助研究人员将最新结果与过去数年的测量数据联系起来。\n\n通过综合不同望远镜的观测，团队得以研究合并前、合并期间及合并后的恒星系统，而不只是看到一次短暂闪光。这一点很有价值，因为相距较近的双星系统并不少见，但能够如此详细地追踪其最后阶段的相互作用并不常见。\n\n这些研究结果有助于科学家理解恒星的生命周期，以及恒星合并如何使物质在太空中重新分布。这并不意味着人类首次观测到两颗恒星合并。此次突破在于利用多种证据，详细还原了一个特定恒星系统的演化过程。"
     }
   }
 }
