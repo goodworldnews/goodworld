@@ -229,19 +229,35 @@ def main(mode,out):
     if mode=="check":
         q=bridge("queue-list")
         print("Verified queue rows:",len(q["rows"]),flush=True);return
+    if mode=="verify":
+        me=graph(ACCOUNT,{"fields":"id,username"})
+        if str(me.get("id"))!=ACCOUNT or me.get("username")!=HANDLE:raise ValueError("Wrong Instagram account")
+        ledger=bridge("list")
+        if ledger.get("day")!=dt.datetime.now(TZ).date().isoformat() or not isinstance(ledger.get("rows"),list):raise ValueError("Invalid Instagram ledger")
+        if ledger.get("pending"):raise ValueError("Previous Reel confirmation pending")
+        for row in ledger["rows"]:
+            mid=str(row.get("media_id") or "")
+            if not re.fullmatch(r"[0-9]+",mid):raise ValueError("Invalid confirmed media ID")
+            p=graph(mid,{"fields":"id,permalink,media_product_type"})
+            if str(p.get("id"))!=mid or p.get("media_product_type")!="REELS" or not re.fullmatch(r"https://(?:www\.)?instagram\.com/(?:p|reel)/[A-Za-z0-9_-]+/?",p.get("permalink","")):raise ValueError("Confirmed Reel not verified")
+        print("Verified Instagram account and confirmed Reels:",len(ledger["rows"]),"; no upload",flush=True);return
     me=graph(ACCOUNT,{"fields":"id,username"})
     if str(me.get("id"))!=ACCOUNT or me.get("username")!=HANDLE:raise ValueError("Wrong Instagram account")
     now=dt.datetime.now(TZ);ledger=bridge("list")
     if ledger.get("day")!=now.date().isoformat() or not isinstance(ledger.get("rows"),list):raise ValueError("Invalid ledger")
-    if now.hour not in SLOTS or ledger.get("pending"):
-        raise ValueError("Slot unavailable or previous Reel confirmation pending")
+    if now.hour not in SLOTS:
+        print("Outside Instagram publication slot; no upload",flush=True);return
+    if ledger.get("pending"):
+        raise ValueError("Previous Reel confirmation pending; no upload")
     prior=next((r for r in ledger["rows"] if r["slot"]==SLOTS[now.hour]),None)
+    if prior:
+        if not prior.get("media_id"):raise ValueError("Instagram slot unconfirmed")
+        p=graph(str(prior["media_id"]),{"fields":"id,permalink,media_product_type"})
+        if str(p.get("id"))!=str(prior["media_id"]) or p.get("media_product_type")!="REELS" or not re.fullmatch(r"https://(?:www\.)?instagram\.com/(?:p|reel)/[A-Za-z0-9_-]+/?",p.get("permalink","")):raise ValueError("Existing Instagram Reel not verified")
+        print("Instagram already confirmed:",p["permalink"],flush=True);return
     loaded=load_queued(out)
     if loaded is None:raise ValueError("No ready video for this slot; publishing stopped")
     slug,video,caption,q=loaded
-    if prior:
-        if prior["slug"]!=slug or not prior.get("media_id"):raise ValueError("Instagram slot mismatch")
-        print("Instagram already confirmed; reuse queue file for YouTube check",flush=True);return
     recent=recent_reels()
     if sum(dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()==now.date() for r in recent)>=3 or any(q["title"] in (r.get("caption") or "") for r in recent):raise ValueError("Instagram daily limit or duplicate")
     signed=bridge("prepare",slug,video.read_bytes(),"video/mp4").get("video_url","")
@@ -263,7 +279,7 @@ def main(mode,out):
     print("Published reel:",link,flush=True)
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("--mode",choices=["check","prepare","publish"],default="check")
+    parser.add_argument("--mode",choices=["check","prepare","publish","verify"],default="check")
     parser.add_argument("--out",type=Path,default=Path("daily-reel"))
     args=parser.parse_args()
     try:main(args.mode,args.out)
