@@ -240,6 +240,17 @@ def main(mode,out):
             if not re.fullmatch(r"[0-9]+",mid):raise ValueError("Invalid confirmed media ID")
             p=graph(mid,{"fields":"id,permalink,media_product_type"})
             if str(p.get("id"))!=mid or p.get("media_product_type")!="REELS" or not re.fullmatch(r"https://(?:www\.)?instagram\.com/(?:p|reel)/[A-Za-z0-9_-]+/?",p.get("permalink","")):raise ValueError("Confirmed Reel not verified")
+        if ledger["rows"]:
+            mid=str(ledger["rows"][0]["media_id"])
+            try:
+                result=graph(mid+"/insights",{"metric":"reach"})
+                rows=result.get("data")
+                if not isinstance(rows,list) or not any(isinstance(x,dict) and x.get("name")=="reach" for x in rows):raise ValueError("Reach metric missing")
+                print("Instagram Insights reach permission verified",flush=True)
+            except (RuntimeError,ValueError) as e:
+                print("::warning::Instagram Insights not confirmed: "+str(e),flush=True)
+        else:
+            print("Instagram Insights check skipped: no confirmed Reel today",flush=True)
         print("Verified Instagram account and confirmed Reels:",len(ledger["rows"]),"; no upload",flush=True);return
     me=graph(ACCOUNT,{"fields":"id,username"})
     if str(me.get("id"))!=ACCOUNT or me.get("username")!=HANDLE:raise ValueError("Wrong Instagram account")
