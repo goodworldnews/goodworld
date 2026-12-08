@@ -23,7 +23,7 @@ jobs:
         run: |
           gh api repos/goodworldnews/goodworld/actions/artifacts/16112632105/zip > approved-reel.zip
           echo '51deb411569acca92c660919c366b24d8ffbebee6acd29ed75e2d67e4f14c818  approved-reel.zip' | sha256sum -c -
-      - name: Upload single approved Short and verify public status
+      - name: Upload single approved Short with normalized OAuth values and verify public status
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
