@@ -179,6 +179,29 @@ async function promotion(g){
  const dateAgo=n=>new Date(Date.parse(today+"T12:00:00Z")-n*86400000).toISOString().slice(0,10);
  const traffic=data.find(x=>x.channel==="ga4");$("promotionsetup").hidden=Boolean(traffic&&traffic.metrics?.today?.threads&&traffic.metrics?.today?.instagram&&traffic.metrics?.today?.youtube&&Date.now()-Date.parse(traffic.updated_at)<3*3600000);
  overview("promotion",[["Сегодня","Посты / переходы"],...["facebook","bluesky","threads","instagram","youtube","pinterest"].map(key=>{const r=data.find(x=>x.channel===key);return [({facebook:"Facebook",bluesky:"Bluesky",threads:"Threads",instagram:"Instagram",youtube:"YouTube",pinterest:"Pinterest"})[key],key==="pinterest"?(r?.day===today?fmt(r.metrics?.boards_total)+" досок · Trial":"Trial"):((r?.day===today?fmt(r.metrics?.posts_today):"—")+" / "+(traffic?.day===today?fmt(traffic.metrics?.today?.[key]?.sessions):"—")),!r||r.metrics?.state!=="ok"||Date.now()-Date.parse(r.updated_at)>3*3600000?"warn":""]})]);
+ const queuePanel=node("div",null,"metric promo-card");
+ queuePanel.append(node("h2","Очередь видео · Reels / Shorts"));
+ try{
+  const {data:videos,error:queueError}=await client.from("goodworld_video_queue").select("slug,slot,title,ready_at,instagram_claimed_at,instagram_id,youtube_claimed_at,youtube_id").eq("local_day",today).order("slot");
+  if(g!==generation)return;if(queueError||!Array.isArray(videos))throw Error("queue");
+  const ig=videos.filter(v=>v.instagram_id).length,yt=videos.filter(v=>v.youtube_id).length,waiting=videos.filter(v=>!v.instagram_id||!v.youtube_id).length;
+  const kpis=node("div",null,"promo-kpis");kpis.append(metric("Готово",fmt(videos.length)+"/3","Сегодня"),metric("Ожидают публикации",fmt(waiting),"Хотя бы одна платформа"),metric("Опубликовано IG / YT",fmt(ig)+" / "+fmt(yt),"Из очереди"));queuePanel.append(kpis);
+  const now=new Date(),hh=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Bratislava",hour:"2-digit",hourCycle:"h23"}).format(now)),mm=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Bratislava",minute:"2-digit"}).format(now)),minutes=hh*60+mm;
+  for(const [i,t] of ["12:20","16:20","20:20"].entries()){
+   const v=videos.find(x=>x.slot===i+1),past=minutes>[740,980,1220][i]+30;
+   const item=node("div",null,"promo-story");
+   if(v){const link=node("a",t+" · "+v.title);link.href="/stories/"+encodeURIComponent(v.slug)+".html";link.target="_blank";link.rel="noopener noreferrer";item.append(link)}
+   else item.append(node("p",t+" · "+(past?"Видео не подготовлено":"Ожидает подготовки"),past?"warn":"muted"));
+   if(v){
+    const status=(id,claimed)=>id?"Опубликовано":claimed?"Ожидает проверки":past?"Не опубликовано":"Запланировано";
+    const counters=node("div",null,"promo-counters");counters.append(node("span","Готово"),node("span","IG: "+status(v.instagram_id,v.instagram_claimed_at)),node("span","YT: "+status(v.youtube_id,v.youtube_claimed_at)));item.append(counters);
+    for(const [label,id,href] of [["Reel",v.instagram_id,"https://www.instagram.com/"],["Short",v.youtube_id,"https://www.youtube.com/shorts/"]]){if(label==="Short"&&id&&/^[A-Za-z0-9_-]{11}$/.test(id)){const a=node("a","Открыть "+label);a.href=href+id;a.target="_blank";a.rel="noopener noreferrer";item.append(a)}}
+   }
+   queuePanel.append(item);
+  }
+  queuePanel.append(node("p","Подготовка в 09:25 и повторное пополнение в 10:25. Три уникальных ролика в день, общие для двух платформ. Публикация YouTube после подтверждения Instagram; суточный лимит учитывает также тестовые и ручные ролики.","promo-note"));
+ }catch{queuePanel.append(node("p","Не удалось получить состояние очереди. Не считаем отсутствующие данные нулём.","warn"))}
+ e.append(queuePanel);
  const grid=node("div",null,"cols promotion-grid");
  for(const [key,title,profile] of [["bluesky","Bluesky","https://bsky.app/profile/goodworldnews.bsky.social"],["facebook","Facebook","https://www.facebook.com/1511722615351347"],["threads","Threads","https://www.threads.com/@goodworld.news.official"],["instagram","Instagram","https://www.instagram.com/goodworld.news.official/"],["youtube","YouTube","https://www.youtube.com/@GoodWorldNewsDaily"],["pinterest","Pinterest","https://www.pinterest.com/goodworldnews/"]]){
  const rows=data.filter(x=>x.channel===key),latest=rows[0],lastGood=rows.find(x=>x.metrics.state!=="error"),m=lastGood?.metrics||{},latestM=latest?.metrics||{};
