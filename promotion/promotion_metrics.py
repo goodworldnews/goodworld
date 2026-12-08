@@ -229,8 +229,10 @@ def youtube():
             if not slug:continue
             day=local_day(sn["publishedAt"])
             if not START.date()<=day<=DAY:continue
-            rows.append(dict(day=day,slug=slug,title=sn["title"][:250],likes=number(st.get("likeCount")),comments=number(st.get("commentCount")),shares=None,views=number(st.get("viewCount"))))
+            rows.append(dict(video_id=v["id"],day=day,slug=slug,title=sn["title"][:250],likes=number(st.get("likeCount")),comments=number(st.get("commentCount")),shares=None,views=number(st.get("viewCount"))))
     result=metrics("youtube",number(stats.get("subscriberCount")),rows,"Shares unavailable")
+    # Full cohort, not just the five winners. No private viewer information.
+    result["cohort"]=[dict(video_id=r["video_id"],slug=r["slug"],day=r["day"].isoformat(),views=r["views"],likes=r["likes"],comments=r["comments"]) for r in rows]
     result.update(views_30d=total(rows,"views"),channel_views_total=number(stats.get("viewCount")),channel_videos_total=number(stats.get("videoCount")))
     return result
 
