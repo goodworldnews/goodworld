@@ -22,7 +22,7 @@ function overview(id,items){
 function unavailable(id){overview(id,[["Данные","Недоступны","warn"]])}
 function resetOverview(){for(const el of document.querySelectorAll(".overview-values"))el.replaceChildren(node("span","Загрузка…","muted"))}
 let generation=0,timer=null;
-function hide(message){for(const v of document.querySelectorAll(".video-preview video")){v.pause();v.removeAttribute("src");v.load()}if($("promotion"))$("promotion").replaceChildren();const la=$("languageAudience"),ls=$("languageSetup");if(la)la.replaceChildren();if(ls){ls.replaceChildren();delete ls.dataset.init}resetOverview();for(const d of document.querySelectorAll(".overview-section"))d.open=false;const pp=$("paypalsetup");if(pp){pp.replaceChildren();delete pp.dataset.init}if($("paypal"))$("paypal").replaceChildren();const gscBox=$("gscsetup");if(gscBox){gscBox.replaceChildren();delete gscBox.dataset.init}if($("gsc"))$("gsc").replaceChildren();const setup=$("ga4setup");if(setup){setup.replaceChildren();delete setup.dataset.init}if($("promotionsetup"))delete $("promotionsetup").dataset.init;if($("inspectionsetup"))delete $("inspectionsetup").dataset.init;generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","runs","promotion","promotionsetup","inspection","inspectionsetup","browserAudit"])$(id).replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
+function hide(message){for(const v of document.querySelectorAll(".video-preview video")){v.pause();v.removeAttribute("src");v.load()}if($("promotion"))$("promotion").replaceChildren();const la=$("languageAudience"),ls=$("languageSetup");if(la)la.replaceChildren();if(ls){ls.replaceChildren();delete ls.dataset.init}resetOverview();for(const d of document.querySelectorAll(".overview-section"))d.open=false;const pp=$("paypalsetup");if(pp){pp.replaceChildren();delete pp.dataset.init}if($("paypal"))$("paypal").replaceChildren();const gscBox=$("gscsetup");if(gscBox){gscBox.replaceChildren();delete gscBox.dataset.init}if($("gsc"))$("gsc").replaceChildren();const setup=$("ga4setup");if(setup){setup.replaceChildren();delete setup.dataset.init}if($("promotionsetup"))delete $("promotionsetup").dataset.init;if($("inspectionsetup"))delete $("inspectionsetup").dataset.init;generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","photoReview","runs","promotion","promotionsetup","inspection","inspectionsetup","browserAudit"])$(id).replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
 function render(row){const m=row.metrics||{},core=m.reserve||[],expansion=m.expansion_reserve||[],transition=m.edition_transition||{},r=[...core,...expansion],sum=r.reduce((s,x)=>s+Number(x.ready||0),0),target=r.reduce((s,x)=>s+Number(x.target||0),0);
 $("updated").textContent="Данные базы: "+date(row.updated_at)+" · Вена · обновление каждые 5 минут";$("status").hidden=Date.now()-Date.parse(row.updated_at)<15*60000;$("status").textContent="Данные старше 15 минут. Проверьте обновление базы.";
 $("metrics").replaceChildren(metric("Всего новостей",fmt(m.published_total),"Опубликовано"),metric("Сегодня",fmt(m.published_today)+" / "+fmt(transition.active_daily_target??7),fmt(m.published_categories_today)+" категорий"),metric("Готовый резерв",fmt(sum)+" / "+fmt(target),fmt(m.full_days)+" дней по действующему плану"),metric("Лайки",fmt(m.likes),"За всё время"),metric("Подтверждённые аккаунты",fmt(m.accounts),"Включая владельца"),metric("Онлайн (GA4)","—","Не подключено"),metric("Посетители за сутки","—","Не подключено"),metric("Донаты","—","Не подключено"));
@@ -40,6 +40,7 @@ e=$("indexnow");e.replaceChildren();line(e,"HTTP статус",m.indexnow?.last_
 e=$("external");e.replaceChildren();for(const k of ["Страны аудитории","Просмотры","Репосты","Пожертвования PayPal / крипто","Расходы проекта"])line(e,k,"—");
 e=$("top");e.replaceChildren();if(!m.top_stories?.length)e.append(node("p","Пока нет лайков.","muted"));for(const s of m.top_stories||[]){const r=node("div",null,"line"),a=node("a",s.title);a.href="/read.html?story="+encodeURIComponent(s.slug);r.append(a,node("span",fmt(s.likes)+" ♥"));e.append(r)}
 e=$("work");e.replaceChildren();for(const x of m.work||[])line(e,labels[x.stage]||x.stage,fmt(x.n));e.append(node("h2","Задания поиска фото"));for(const x of m.photo_jobs||[])line(e,x.status,fmt(x.n));
+renderPhotoReview(m);
 e=$("runs");e.replaceChildren();for(const x of m.editorial_runs||[]){const tr=node("tr");for(const v of [date(x.started_at),x.outcome,fmt(x.new_text),fmt(x.new_ready),x.blocker||"—"])tr.append(node("td",v));e.append(tr)}
 }
 async function translations(g){try{const res=await fetch("/translation-health.json",{cache:"no-store"});if(!res.ok)throw Error();const t=await res.json();if(g!==generation)return;overview("translations",[["Языки",fmt(t.technically_complete_languages)+" / "+fmt(t.target_languages)],["Нет / устарели",fmt(t.missing_or_stale_translations),t.missing_or_stale_translations>0?"warn":"ok"],["Редактура сегодня",fmt(t.today_editorial_complete)+" / "+fmt(t.today_editorial_expected)]]);const e=$("translations");e.replaceChildren();line(e,"Языки с полным покрытием",fmt(t.technically_complete_languages)+" / "+fmt(t.target_languages));bar(e,t.technically_complete_languages,t.target_languages);line(e,"Отсутствующие / устаревшие",fmt(t.missing_or_stale_translations));line(e,"Редактура сегодня",fmt(t.today_editorial_complete)+" / "+fmt(t.today_editorial_expected));bar(e,t.today_editorial_complete,t.today_editorial_expected);e.append(node("p","Обновлено: "+date(t.checked_at)+" · машинные переводы не гарантируют редакционное качество.","muted"))}catch{if(g===generation){$("translations").textContent="Отчёт недоступен";unavailable("translations")}}}
@@ -374,3 +375,49 @@ if(!client){hide("Не удалось загрузить авторизацию.
 $("form").addEventListener("submit",async e=>{e.preventDefault();$("loginStatus").textContent="Вход...";const b=$("form").querySelector("button");b.disabled=true;try{const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("password").value="";if(error){hide("Не удалось войти. Проверьте данные.");return}await refresh()}catch{hide("Ошибка соединения.")}finally{b.disabled=false}});
 $("refresh").addEventListener("click",refresh);$("logout").addEventListener("click",async()=>{hide("Вы вышли.");await client.auth.signOut({scope:"local"})});client.auth.onAuthStateChange((event,session)=>{if(!session)hide("");else setTimeout(refresh,0)});client.auth.getSession().then(({data})=>{if(data.session)refresh()});
 })();
+/* Owner-only photo review: uses existing RLS-protected dashboard snapshot.
+   No server proxy, credentials, or automatic approvals. */
+function renderPhotoReview(m){
+ const root=$("photoReview");if(!root)return;
+ const supply=Array.isArray(m.photo_first_supply)?m.photo_first_supply:[];
+ const items=Array.isArray(m.photo_review_queue)?m.photo_review_queue:[];
+ const deferred=Array.isArray(m.photo_deferred)?m.photo_deferred:[];
+ const signature=JSON.stringify([supply,items,deferred]);
+ if(root.dataset.signature===signature&&root.childElementCount)return;
+ root.dataset.signature=signature;root.replaceChildren();
+ root.append(node("h2","Фото: готовый резерв и проверка"));
+ if(!supply.length){root.append(node("p","Данные очереди пока недоступны.","muted"));return;}
+ const gap=supply.reduce((a,x)=>a+Number(x.strict_gap||0),0);
+ const replace=supply.reduce((a,x)=>a+Number(x.replacement_gap||0),0);
+ line(root,"Недостающие готовые материалы",fmt(gap));
+ line(root,"Необходимо подобрать новые сюжеты",fmt(replace));
+ line(root,"Отложенные тексты",fmt(supply.reduce((a,x)=>a+Number(x.deferred_verified||0),0)));
+ const summary=node("details");summary.append(node("summary","Состояние всех категорий"));
+ for(const x of supply){line(summary,x.category,fmt(x.ready)+"/8 · ожидают фото "+fmt(x.active_verified_waiting)+" · отложено "+fmt(x.deferred_verified));}
+ root.append(summary);
+ function httpsUrl(value){try{const u=new URL(String(value));return u.protocol==="https:"&&!u.username&&!u.password&&!u.port?u:null;}catch{return null;}}
+ function link(parent,label,value){const u=httpsUrl(value);if(!u)return;const a=node("a",label);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";parent.append(a);}
+ function imageUrl(value){const u=httpsUrl(value);if(!u)return null;const p=u.pathname,h=u.hostname;return ((["upload.wikimedia.org","thumb.wikimedia.org"].includes(h)&&p.startsWith("/wikipedia/commons/"))||(h==="inaturalist-open-data.s3.amazonaws.com"&&p.startsWith("/photos/"))||(h==="www.fws.gov"&&p.startsWith("/sites/default/files/images/"))||(h==="d1ldvf68ux039x.cloudfront.net"&&p.startsWith("/thumbs/photos/"))||(h==="www.nps.gov"&&p.includes("/learn/news/images/")))?u:null;}
+ root.append(node("h2","Кандидаты на визуальную проверку ("+items.length+")"));
+ root.append(node("p","Просмотр открывает точный внешний файл только по нажатию. Это не подтверждение лицензии и не одобрение фотографии.","muted"));
+ if(!items.length)root.append(node("p","Нет кандидатов с доступными метаданными. Поиск продолжается.","muted"));
+ for(const a of items){
+  const card=node("details");card.append(node("summary",a.category+" · "+a.draft_title));
+  line(card,"Фото",a.photo_title||"Не указано");line(card,"Автор",a.creator||"Не указан");line(card,"Лицензия",a.license||"Не указана");line(card,"Asset ID",a.asset_id||"");
+  const links=node("div",null,"toolbar");link(links,"Первоисточник новости",a.source_url);link(links,"Страница файла",a.photo_page);link(links,"Условия лицензии",a.license_url);link(links,"Оригинал в новой вкладке",a.photo_url);card.append(links);
+  const u=imageUrl(a.photo_url);
+  if(u){
+   const b=node("button","Показать оригинал"),status=node("p","","muted");
+   b.type="button";card.append(b,status);
+   b.addEventListener("click",()=>{
+    if(!b.isConnected)return;b.disabled=true;status.textContent="Загрузка оригинала...";
+    const img=node("img");img.alt=a.photo_title||"Фото на проверке";img.style.maxWidth="100%";img.style.maxHeight="400px";img.style.objectFit="contain";img.referrerPolicy="no-referrer";
+    img.addEventListener("load",()=>{status.textContent="Файл загружен. Сверьте изображение, автора, лицензию и событие."},{once:true});
+    img.addEventListener("error",()=>{img.remove();status.textContent="Файл недоступен. Проверьте страницу источника или выберите другой снимок.";b.disabled=false;},{once:true});
+    card.append(img);img.src=u.href;
+   });
+  }else card.append(node("p","Для этого хоста встроенный предпросмотр не разрешен. Используйте страницу оригинала.","muted"));
+  root.append(card);
+ }
+ if(deferred.length){root.append(node("h2","Отложенные сюжеты"));for(const d of deferred){const row=node("div");row.append(node("p",d.category+" · "+d.draft_title),node("p",d.attempt_count+" попытки · "+d.reason,"muted"));root.append(row);}}
+}
