@@ -1,6 +1,6 @@
 {
   "language": "pt",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-08T09:04:20Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -485,6 +485,14 @@
       "title": "Novo teste rápido distingue quatro infeções a partir de uma única amostra de lesão cutânea",
       "summary": "Segundo os NIH, em 20 de novembro de 2026 a FDA autorizou o uso de emergência de um teste molecular que distingue quatro agentes patogénicos em cerca de 15 minutos a partir de uma única amostra recolhida por zaragatoa numa lesão.",
       "body": "Os profissionais de saúde poderão em breve dispor de uma forma mais rápida de distinguir várias infeções que podem causar lesões cutâneas de aspeto semelhante. Em 24 de novembro de 2026, os Institutos Nacionais de Saúde dos Estados Unidos (NIH) anunciaram que um novo painel de diagnóstico molecular tinha recebido, quatro dias antes, autorização de uso de emergência da FDA.\n\nDesenvolvido pela Roche, o teste analisa uma única amostra de uma lesão para detetar a bactéria responsável pela sífilis, dois tipos de vírus do herpes simples e o vírus que causa a mpox. Espera-se obter o resultado em cerca de 15 minutos. Os NIH apoiaram a avaliação clínica através de um programa de avaliação diagnóstica.\n\nComo estas infeções exigem abordagens terapêuticas diferentes, a identificação do agente patogénico durante a consulta poderá ajudar os profissionais de saúde a escolher mais cedo o tratamento adequado. A autorização limita-se à utilização especificada nos Estados Unidos e não equivale à aprovação ou autorização regulamentar habitual da FDA. Segundo os NIH, prevê-se que o teste fique disponível nos próximos meses; ainda não foi estabelecida a sua ampla disponibilidade clínica nem a melhoria dos resultados para os doentes. Este artigo não constitui aconselhamento médico."
+    },
+    "news-faaf2eeb89764946a5a8b8bee2289497": {
+      "source_title": "Firefighters bring Hector the Labradoodle and his owner safely home from river rescue",
+      "source_summary": "Firefighters rescued a dog trapped in riverside brambles and helped his owner reach safety in Essex.",
+      "source_body": "A walk along the River Lea ended with a safe reunion on November 28 after Hector, a Labradoodle, became entangled in dense vegetation beside the water. His owner also needed help. Firefighters from three local stations responded, first bringing the person to safety. The rescue team then crossed the water using specialist equipment and freed the dog from the brambles. Essex County Fire and Rescue Service confirmed that Hector was unharmed and back with his owner on dry land. The incident was closed following the successful rescue.",
+      "title": "Bombeiros resgatam o labradoodle Hector e o seu dono junto a um rio",
+      "summary": "Em Essex, os bombeiros libertaram um cão preso num silvado à margem de um rio e ajudaram o seu dono a chegar a um local seguro.",
+      "body": "Um passeio junto ao rio Lea terminou com um reencontro em segurança a 28 de novembro, depois de Hector, um labradoodle, ter ficado preso na vegetação densa junto à água. O seu dono também precisou de ajuda. Bombeiros de três quartéis locais acorreram ao local e começaram por colocar o dono em segurança. A equipa de resgate atravessou depois o rio com equipamento especializado e libertou o cão das silvas. O Serviço de Bombeiros e Resgate do Condado de Essex confirmou que Hector estava ileso e novamente junto do dono, em terra firme. A ocorrência foi dada por encerrada após o sucesso do resgate."
     }
   }
 }

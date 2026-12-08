@@ -1,6 +1,6 @@
 {
   "language": "hi",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-08T09:04:20Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -485,6 +485,14 @@
       "title": "नई त्वरित जाँच त्वचा के एक घाव के नमूने से चार संक्रमणों में अंतर कर सकती है",
       "summary": "अमेरिकी राष्ट्रीय स्वास्थ्य संस्थानों (NIH) के अनुसार, 20 नवंबर 2026 को FDA ने एक आणविक जाँच के आपातकालीन उपयोग की अनुमति दी। यह घाव से लिए गए एक ही स्वैब के नमूने में लगभग 15 मिनट में चार रोगजनकों के बीच अंतर कर सकती है।",
       "body": "चिकित्सकों को जल्द ही ऐसे कई संक्रमणों के बीच अंतर करने का अधिक तेज़ तरीका मिल सकता है, जिनसे त्वचा पर देखने में एक जैसे घाव हो सकते हैं। अमेरिकी राष्ट्रीय स्वास्थ्य संस्थानों (NIH) ने 24 नवंबर 2026 को बताया कि चार दिन पहले अमेरिकी खाद्य एवं औषधि प्रशासन (FDA) ने एक नए आणविक निदान पैनल के आपातकालीन उपयोग की अनुमति दी थी।\n\nरोश द्वारा विकसित यह जाँच घाव के एक ही नमूने में सिफिलिस का कारण बनने वाले जीवाणु, हर्पीज़ सिम्प्लेक्स वायरस के दो प्रकार और एमपॉक्स का कारण बनने वाले वायरस का पता लगाती है। नतीजा लगभग 15 मिनट में मिलने की उम्मीद है। NIH ने एक निदान मूल्यांकन कार्यक्रम के माध्यम से इसके नैदानिक मूल्यांकन में सहयोग दिया।\n\nइन संक्रमणों के इलाज के तरीके अलग-अलग हैं। इसलिए मरीज़ के परामर्श के दौरान ही रोगजनक की पहचान होने से चिकित्सकों को उचित उपचार जल्दी चुनने में मदद मिल सकती है। यह अनुमति अमेरिका में निर्धारित उपयोग तक सीमित है और FDA की सामान्य मंज़ूरी या नियमित नियामकीय अनुमति के समान नहीं है। NIH के अनुसार, यह जाँच आने वाले महीनों में उपलब्ध होने की उम्मीद है; व्यापक नैदानिक उपलब्धता और मरीज़ों के उपचार परिणामों में सुधार अभी स्थापित नहीं हुए हैं। यह रिपोर्ट चिकित्सा सलाह नहीं है।"
+    },
+    "news-faaf2eeb89764946a5a8b8bee2289497": {
+      "source_title": "Firefighters bring Hector the Labradoodle and his owner safely home from river rescue",
+      "source_summary": "Firefighters rescued a dog trapped in riverside brambles and helped his owner reach safety in Essex.",
+      "source_body": "A walk along the River Lea ended with a safe reunion on November 28 after Hector, a Labradoodle, became entangled in dense vegetation beside the water. His owner also needed help. Firefighters from three local stations responded, first bringing the person to safety. The rescue team then crossed the water using specialist equipment and freed the dog from the brambles. Essex County Fire and Rescue Service confirmed that Hector was unharmed and back with his owner on dry land. The incident was closed following the successful rescue.",
+      "title": "दमकलकर्मियों ने नदी के पास फँसे लैब्राडूडल हेक्टर और उसके मालिक को सुरक्षित बचाया",
+      "summary": "एसेक्स में दमकलकर्मियों ने नदी किनारे कँटीली झाड़ियों में फँसे एक कुत्ते को बचाया और उसके मालिक को सुरक्षित स्थान तक पहुँचाया।",
+      "body": "28 नवंबर को ली नदी के किनारे टहलने निकले लैब्राडूडल नस्ल के कुत्ते हेक्टर और उसके मालिक का सुरक्षित पुनर्मिलन हुआ। हेक्टर पानी के पास घनी झाड़ियों में उलझ गया था और उसके मालिक को भी मदद की जरूरत पड़ी। तीन स्थानीय दमकल केंद्रों के कर्मी मौके पर पहुँचे और सबसे पहले मालिक को सुरक्षित स्थान पर पहुँचाया। इसके बाद बचाव दल ने विशेष उपकरणों की मदद से नदी पार की और कुत्ते को कँटीली झाड़ियों से मुक्त कराया। एसेक्स काउंटी की अग्निशमन एवं बचाव सेवा ने पुष्टि की कि हेक्टर को कोई चोट नहीं आई थी और वह सूखी जमीन पर अपने मालिक के पास लौट आया था। सफल बचाव के बाद अभियान समाप्त कर दिया गया।"
     }
   }
 }

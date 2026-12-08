@@ -1,6 +1,6 @@
 {
   "language": "zh",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-08T09:04:20Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -497,6 +497,14 @@
       "title": "新型快速检测可通过一份皮肤病灶样本区分四种感染",
       "summary": "据美国国立卫生研究院（NIH）消息，美国食品药品监督管理局（FDA）于2026年11月20日向一种分子检测方法授予紧急使用授权。该方法仅需一份病灶拭子样本，即可在约15分钟内区分四种病原体。",
       "body": "临床医生或将很快获得一种更快速的方法，用来区分多种可能引起外观相似的皮肤病灶的感染。2026年11月24日，美国国立卫生研究院（NIH）宣布，一种新的分子诊断组合检测已于四天前获得美国食品药品监督管理局（FDA）的紧急使用授权。\n\n这项由罗氏开发的检测只需一份病灶样本，即可检测引起梅毒的细菌、两种类型的单纯疱疹病毒以及引起猴痘（mpox）的病毒。预计约15分钟即可获得结果。NIH通过一项诊断评估计划支持了该检测的临床评价。\n\n由于这些感染需要不同的诊疗方案，在患者就诊期间确定病原体，可能有助于医生更早选择合适的治疗措施。该授权仅适用于美国境内指定的用途，并不等同于FDA的常规批准或上市许可。NIH表示，预计该检测将在未来几个月内投入使用，但其在临床上的广泛可及性以及能否改善患者结局尚未得到证实。本文不构成医疗建议。"
+    },
+    "news-faaf2eeb89764946a5a8b8bee2289497": {
+      "source_title": "Firefighters bring Hector the Labradoodle and his owner safely home from river rescue",
+      "source_summary": "Firefighters rescued a dog trapped in riverside brambles and helped his owner reach safety in Essex.",
+      "source_body": "A walk along the River Lea ended with a safe reunion on November 28 after Hector, a Labradoodle, became entangled in dense vegetation beside the water. His owner also needed help. Firefighters from three local stations responded, first bringing the person to safety. The rescue team then crossed the water using specialist equipment and freed the dog from the brambles. Essex County Fire and Rescue Service confirmed that Hector was unharmed and back with his owner on dry land. The incident was closed following the successful rescue.",
+      "title": "消防员在河边成功救出拉布拉多贵宾犬赫克托及其主人",
+      "summary": "在英国埃塞克斯郡，消防员救出了一只被河边荆棘困住的狗，并帮助它的主人脱险。",
+      "body": "11月28日，一次沿利河的散步最终以平安团聚告终。拉布拉多贵宾犬赫克托被水边茂密的植被缠住，它的主人也需要救助。当地三个消防站的消防员赶到现场，首先将狗主人转移到安全地带。随后，救援队利用专业设备渡过河流，将狗从荆棘丛中解救出来。埃塞克斯郡消防救援部门证实，赫克托没有受伤，已在岸上与主人团聚。救援成功后，此次事件的处置工作宣告结束。"
     }
   }
 }
