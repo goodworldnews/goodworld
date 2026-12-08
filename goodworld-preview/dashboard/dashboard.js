@@ -389,7 +389,9 @@ function renderPhotoReview(m){
  const gap=supply.reduce((a,x)=>a+Number(x.strict_gap||0),0);
  const replace=supply.reduce((a,x)=>a+Number(x.replacement_gap||0),0);
  line(root,"Недостающие готовые материалы",fmt(gap));
- line(root,"Необходимо подобрать новые сюжеты",fmt(replace));
+ line(root,"Недостача проверенных текстов",fmt(replace));
+ line(root,"Одобренные фото в обработке",fmt(supply.reduce((a,x)=>a+Number(x.approved_in_flight||0),0)));
+ line(root,"Нужно подготовить пары текст + фото",fmt(supply.reduce((a,x)=>a+Number(x.photo_first_gap??x.strict_gap??0),0)));
  line(root,"Отложенные тексты",fmt(supply.reduce((a,x)=>a+Number(x.deferred_verified||0),0)));
  const summary=node("details");summary.append(node("summary","Состояние всех категорий"));
  for(const x of supply){line(summary,x.category,fmt(x.ready)+"/8 · ожидают фото "+fmt(x.active_verified_waiting)+" · отложено "+fmt(x.deferred_verified));}
