@@ -100,9 +100,9 @@ def main(mode,out):
         print("YouTube daily limit reached");return
     if not bridge("youtube-claim",slug).get("ok"):raise RuntimeError("YouTube claim failed")
     vid=upload(t,metadata,video)
-    if not bridge("youtube-confirm",slug,{"video_id":vid}).get("ok"):raise RuntimeError("YouTube ledger confirmation failed")
     print("Uploaded Short: https://www.youtube.com/shorts/"+vid,flush=True)
     verify(t,vid)
+    if not bridge("youtube-confirm",slug,{"video_id":vid}).get("ok"):raise RuntimeError("YouTube ledger confirmation failed")
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--mode",choices=["check","publish"],default="check")
