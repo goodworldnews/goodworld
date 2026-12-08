@@ -10,10 +10,8 @@ on:
         default: false
         description: Publish one already prepared video during its daily slot (otherwise fill queue)
   schedule:
-    - cron: '25 9,10 * * *'
-      timezone: Europe/Bratislava
-    - cron: '20 12,16,20 * * *'
-      timezone: Europe/Bratislava
+    - cron: '25 7,8,9 * * *'
+    - cron: '20 10,11,14,15,18,19 * * *'
 permissions:
   contents: read
   id-token: write
@@ -21,20 +19,48 @@ concurrency:
   group: goodworld-reels
   cancel-in-progress: false
 jobs:
-  reel:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      mode: ${{ steps.slot.outputs.mode }}
+    steps:
+      - id: slot
+        name: Resolve Bratislava time and permitted mode
+        env:
+          REQUESTED: ${{ github.event_name == 'push' && 'check' || ((github.event_name == 'schedule' && github.event.schedule == '20 10,11,14,15,18,19 * * *') || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'prepare' }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, os
+          from zoneinfo import ZoneInfo
+          now=dt.datetime.now(ZoneInfo("Europe/Bratislava"))
+          mode=os.environ["REQUESTED"]
+          if mode=="publish" and now.hour not in (12,16,20): mode="skip"
+          if mode=="prepare" and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and now.hour not in (9,10): mode="skip"
+          print("Bratislava:",now.isoformat(),"mode:",mode)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f: f.write("mode="+mode+"\n")
+          PY
+  prepare:
+    needs: plan
+    if: needs.plan.outputs.mode == 'prepare' || needs.plan.outputs.mode == 'check'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     env:
       HF_HUB_DISABLE_TELEMETRY: '1'
       OMP_NUM_THREADS: '2'
       MKL_NUM_THREADS: '2'
-      MODE: ${{ ((github.event_name == 'schedule' && github.event.schedule == '20 12,16,20 * * *') || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'prepare' }}
+      MODE: ${{ needs.plan.outputs.mode }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - name: Validate code
         run: python3 -m py_compile promotion/reels_publish.py promotion/youtube_publish.py
+      - name: Verify queue read-only on push
+        if: env.MODE == 'check'
+        run: |
+          python3 -m pip install Pillow==12.1.1
+          python3 promotion/reels_publish.py --mode check
       - name: Install tested Kokoro CPU stack for morning preparation only
         if: env.MODE == 'prepare'
         run: |
@@ -46,28 +72,60 @@ jobs:
       - name: Prepare missing queue videos and verify storage
         if: env.MODE == 'prepare'
         run: .venv/bin/python promotion/reels_publish.py --mode prepare
-      - name: Install lightweight publication dependencies
-        if: env.MODE == 'publish'
-        run: python3 -m pip install Pillow==12.1.1
-      - name: Publish only an already prepared video
-        if: env.MODE == 'publish'
+  instagram:
+    needs: plan
+    if: needs.plan.outputs.mode == 'publish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate code and install lightweight dependencies
+        run: |
+          python3 -m py_compile promotion/reels_publish.py promotion/youtube_publish.py
+          python3 -m pip install Pillow==12.1.1
+      - name: Publish only an already prepared video to Instagram
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
-        run: python3 promotion/reels_publish.py --mode publish
-      - name: Upload the same confirmed Reel to YouTube
-        if: success() && env.MODE == 'publish'
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: python3 promotion/youtube_publish.py --mode publish
+        run: python3 promotion/reels_publish.py --mode publish --out daily-reel
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always() && env.MODE == 'publish'
+        if: always()
         with:
-          name: GoodWorld-daily-reel
+          name: GoodWorld-instagram-reel
           path: |
             daily-reel/GoodWorld_Reel.mp4
             daily-reel/caption.txt
             daily-reel/manifest.json
+          if-no-files-found: warn
+          retention-days: 7
+  youtube:
+    needs: plan
+    if: needs.plan.outputs.mode == 'publish' || needs.plan.outputs.mode == 'check'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate code and install lightweight dependencies
+        run: |
+          python3 -m py_compile promotion/reels_publish.py promotion/youtube_publish.py
+          python3 -m pip install Pillow==12.1.1
+      - name: Publish or verify YouTube independently
+        env:
+          MODE: ${{ needs.plan.outputs.mode }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python3 promotion/youtube_publish.py --mode "$MODE" --out daily-short
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && needs.plan.outputs.mode == 'publish'
+        with:
+          name: GoodWorld-youtube-short
+          path: |
+            daily-short/GoodWorld_Reel.mp4
+            daily-short/caption.txt
+            daily-short/manifest.json
           if-no-files-found: warn
           retention-days: 7

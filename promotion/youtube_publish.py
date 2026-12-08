@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Upload the exact already-rendered, confirmed Instagram Reel to GoodWorld YouTube."""
-import argparse,datetime as dt,json,os,re,sys,time
+"""Publish a verified queue video to GoodWorld YouTube independently of Instagram."""
+import argparse,datetime as dt,hashlib,json,os,re,sys,time
 from pathlib import Path
 import urllib.parse as u
 import urllib.request as req
@@ -82,8 +82,6 @@ def verify(t,vid,wait=True):
     if wait:raise RuntimeError("Uploaded video still processing; do not retry")
     raise RuntimeError("Existing test video not processed")
 def main(mode,out):
-    if mode=="publish" and not (out/"manifest.json").is_file():
-        print("No shared Reel in this run; no YouTube upload");return
     t=token();me=channel(t);now=dt.datetime.now(TZ);ledger=bridge("youtube-list")
     if ledger.get("day")!=now.date().isoformat() or not isinstance(ledger.get("rows"),list):raise RuntimeError("Invalid YouTube ledger")
     if mode=="check":
@@ -92,13 +90,18 @@ def main(mode,out):
         print("YouTube shared workflow check passed; no upload",flush=True);return
     if now.hour not in SLOTS or ledger.get("pending") or len(ledger["rows"])>=3 or any(r["slot"]==SLOTS[now.hour] for r in ledger["rows"]):
         print("YouTube slot unavailable or previous claim pending; no upload");return
+    from reels_publish import load_queued
+    loaded=load_queued(out)
+    if loaded is None:
+        print("No ready video for this slot; no YouTube upload");return
     slug,headline,metadata,video=manifest(out)
+    if loaded[0]!=slug or loaded[3]["sha256"]!=hashlib.sha256(video).hexdigest():raise ValueError("Prepared video mismatch")
     rows=uploads(t,me["contentDetails"]["relatedPlaylists"]["uploads"])
     if any(slug in r["snippet"].get("description","") or r["snippet"].get("title","")==metadata["snippet"]["title"] for r in rows):
         print("YouTube already has this story; no upload");return
     if sum(local_day(r["snippet"]["publishedAt"])==now.date() for r in rows)>=3:
         print("YouTube daily limit reached");return
-    if not bridge("youtube-claim",slug).get("ok"):raise RuntimeError("YouTube claim failed")
+    if not bridge("youtube-claim",slug,{"sha256":hashlib.sha256(video).hexdigest()}).get("ok"):raise RuntimeError("YouTube claim failed")
     vid=upload(t,metadata,video)
     print("Uploaded Short: https://www.youtube.com/shorts/"+vid,flush=True)
     verify(t,vid)
