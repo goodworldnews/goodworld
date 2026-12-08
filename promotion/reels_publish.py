@@ -1,22 +1,28 @@
 #!/usr/bin/env python3
 """Create and distribute a maximum of three rights-checked GoodWorld Reels per local day."""
-import argparse, datetime as dt, io, json, os, re, subprocess, time, warnings
+import argparse, base64, datetime as dt, hashlib, io, json, os, re, subprocess, tempfile, time, warnings
 from pathlib import Path
 import urllib.parse as u
 from PIL import Image, ImageOps, ImageDraw
 from bluesky_publish import SITE, TZ, ORDER, Page, request, stories_from_feed, make_card
 from instagram_publish import graph, ACCOUNT, HANDLE
-from reel_preview import voice_pipeline, narrate, font, lines, VOICE
+VOICE="af_heart"
+def font(*a,**k):
+    from reel_preview import font as f
+    return f(*a,**k)
+def lines(*a,**k):
+    from reel_preview import lines as f
+    return f(*a,**k)
 BRIDGE="https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-reels-publisher"
 AUDIENCE="https://www.goodworld.news/reels-publisher"
 SLOTS={12:1,16:2,20:3}
-def bridge(action,slug="",data=b"",mime="application/json"):
+def bridge(action,slug="",data=b"",mime="application/json",extra=None):
     url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
     url+=("&" if "?" in url else "?")+u.urlencode({"audience":AUDIENCE})
     oidc=json.loads(request(url,token=os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])[0])["value"]
     import urllib.request, urllib.error
     from bluesky_publish import OPENER
-    req=urllib.request.Request(BRIDGE,data=data,headers={"Authorization":"Bearer "+oidc,"Content-Type":mime,"x-gw-action":action,"x-gw-slug":slug})
+    req=urllib.request.Request(BRIDGE,data=data,headers={"Authorization":"Bearer "+oidc,"Content-Type":mime,"x-gw-action":action,"x-gw-slug":slug,**(extra or {})})
     try:
         with OPENER.open(req,timeout=60) as r:return json.loads(r.read(16384))
     except urllib.error.HTTPError as e:raise RuntimeError("Reels guard HTTP "+str(e.code)+"; inspect ledger before retrying") from None
@@ -90,9 +96,10 @@ def render(c,photo,text,i,total,png):
     d.rectangle((80,1730,80+int(840*(i+1)/total),1734),fill="white")
     im.save(png)
 
-def build(c,out):
+def build(c,out,pipeline=None):
     out.mkdir(parents=True,exist_ok=True)
-    photo=photo_of(c);parts=script(c);pipeline=voice_pipeline()
+    from reel_preview import voice_pipeline, narrate
+    photo=photo_of(c);parts=script(c);pipeline=pipeline or voice_pipeline()
     clips=[];duration=0
     for i,part in enumerate(parts):
         wav=out/f"{i:02}.wav";png=out/f"{i:02}.png";clip=out/f"{i:02}.mp4"
@@ -130,38 +137,97 @@ def recent_reels():
         seen.add(cursor);q["after"]=cursor
     raise ValueError("Media pagination limit")
 
+def prepare_queue():
+    now=dt.datetime.now(TZ);q=bridge("queue-list")
+    if q.get("day")!=now.date().isoformat() or not isinstance(q.get("rows"),list):raise ValueError("Invalid daily queue")
+    rows=q["rows"];occupied={r["slot"] for r in rows}|set(q["occupied"])
+    remaining=[n for hour,n in SLOTS.items() if now.hour<hour or (now.hour==hour and now.minute<20)]
+    slots=[n for n in remaining if n not in occupied]
+    print("Previously ready:",len(rows),"remaining slots:",slots,flush=True)
+    if not slots:return
+    # Clean only old video objects, preserving the private publication history.
+    try:bridge("queue-clean")
+    except RuntimeError:print("Old queue cleanup unavailable; no current files removed",flush=True)
+    used={r["slug"] for r in rows}|set(q["used"])
+    feed=stories_from_feed(request(SITE+"/feed.xml")[0],now.date())
+    if not feed or len(feed)>len(ORDER) or len({s["category"] for s in feed})!=len(feed):raise ValueError("Current edition not ready")
+    candidates=[]
+    for story in feed:
+        if story["slug"] in used:continue
+        try:c=candidate(story)
+        except Exception:c=None
+        if c:candidates.append(c)
+    candidates.sort(key=lambda c:(-c["score"],c["story"]["slug"]))
+    print("Eligible fresh videos:",len(candidates),flush=True)
+    if not candidates:raise ValueError("No legally eligible videos")
+    from reel_preview import voice_pipeline
+    pipeline=voice_pipeline()
+    for c in candidates:
+        if not slots:break
+        with tempfile.TemporaryDirectory(prefix="goodworld-video-") as tmp:
+            out=Path(tmp)
+            try:
+                video,caption=build(c,out,pipeline)
+                # Reuse the production YouTube metadata validator before marking ready.
+                from youtube_publish import manifest as validate
+                slug,_,_,raw=validate(out)
+                m=json.loads((out/"manifest.json").read_text("utf-8"))
+                payload=dict(title=c["title"],caption=caption,manifest=m,sha256=hashlib.sha256(raw).hexdigest())
+                enc=base64.b64encode(json.dumps(payload,ensure_ascii=False,separators=(",",":")).encode()).decode("ascii")
+                if len(enc)>10000:raise ValueError("Queue metadata too large")
+            except (ValueError,RuntimeError,subprocess.CalledProcessError) as e:
+                print("Skipped candidate:",c["story"]["slug"],type(e).__name__,flush=True);continue
+            res=bridge("queue-put",slug,raw,"video/mp4",{"x-gw-slot":str(slots[0]),"x-gw-meta":enc})
+            if res.get("ok") is not True or res.get("slug")!=slug or res.get("slot")!=slots[0]:raise ValueError("Queue storage not confirmed")
+            print("Ready video slot",slots.pop(0),slug,flush=True)
+    q=bridge("queue-list")
+    print("Verified ready queue:",len(q["rows"]),"/ 3",flush=True)
+    if slots:raise ValueError("Daily video queue incomplete; no unsuitable stories substituted")
+
+def load_queued(out):
+    q=bridge("queue-get")
+    if q.get("ready") is not True:return None
+    slug=q["slug"];m=q["manifest"];caption=q["caption"]
+    if m.get("slug")!=slug or m.get("source")!=SITE+"/stories/"+slug+".html" or q["title"]!=caption.split("\n",1)[0]:raise ValueError("Invalid queue manifest")
+    parsed=u.urlsplit(q["video_url"])
+    if parsed.scheme!="https" or parsed.netloc!="jdmpmrhyjitmjyjuhtds.supabase.co" or not parsed.path.startswith("/storage/v1/object/sign/goodworld-reels-private/queue/"):raise ValueError("Unexpected private video URL")
+    raw,mime=request(q["video_url"],limit=20000000)
+    if len(raw)!=q["byte_count"] or hashlib.sha256(raw).hexdigest()!=q["sha256"]:raise ValueError("Queued video checksum mismatch")
+    # Revalidate the live story and its license immediately before distribution.
+    today=dt.datetime.now(TZ).date()
+    story=next((x for x in stories_from_feed(request(SITE+"/feed.xml")[0],today) if x["slug"]==slug),None)
+    current=candidate(story) if story else None
+    if not current or current["title"]!=q["title"] or current["credit"]!=m["credit"] or current["rights"]!=m["rights"] or current["summary"] not in caption:raise ValueError("Article or photo provenance changed after rendering")
+    out.mkdir(parents=True,exist_ok=True)
+    video=out/"GoodWorld_Reel.mp4";video.write_bytes(raw)
+    (out/"caption.txt").write_text(caption,encoding="utf-8")
+    (out/"manifest.json").write_text(json.dumps(m,ensure_ascii=False),encoding="utf-8")
+    from youtube_publish import manifest as validate
+    validate(out)
+    print("Using pre-rendered queue slot:",q["slot"],slug,flush=True)
+    return slug,video,caption,q
+
 def main(mode,out):
+    if mode=="prepare":
+        prepare_queue();return
+    if mode=="check":
+        q=bridge("queue-list")
+        print("Verified queue rows:",len(q["rows"]),flush=True);return
     me=graph(ACCOUNT,{"fields":"id,username"})
     if str(me.get("id"))!=ACCOUNT or me.get("username")!=HANDLE:raise ValueError("Wrong Instagram account")
     now=dt.datetime.now(TZ);ledger=bridge("list")
     if ledger.get("day")!=now.date().isoformat() or not isinstance(ledger.get("rows"),list):raise ValueError("Invalid ledger")
-    if mode=="publish" and (now.hour not in SLOTS or ledger.get("pending") or any(r["slot"]==SLOTS[now.hour] for r in ledger["rows"])):
-        print("Slot unavailable or pending confirmation; no publication.");return
+    if now.hour not in SLOTS or ledger.get("pending"):
+        raise ValueError("Slot unavailable or previous Reel confirmation pending")
+    prior=next((r for r in ledger["rows"] if r["slot"]==SLOTS[now.hour]),None)
+    loaded=load_queued(out)
+    if loaded is None:raise ValueError("No ready video for this slot; publishing stopped")
+    slug,video,caption,q=loaded
+    if prior:
+        if prior["slug"]!=slug or not prior.get("media_id"):raise ValueError("Instagram slot mismatch")
+        print("Instagram already confirmed; reuse queue file for YouTube check",flush=True);return
     recent=recent_reels()
-    if mode=="publish" and sum(dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()==now.date() for r in recent)>=3:
-        print("Daily reel limit reached.");return
-    used={r["slug"] for r in ledger["rows"]}
-    feed=stories_from_feed(request(SITE+"/feed.xml")[0],now.date())
-    if not feed or len(feed)>len(ORDER) or len({s["category"] for s in feed})!=len(feed):raise ValueError("Invalid edition")
-    candidates=[]
-    for s in feed:
-        if s["slug"] in used or any(s["title"] in (r.get("caption") or "") for r in recent):continue
-        try:c=candidate(s)
-        except Exception:c=None
-        if c:candidates.append(c)
-    candidates.sort(key=lambda c:(-c["score"],c["story"]["slug"]))
-    print("Eligible reels:",len(candidates),flush=True)
-    if not candidates:return
-    for c in candidates:
-        try:
-            video,caption=build(c,out)
-            break
-        except ValueError as e:
-            print("Skipped candidate:",c["story"]["slug"],str(e),flush=True)
-    else:return
-    if mode=="check":
-        print("DRY RUN: no reel published",flush=True);return
-    slug=c["story"]["slug"]
+    if sum(dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()==now.date() for r in recent)>=3 or any(q["title"] in (r.get("caption") or "") for r in recent):raise ValueError("Instagram daily limit or duplicate")
     signed=bridge("prepare",slug,video.read_bytes(),"video/mp4").get("video_url","")
     if not signed.startswith("https://jdmpmrhyjitmjyjuhtds.supabase.co/storage/v1/object/sign/goodworld-reels-private/"):raise ValueError("Invalid signed video URL")
     cid=str(graph(ACCOUNT+"/media",{"media_type":"REELS","video_url":signed,"caption":caption,"share_to_feed":"false"},True).get("id",""))
@@ -181,7 +247,7 @@ def main(mode,out):
     print("Published reel:",link,flush=True)
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("--mode",choices=["check","publish"],default="check")
+    parser.add_argument("--mode",choices=["check","prepare","publish"],default="check")
     parser.add_argument("--out",type=Path,default=Path("daily-reel"))
     args=parser.parse_args()
     try:main(args.mode,args.out)
