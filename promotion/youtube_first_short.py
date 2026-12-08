@@ -20,7 +20,7 @@ def call(url,method="GET",data=None,headers=None,raw=False):
         except Exception:x=""
         raise RuntimeError(f"HTTP {e.code} {x}") from None
 def token():
-    form=u.urlencode(dict(client_id=os.environ["YOUTUBE_CLIENT_ID"],client_secret=os.environ["YOUTUBE_CLIENT_SECRET"],refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],grant_type="refresh_token")).encode()
+    form=u.urlencode(dict(client_id=os.environ["YOUTUBE_CLIENT_ID"].strip(),client_secret=os.environ["YOUTUBE_CLIENT_SECRET"].strip(),refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"].strip(),grant_type="refresh_token")).encode()
     return call("https://oauth2.googleapis.com/token","POST",form)[0]["access_token"]
 def get(t,path,params):
     return call("https://www.googleapis.com/youtube/v3/"+path+"?"+u.urlencode(params),headers={"Authorization":"Bearer "+t})[0]
@@ -34,7 +34,7 @@ def verify(t,vid):
         print("Visibility:",s.get("privacyStatus"),"Upload:",s.get("uploadStatus"),"Processing:",p,flush=True)
         if p in ("failed","terminated") or s.get("uploadStatus") in ("failed","rejected","deleted"):raise RuntimeError("Video rejected or processing failed")
         if s.get("uploadStatus")=="processed" or p=="succeeded":
-            public=get(None if False else t,"videos",{"part":"status","id":vid})["items"][0]["status"]["privacyStatus"]
+            public=get(t,"videos",{"part":"status","id":vid})["items"][0]["status"]["privacyStatus"]
             print("Confirmed privacy:",public,flush=True)
             return
         time.sleep(5)
