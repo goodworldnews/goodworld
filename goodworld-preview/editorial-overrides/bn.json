@@ -1,6 +1,6 @@
 {
   "language": "bn",
-  "updated_at": "2026-12-08T10:04:19.097Z",
+  "updated_at": "2026-12-08",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -501,6 +501,14 @@
       "title": "বহু বছরের সংরক্ষণমূলক প্রজননের পর বুনো পরিবেশে নতুন আবাস গড়েছে দৈত্যাকার ওয়েটা",
       "summary": "একটি বৈজ্ঞানিক পর্যালোচনায় নিউজিল্যান্ডের দশটি স্থানে ১১ হাজার দৈত্যাকার ওয়েটা ছেড়ে দেওয়ার তথ্য নথিভুক্ত হয়েছে। দুটি দ্বীপে এখন তাদের কয়েকটি প্রজন্মের জন্ম নিশ্চিত করা হয়েছে।",
       "body": "নিউজিল্যান্ডের সংরক্ষণকর্মীরা দেশের অন্যতম বৃহৎ কীটপতঙ্গের সংখ্যা পুনরুদ্ধারের দীর্ঘমেয়াদি প্রচেষ্টা নথিভুক্ত করেছেন। প্রকৃতি সংরক্ষণ বিভাগ ২ অক্টোবর যে পর্যালোচনার কথা জানিয়েছে, তাতে বর্ণনা করা হয়েছে কীভাবে বাটারফ্লাই ক্রিক ও অকল্যান্ড চিড়িয়াখানার প্রজনন কর্মসূচির মাধ্যমে হাজার হাজার ওয়েটাপুঙ্গা (wētāpunga) প্রকৃতিতে ছেড়ে দেওয়া সম্ভব হয়েছে। ২০২৫ সাল নাগাদ কর্মসূচির আওতায় প্রায় ১১ হাজার কীটকে দশটি স্থানে স্থানান্তর করা হয়েছিল। মোটুওরা ও তিরিতিরি মাতাঙ্গি দ্বীপে পর্যবেক্ষণে স্থানীয়ভাবে জন্ম নেওয়া অন্তত চারটি প্রজন্মের সন্ধান মিলেছে। এটি প্রমাণ করে যে প্রজাতিটি সেখানে প্রতিষ্ঠিত হয়েছে। এই পুনরুদ্ধার দেখায়, প্রজনন ও আবাসস্থল সুরক্ষার মাধ্যমে হুমকির মুখে থাকা অমেরুদণ্ডী প্রাণীদের কীভাবে সহায়তা করা যায়।"
+    },
+    "news-2888fd0efcfe473486f86ce173cc1107": {
+      "source_title": "Welsh lifeboat volunteers rescue boat owner and dog from rocky shore",
+      "source_summary": "A man and his dog reached safety after their boat ran aground near Beaumaris in North Wales.",
+      "source_body": "A boating emergency in North Wales ended with both a man and his dog safely ashore on 2 November 2026. Volunteers from Beaumaris responded after the coastguard received a report of a vessel in trouble near Bangor Pier. They discovered the boat stranded on rocks at Gallows Point. Damage made towing it unsafe, so the rescuers brought the owner and his dog aboard their lifeboat instead. They delivered both to a coastguard team at Beaumaris Pier. A salvage crew subsequently recovered the damaged vessel. The rescue illustrates why protecting occupants takes precedence over recovering property.",
+      "title": "ওয়েলসের স্বেচ্ছাসেবী উদ্ধারকারীরা পাথুরে উপকূল থেকে নৌকার মালিক ও তাঁর কুকুরকে বাঁচালেন",
+      "summary": "উত্তর ওয়েলসের বিউমারিসের কাছে নৌকা আটকে পড়ার পর এক ব্যক্তি ও তাঁর কুকুর নিরাপদে তীরে পৌঁছেছেন।",
+      "body": "২০২৬ সালের ২ নভেম্বর উত্তর ওয়েলসে নৌকাসংক্রান্ত একটি জরুরি পরিস্থিতির অবসান হয় এক ব্যক্তি ও তাঁর কুকুরের নিরাপদে তীরে পৌঁছানোর মধ্য দিয়ে। উপকূলরক্ষীরা ব্যাঙ্গর পিয়ারের কাছে একটি নৌকা বিপদে পড়ার খবর পাওয়ার পর বিউমারিসের স্বেচ্ছাসেবীরা সাড়া দেন। তাঁরা গ্যালোজ পয়েন্টের পাথরের ওপর নৌকাটি আটকে থাকতে দেখেন। ক্ষতিগ্রস্ত নৌকাটি টেনে নেওয়া নিরাপদ ছিল না, তাই উদ্ধারকারীরা মালিক ও তাঁর কুকুরকে নিজেদের উদ্ধার নৌকায় তুলে নেন। পরে দুজনকেই বিউমারিস পিয়ারে উপকূলরক্ষী দলের কাছে পৌঁছে দেওয়া হয়। এরপর একটি উদ্ধারকারী দল ক্ষতিগ্রস্ত নৌকাটি উদ্ধার করে। এই ঘটনা দেখায়, সম্পদ উদ্ধারের আগে নৌকার আরোহীদের নিরাপত্তা নিশ্চিত করা কেন জরুরি।"
     }
   }
 }

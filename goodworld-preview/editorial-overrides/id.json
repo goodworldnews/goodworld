@@ -1,6 +1,6 @@
 {
   "language": "id",
-  "updated_at": "2026-12-08T10:04:20.025Z",
+  "updated_at": "2026-12-08",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -501,6 +501,14 @@
       "title": "Wētā raksasa membentuk populasi baru di alam liar setelah bertahun-tahun dikembangbiakkan untuk konservasi",
       "summary": "Sebuah tinjauan ilmiah mendokumentasikan pelepasliaran 11.000 wētā raksasa di sepuluh lokasi di Selandia Baru. Beberapa generasi kini dipastikan lahir di dua pulau.",
       "body": "Para pegiat konservasi Selandia Baru telah mendokumentasikan upaya jangka panjang untuk memulihkan salah satu serangga terbesar di negara itu. Tinjauan yang diumumkan Departemen Konservasi pada 2 Oktober menjelaskan bagaimana program pengembangbiakan di Butterfly Creek dan Kebun Binatang Auckland menghasilkan ribuan wētāpunga untuk dilepasliarkan. Hingga 2025, program itu telah memindahkan sekitar 11.000 serangga ke sepuluh lokasi. Pemantauan di Motuora dan Tiritiri Matangi mengonfirmasi sedikitnya empat generasi yang lahir setempat, bukti bahwa spesies tersebut telah berhasil menetap di kedua pulau. Pemulihan ini menjadi contoh nyata bagaimana pengembangbiakan dan perlindungan habitat dapat membantu invertebrata yang terancam."
+    },
+    "news-2888fd0efcfe473486f86ce173cc1107": {
+      "source_title": "Welsh lifeboat volunteers rescue boat owner and dog from rocky shore",
+      "source_summary": "A man and his dog reached safety after their boat ran aground near Beaumaris in North Wales.",
+      "source_body": "A boating emergency in North Wales ended with both a man and his dog safely ashore on 2 November 2026. Volunteers from Beaumaris responded after the coastguard received a report of a vessel in trouble near Bangor Pier. They discovered the boat stranded on rocks at Gallows Point. Damage made towing it unsafe, so the rescuers brought the owner and his dog aboard their lifeboat instead. They delivered both to a coastguard team at Beaumaris Pier. A salvage crew subsequently recovered the damaged vessel. The rescue illustrates why protecting occupants takes precedence over recovering property.",
+      "title": "Relawan sekoci penyelamat di Wales menolong pemilik perahu dan anjingnya dari pantai berbatu",
+      "summary": "Seorang pria dan anjingnya berhasil diselamatkan setelah perahu mereka kandas di dekat Beaumaris, Wales Utara.",
+      "body": "Keadaan darurat di perairan Wales Utara pada 2 November 2026 berakhir dengan selamatnya seorang pria dan anjingnya di darat. Relawan dari Beaumaris bergerak setelah penjaga pantai menerima laporan bahwa sebuah perahu mengalami kesulitan di dekat Dermaga Bangor. Mereka menemukan perahu itu kandas di bebatuan di Gallows Point. Karena kerusakan membuat penarikan perahu tidak aman, tim penyelamat membawa pemilik dan anjingnya naik ke sekoci penyelamat. Keduanya kemudian diserahkan kepada tim penjaga pantai di Dermaga Beaumaris. Tim khusus selanjutnya mengevakuasi perahu yang rusak. Penyelamatan ini menunjukkan pentingnya mengutamakan keselamatan penumpang sebelum menyelamatkan harta benda."
     }
   }
 }

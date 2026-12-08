@@ -1,6 +1,6 @@
 {
   "language": "ar",
-  "updated_at": "2026-12-08T10:04:18.261Z",
+  "updated_at": "2026-12-08",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -507,6 +507,14 @@
       "title": "حشرات ويتا العملاقة تؤسس جماعات برية جديدة بعد سنوات من التكاثر لأغراض الحفظ",
       "summary": "توثق مراجعة علمية إطلاق 11 ألف حشرة ويتا عملاقة في عشرة مواقع بنيوزيلندا، وتؤكد ولادة عدة أجيال منها على جزيرتين.",
       "body": "وثّق خبراء حماية الطبيعة في نيوزيلندا جهودًا طويلة الأمد لاستعادة أعداد إحدى أكبر الحشرات في البلاد. وتوضح مراجعة أعلن عنها قسم الحفاظ على الطبيعة في الثاني من أكتوبر كيف أتاحت برامج التكاثر في باترفلاي كريك وحديقة حيوان أوكلاند إطلاق آلاف من حشرات ويتابونغا (wētāpunga) في الطبيعة. وبحلول عام 2025، كان البرنامج قد نقل نحو 11 ألف حشرة إلى عشرة مواقع. وأكدت المراقبة في جزيرتي موتوورا وتيريتيري ماتانغي ولادة أربعة أجيال على الأقل محليًا، ما يدل على استقرار هذا النوع فيهما. ويقدم هذا التعافي مثالًا عمليًا على دور التكاثر لأغراض الحفظ وحماية الموائل في مساعدة اللافقاريات المهددة."
+    },
+    "news-2888fd0efcfe473486f86ce173cc1107": {
+      "source_title": "Welsh lifeboat volunteers rescue boat owner and dog from rocky shore",
+      "source_summary": "A man and his dog reached safety after their boat ran aground near Beaumaris in North Wales.",
+      "source_body": "A boating emergency in North Wales ended with both a man and his dog safely ashore on 2 November 2026. Volunteers from Beaumaris responded after the coastguard received a report of a vessel in trouble near Bangor Pier. They discovered the boat stranded on rocks at Gallows Point. Damage made towing it unsafe, so the rescuers brought the owner and his dog aboard their lifeboat instead. They delivered both to a coastguard team at Beaumaris Pier. A salvage crew subsequently recovered the damaged vessel. The rescue illustrates why protecting occupants takes precedence over recovering property.",
+      "title": "متطوعو الإنقاذ البحري في ويلز ينقذون صاحب قارب وكلبه من ساحل صخري",
+      "summary": "وصل رجل وكلبه إلى بر الأمان بعدما جنح قاربهما قرب بوماريس في شمال ويلز.",
+      "body": "انتهت حالة طوارئ بحرية في شمال ويلز يوم 2 نوفمبر 2026 بوصول رجل وكلبه إلى الشاطئ بسلام. تحرك متطوعو بوماريس بعدما تلقى خفر السواحل بلاغاً عن قارب يواجه صعوبات قرب رصيف بانغور. وعثروا على القارب عالقاً بين الصخور عند غالوز بوينت. ونظراً إلى أن الأضرار جعلت سحب القارب غير آمن، نقل المنقذون صاحبه وكلبه إلى قارب الإنقاذ، ثم أوصلوهما إلى فريق من خفر السواحل عند رصيف بوماريس. وتولى فريق متخصص لاحقاً انتشال القارب المتضرر. وتوضح هذه العملية أهمية إعطاء الأولوية لسلامة من كانوا على متن القارب قبل استعادة الممتلكات."
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "language": "hi",
-  "updated_at": "2026-12-08T10:04:17.349Z",
+  "updated_at": "2026-12-08",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -501,6 +501,14 @@
       "title": "वर्षों के संरक्षण प्रजनन के बाद विशाल वेटा की नई जंगली आबादियाँ स्थापित हुईं",
       "summary": "एक वैज्ञानिक समीक्षा में न्यूज़ीलैंड के दस स्थानों पर 11,000 विशाल वेटा छोड़ने का दस्तावेज़ीकरण किया गया है। दो द्वीपों पर अब इनकी कई पीढ़ियों के जन्म की पुष्टि हुई है।",
       "body": "न्यूज़ीलैंड के संरक्षण विशेषज्ञों ने देश के सबसे बड़े कीटों में से एक की आबादी बहाल करने के लंबे प्रयास का दस्तावेज़ीकरण किया है। संरक्षण विभाग ने 2 अक्टूबर को एक समीक्षा की जानकारी दी, जिसमें बताया गया है कि बटरफ्लाई क्रीक और ऑकलैंड चिड़ियाघर के प्रजनन कार्यक्रमों से हज़ारों वेटापुंगा (wētāpunga) को प्रकृति में छोड़ना संभव हुआ। 2025 तक कार्यक्रम के तहत लगभग 11,000 कीटों को दस स्थानों पर पहुँचाया गया था। मोटुओरा और तिरितिरी मातांगी द्वीपों पर निगरानी में स्थानीय रूप से जन्मी कम से कम चार पीढ़ियों की पुष्टि हुई है। इससे पता चलता है कि प्रजाति वहाँ स्थापित हो चुकी है। यह सुधार दिखाता है कि संरक्षण प्रजनन और प्राकृतिक आवास की सुरक्षा से संकटग्रस्त अकशेरुकी जीवों को कैसे मदद मिल सकती है।"
+    },
+    "news-2888fd0efcfe473486f86ce173cc1107": {
+      "source_title": "Welsh lifeboat volunteers rescue boat owner and dog from rocky shore",
+      "source_summary": "A man and his dog reached safety after their boat ran aground near Beaumaris in North Wales.",
+      "source_body": "A boating emergency in North Wales ended with both a man and his dog safely ashore on 2 November 2026. Volunteers from Beaumaris responded after the coastguard received a report of a vessel in trouble near Bangor Pier. They discovered the boat stranded on rocks at Gallows Point. Damage made towing it unsafe, so the rescuers brought the owner and his dog aboard their lifeboat instead. They delivered both to a coastguard team at Beaumaris Pier. A salvage crew subsequently recovered the damaged vessel. The rescue illustrates why protecting occupants takes precedence over recovering property.",
+      "title": "वेल्स में लाइफबोट स्वयंसेवकों ने चट्टानी तट से नाव मालिक और उसके कुत्ते को बचाया",
+      "summary": "उत्तरी वेल्स के ब्यूमैरीस के पास नाव फँसने के बाद एक व्यक्ति और उसका कुत्ता सुरक्षित बाहर निकाले गए।",
+      "body": "2 नवंबर 2026 को उत्तरी वेल्स में नाव से जुड़ी एक आपात स्थिति का अंत एक व्यक्ति और उसके कुत्ते के सुरक्षित तट पर पहुँचने के साथ हुआ। तटरक्षक दल को बैंगर पियर के पास एक नाव के संकट में होने की सूचना मिली, जिसके बाद ब्यूमैरीस के स्वयंसेवक मौके पर पहुँचे। उन्होंने नाव को गैलोज़ पॉइंट की चट्टानों पर फँसा पाया। क्षतिग्रस्त नाव को खींचना सुरक्षित नहीं था, इसलिए बचावकर्मियों ने मालिक और उसके कुत्ते को अपनी बचाव नौका पर चढ़ा लिया। दोनों को ब्यूमैरीस पियर पर तटरक्षक दल के पास सुरक्षित पहुँचाया गया। बाद में एक विशेष दल ने क्षतिग्रस्त नाव को निकाल लिया। यह बचाव अभियान दिखाता है कि संपत्ति बचाने से पहले उसमें सवार लोगों की सुरक्षा सुनिश्चित करना क्यों ज़रूरी है।"
     }
   }
 }

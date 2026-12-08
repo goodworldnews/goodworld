@@ -1,6 +1,6 @@
 {
   "language": "zh",
-  "updated_at": "2026-12-08T10:04:16.341Z",
+  "updated_at": "2026-12-08",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -513,6 +513,14 @@
       "title": "经过多年保护性繁育，巨型维塔虫在野外建立新种群",
       "summary": "一项科学综述记录了新西兰在十处地点放归1.1万只巨型维塔虫的工作，并确认其中两个岛屿已繁衍出多个世代。",
       "body": "新西兰的自然保护工作者记录了恢复该国最大型昆虫之一的长期努力。新西兰自然保护部于10月2日公布的一项综述介绍了Butterfly Creek和奥克兰动物园的繁育项目如何为野外放归培育出数千只巨型维塔虫（wētāpunga）。截至2025年，该项目已将约1.1万只昆虫转移至十处地点。在莫图奥拉岛和蒂里蒂里马唐伊岛开展的监测证实，当地至少已繁衍出四个世代，表明该物种已经在两岛建立种群。这一恢复成果提供了一个实际案例，说明人工繁育和栖息地保护如何帮助受威胁的无脊椎动物。"
+    },
+    "news-2888fd0efcfe473486f86ce173cc1107": {
+      "source_title": "Welsh lifeboat volunteers rescue boat owner and dog from rocky shore",
+      "source_summary": "A man and his dog reached safety after their boat ran aground near Beaumaris in North Wales.",
+      "source_body": "A boating emergency in North Wales ended with both a man and his dog safely ashore on 2 November 2026. Volunteers from Beaumaris responded after the coastguard received a report of a vessel in trouble near Bangor Pier. They discovered the boat stranded on rocks at Gallows Point. Damage made towing it unsafe, so the rescuers brought the owner and his dog aboard their lifeboat instead. They delivered both to a coastguard team at Beaumaris Pier. A salvage crew subsequently recovered the damaged vessel. The rescue illustrates why protecting occupants takes precedence over recovering property.",
+      "title": "威尔士救生艇志愿者从礁石岸边救出船主和爱犬",
+      "summary": "一艘船在北威尔士博马里斯附近搁浅后，船主和他的狗获救脱险。",
+      "body": "2026年11月2日，北威尔士发生的一起船只遇险事件以一名男子和他的狗平安上岸告终。海岸警卫队接到班戈码头附近有船只遇险的报告后，博马里斯的志愿者赶赴现场。他们发现船只搁浅在加洛斯角的礁石上。由于船体受损，拖带并不安全，救援人员便将船主和他的狗接上救生艇，随后将他们安全送到博马里斯码头的海岸警卫队人员手中。之后，打捞人员回收了受损船只。这次救援说明，保护船上人员的安全比挽救财物更重要。"
     }
   }
 }
