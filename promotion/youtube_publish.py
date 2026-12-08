@@ -9,7 +9,7 @@ from bluesky_publish import SITE,TZ,request
 from youtube_first_short import CHANNEL,token,get,call,op
 BRIDGE="https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-reels-publisher"
 AUDIENCE="https://www.goodworld.news/reels-publisher"
-SLOTS={12:1,16:2,20:3}
+SLOTS={8:4,12:1,16:2,20:3,23:5}
 def bridge(action,slug="",payload=None,catchup=False):
     url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
     url+=("&" if "?" in url else "?")+u.urlencode({"audience":AUDIENCE})
@@ -92,7 +92,7 @@ def main(mode,out):
     if catchup and not (now.date().isoformat()=="2026-12-08" and now.hour in (14,15) and now.minute<50):
         print("Catchup window closed; no upload");return
     slot=1 if catchup else SLOTS.get(now.hour)
-    if not slot or ledger.get("pending") or len(ledger["rows"])>=3 or any(r["slot"]==slot for r in ledger["rows"]):
+    if not slot or ledger.get("pending") or len(ledger["rows"])>=5 or any(r["slot"]==slot for r in ledger["rows"]):
         print("YouTube slot unavailable or previous claim pending; no upload");return
     from reels_publish import load_queued
     loaded=load_queued(out,catchup=catchup)
@@ -103,7 +103,7 @@ def main(mode,out):
     rows=uploads(t,me["contentDetails"]["relatedPlaylists"]["uploads"])
     if any(slug in r["snippet"].get("description","") or r["snippet"].get("title","")==metadata["snippet"]["title"] for r in rows):
         print("YouTube already has this story; no upload");return
-    if sum(local_day(r["snippet"]["publishedAt"])==now.date() for r in rows)>=3:
+    if sum(local_day(r["snippet"]["publishedAt"])==now.date() for r in rows)>=5:
         print("YouTube daily limit reached");return
     if not bridge("youtube-claim",slug,{"sha256":hashlib.sha256(video).hexdigest()},catchup=catchup).get("ok"):raise RuntimeError("YouTube claim failed")
     vid=upload(t,metadata,video)
