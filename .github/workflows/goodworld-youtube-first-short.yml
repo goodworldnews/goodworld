@@ -1,0 +1,31 @@
+name: GoodWorld first YouTube Short
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/goodworld-youtube-first-short.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: goodworld-youtube-first-short
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch previously verified video artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/goodworldnews/goodworld/actions/artifacts/16112632105/zip > approved-reel.zip
+          echo '51deb411569acca92c660919c366b24d8ffbebee6acd29ed75e2d67e4f14c818  approved-reel.zip' | sha256sum -c -
+      - name: Upload single approved Short and verify public status
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python3 promotion/youtube_first_short.py
