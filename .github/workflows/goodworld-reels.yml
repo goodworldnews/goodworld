@@ -82,7 +82,7 @@ jobs:
         run: .venv/bin/python promotion/reels_publish.py --mode prepare
   instagram:
     needs: plan
-    if: needs.plan.outputs.mode == 'publish'
+    if: needs.plan.outputs.mode == 'publish' || needs.plan.outputs.mode == 'check'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -93,7 +93,13 @@ jobs:
         run: |
           python3 -m py_compile promotion/reels_publish.py promotion/youtube_publish.py
           python3 -m pip install Pillow==12.1.1
+      - name: Verify Instagram account and confirmed Reels without uploading
+        if: needs.plan.outputs.mode == 'check'
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+        run: python3 promotion/reels_publish.py --mode verify
       - name: Publish only an already prepared video to Instagram
+        if: needs.plan.outputs.mode == 'publish'
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
         run: python3 promotion/reels_publish.py --mode publish --out daily-reel
