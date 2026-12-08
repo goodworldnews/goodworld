@@ -13,7 +13,7 @@ BASE="https://graph.facebook.com/v27.0/"
 BRIDGE="https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-instagram-publisher"
 TOKEN=os.environ.get("INSTAGRAM_ACCESS_TOKEN","").strip()
 def graph(path,params=None,post=False):
-    if not re.fullmatch(r"[0-9]+(?:/(?:media|media_publish|content_publishing_limit))?",path):raise ValueError("Invalid graph path")
+    if not re.fullmatch(r"[0-9]+(?:/(?:media|media_publish|content_publishing_limit|insights))?",path):raise ValueError("Invalid graph path")
     data=u.urlencode(params or {}).encode()
     url=BASE+path+("?" + data.decode() if data and not post else "")
     req=urllib.request.Request(url,data=data if post else None,headers={"Authorization":"Bearer "+TOKEN,"Content-Type":"application/x-www-form-urlencoded"})
