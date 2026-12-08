@@ -277,6 +277,16 @@ async function promotion(g){
  panel.append(history,node("p","Снимок: "+date(lastGood?.updated_at)+" · Реакции к постам за 30 дней.","promo-note"));
  grid.append(panel);
  }
+ const learning=node("div",null,"metric promo-card");learning.append(node("h2","Обучение редакционного рейтинга"));
+ const yt=data.find(x=>x.channel==="youtube"),cohort=Array.isArray(yt?.metrics?.cohort)?yt.metrics.cohort:null;
+ const fresh=yt&&yt.metrics.state!=="error"&&Date.now()-Date.parse(yt.updated_at)<3*3600000;
+ const ageDays=v=>(Date.parse(yt.day+"T00:00:00Z")-Date.parse(v.day+"T00:00:00Z"))/86400000;
+ const mature=cohort?new Set(cohort.filter(v=>Number.isFinite(v.views)&&ageDays(v)>=3&&ageDays(v)<=14).map(v=>v.slug)).size:null;
+ line(learning,"Видео в полной выборке",fmt(cohort?.length));
+ line(learning,"Кандидаты для обучения (3–14 дней)",fmt(mature));
+ line(learning,"Режим",!fresh||!cohort?"Нет актуальной выборки":mature<20?"Накопление данных":"Оценка устойчивых сигналов",!fresh||!cohort||mature<20?"warn":"ok");
+ line(learning,"Максимальная прибавка к рейтингу","+6 из 100");
+ learning.append(node("p","Система сравнивает медиану просмотров в сутки для тематических признаков. Минимум 20 зрелых уникальных сюжетов, не менее 5 в каждой группе сравнения. Кандидаты по возрасту могут быть исключены сервером. Без устойчивого сигнала бонус равен нулю. Проверка фактов, права на фото и квоты категорий остаются обязательными.","promo-note"));grid.append(learning);
  const extra=node("div",null,"metric promo-card");extra.append(node("h2","Другие источники GA4"));for(const key of ["x","tiktok"]){line(extra,key==="x"?"X · сегодня / 7 / 30 дней":"TikTok · сегодня / 7 / 30 дней",traffic?.day===today?["today","last7","last30"].map(p=>fmt(traffic.metrics?.[p]?.[key]?.sessions)).join(" / "):"—");}grid.append(extra);
  e.append(grid,node("p","GA4: "+(traffic?date(traffic.updated_at):"ожидается подключение")+". Сессии по UTM-ссылкам. Прочерк = нет данных.","promo-note"));
  }catch{if(g===generation){e.textContent="Статистика продвижения недоступна.";unavailable("promotion")}}
