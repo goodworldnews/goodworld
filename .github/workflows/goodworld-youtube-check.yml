@@ -1,0 +1,69 @@
+name: GoodWorld YouTube API check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/goodworld-youtube-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Read-only YouTube verification
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request, urllib.parse, urllib.error
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k):return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def call(url,data=None,token=None):
+              req=urllib.request.Request(url,data=data,headers={"Authorization":"Bearer "+token} if token else {})
+              try:
+                  with opener.open(req,timeout=25) as r:return json.load(r)
+              except urllib.error.HTTPError as e:
+                  try:
+                      x=json.load(e).get("error","")
+                      if isinstance(x,dict):x=x.get("errors",[{}])[0].get("reason","")
+                      x=x if isinstance(x,str) and re.fullmatch(r"[a-zA-Z0-9_]{1,60}",x) else ""
+                  except Exception:x=""
+                  raise SystemExit(f"API error: HTTP {e.code} {x}") from None
+              except Exception:raise SystemExit("Network or response error") from None
+          names=["YOUTUBE_CLIENT_ID","YOUTUBE_CLIENT_SECRET","YOUTUBE_REFRESH_TOKEN"]
+          if not all(os.environ.get(n,"").strip() for n in names):raise SystemExit("Missing YouTube secret")
+          form=urllib.parse.urlencode(dict(client_id=os.environ[names[0]].strip(),client_secret=os.environ[names[1]].strip(),refresh_token=os.environ[names[2]].strip(),grant_type="refresh_token")).encode()
+          result=call("https://oauth2.googleapis.com/token",form)
+          token=result.get("access_token")
+          if not token:raise SystemExit("No access token")
+          print("OAuth refresh OK")
+          granted=set(result.get("scope","").split())
+          needed={"https://www.googleapis.com/auth/youtube.upload","https://www.googleapis.com/auth/youtube.readonly"}
+          if not granted:
+              # Google's tokeninfo is read-only; do not print the returned body or URL.
+              info=call("https://oauth2.googleapis.com/tokeninfo?"+urllib.parse.urlencode({"access_token":token}))
+              granted=set(info.get("scope","").split())
+          if not needed.issubset(granted):raise SystemExit("Required scopes not confirmed")
+          print("Upload and read-only scopes confirmed")
+          base="https://www.googleapis.com/youtube/v3/"
+          def get(path,params):return call(base+path+"?"+urllib.parse.urlencode(params),token=token)
+          mine=get("channels",{"part":"snippet,statistics,contentDetails","mine":"true"}).get("items",[])
+          if len(mine)!=1:raise SystemExit("Expected one authenticated channel")
+          channel=mine[0];cid=channel.get("id","")
+          public=get("channels",{"part":"id","forHandle":"@GoodWorldNewsDaily"}).get("items",[])
+          if not re.fullmatch(r"UC[A-Za-z0-9_-]{22}",cid) or len(public)!=1 or public[0].get("id")!=cid:raise SystemExit("Wrong channel")
+          print("Verified channel @GoodWorldNewsDaily",cid)
+          stats=channel.get("statistics",{})
+          for k in ("subscriberCount","videoCount","viewCount"):
+              v=str(stats.get(k,""))
+              print(k+":",v if v.isdigit() else "unavailable")
+          uploads=channel.get("contentDetails",{}).get("relatedPlaylists",{}).get("uploads")
+          if not uploads:raise SystemExit("Uploads playlist unavailable")
+          items=get("playlistItems",{"part":"contentDetails","playlistId":uploads,"maxResults":1})
+          if not isinstance(items.get("items"),list):raise SystemExit("Playlist check failed")
+          print("Read-only uploads playlist verified; no upload attempted.")
+          PY
