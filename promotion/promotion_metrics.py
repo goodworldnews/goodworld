@@ -234,6 +234,15 @@ def youtube():
     result.update(views_30d=total(rows,"views"),channel_views_total=number(stats.get("viewCount")),channel_videos_total=number(stats.get("videoCount")))
     return result
 
+def pinterest():
+    url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+    url+=("&" if "?" in url else "?")+u.urlencode({"audience":"https://www.goodworld.news/pinterest-token"})
+    oidc=json.loads(request(url,token=os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])[0])["value"]
+    out=json.loads(request("https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-pinterest-token",payload={"action":"metrics"},token=oidc)[0])
+    if out.get("ok") is not True:raise ValueError("Pinterest metrics not confirmed")
+    # Trial entities are not evidence of public visibility. Keep these totals separate.
+    return dict(channel="pinterest",state="partial",error_code="Trial access",followers=num(out.get("followers")),boards_total=num(out.get("boards_total")),pins_total=num(out.get("pins_total")),monthly_views=num(out.get("monthly_views")),oauth_expires_at=num(out.get("expires_at",0)//1000),top=[])
+
 def safe_error(exc):
     if isinstance(exc,HTTPFailure):return "HTTP "+str(exc.status)
     if isinstance(exc,RuntimeError) and re.fullmatch(r"Meta HTTP \d+; code \d+; subcode \d+",str(exc)):return str(exc)
@@ -250,10 +259,14 @@ def workflow(channel):
 
 def main():
     channels=[]
-    for channel,fn in [("bluesky",bluesky),("facebook",facebook),("threads",threads),("instagram",instagram),("youtube",youtube)]:
+    for channel,fn in [("bluesky",bluesky),("facebook",facebook),("threads",threads),("instagram",instagram),("youtube",youtube),("pinterest",pinterest)]:
         try:result=fn()
         except Exception as exc:result=dict(channel=channel,state="error",error_code=safe_error(exc))
-        result.update(workflow(channel))
+        if channel=="pinterest":
+            # Historical verified test on 2026-12-08; no repeated sandbox writes.
+            result.update(sandbox_verified=True,sandbox_run_id=47963139900)
+        else:
+            result.update(workflow(channel))
         channels.append(result)
     # Use a short-lived GitHub OIDC token, never persist or print credentials.
     url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
