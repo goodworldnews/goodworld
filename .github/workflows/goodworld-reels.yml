@@ -2,7 +2,7 @@ name: GoodWorld daily Reels
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/goodworld-reels.yml','promotion/reels_publish.py']
+    paths: ['.github/workflows/goodworld-reels.yml','promotion/reels_publish.py','promotion/youtube_publish.py']
   workflow_dispatch:
     inputs:
       publish:
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   reel:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     env:
       HF_HUB_DISABLE_TELEMETRY: '1'
       OMP_NUM_THREADS: '2'
@@ -30,7 +30,17 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Verify YouTube connection and publication guard
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.publish)
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          python3 -m py_compile promotion/youtube_publish.py
+          python3 promotion/youtube_publish.py --mode check
       - name: Install tested Kokoro CPU stack
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq espeak-ng ffmpeg fonts-dejavu-core
@@ -38,13 +48,22 @@ jobs:
           .venv/bin/python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           .venv/bin/python -m pip install kokoro==0.9.4 soundfile==0.13.1 Pillow==12.1.1
       - name: Generate and verify reel
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'check' }}
         run: |
           .venv/bin/python -m py_compile promotion/reels_publish.py
           .venv/bin/python promotion/reels_publish.py --mode "$MODE"
+      - name: Upload the same confirmed Reel to YouTube
+        if: success() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish))
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python3 promotion/youtube_publish.py --mode publish
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish))
         with:
           name: GoodWorld-daily-reel
           path: |
