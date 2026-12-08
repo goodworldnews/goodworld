@@ -1,0 +1,32 @@
+name: GoodWorld Pinterest Trial
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/goodworld-pinterest-trial.yml']
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: goodworld-pinterest-trial
+  cancel-in-progress: false
+jobs:
+  trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install image library
+        run: python3 -m pip install Pillow==12.1.1
+      - name: Create trial boards and one pin
+        run: |
+          python3 -m py_compile promotion/pinterest_trial.py
+          python3 promotion/pinterest_trial.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: GoodWorld-Pinterest-test
+          path: pinterest-trial/
+          if-no-files-found: ignore
+          retention-days: 7
