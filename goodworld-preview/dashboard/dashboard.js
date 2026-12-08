@@ -172,24 +172,37 @@ function promotionSetup(){
 async function promotion(g){
  const e=$("promotion");
  try{
- const {data,error}=await client.from("goodworld_promotion_daily").select("channel,day,updated_at,metrics").order("day",{ascending:false}).limit(200);
+ const {data,error}=await client.from("goodworld_promotion_daily").select("channel,day,updated_at,metrics").order("day",{ascending:false}).limit(240);
  if(g!==generation)return;if(error)throw Error();
  promotionSetup();e.replaceChildren();
  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Vienna",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  const dateAgo=n=>new Date(Date.parse(today+"T12:00:00Z")-n*86400000).toISOString().slice(0,10);
  const traffic=data.find(x=>x.channel==="ga4");$("promotionsetup").hidden=Boolean(traffic&&traffic.metrics?.today?.threads&&traffic.metrics?.today?.instagram&&traffic.metrics?.today?.youtube&&Date.now()-Date.parse(traffic.updated_at)<3*3600000);
- overview("promotion",[["Сегодня","Посты / переходы"],...["facebook","bluesky","threads","instagram","youtube"].map(key=>{const r=data.find(x=>x.channel===key);return [({facebook:"Facebook",bluesky:"Bluesky",threads:"Threads",instagram:"Instagram",youtube:"YouTube"})[key],(r?.day===today?fmt(r.metrics?.posts_today):"—")+" / "+(traffic?.day===today?fmt(traffic.metrics?.today?.[key]?.sessions):"—"),!r||r.metrics?.state!=="ok"||Date.now()-Date.parse(r.updated_at)>3*3600000?"warn":""]})]);
+ overview("promotion",[["Сегодня","Посты / переходы"],...["facebook","bluesky","threads","instagram","youtube","pinterest"].map(key=>{const r=data.find(x=>x.channel===key);return [({facebook:"Facebook",bluesky:"Bluesky",threads:"Threads",instagram:"Instagram",youtube:"YouTube",pinterest:"Pinterest"})[key],key==="pinterest"?(r?.day===today?fmt(r.metrics?.boards_total)+" досок · Trial":"Trial"):((r?.day===today?fmt(r.metrics?.posts_today):"—")+" / "+(traffic?.day===today?fmt(traffic.metrics?.today?.[key]?.sessions):"—")),!r||r.metrics?.state!=="ok"||Date.now()-Date.parse(r.updated_at)>3*3600000?"warn":""]})]);
  const grid=node("div",null,"cols promotion-grid");
- for(const [key,title,profile] of [["bluesky","Bluesky","https://bsky.app/profile/goodworldnews.bsky.social"],["facebook","Facebook","https://www.facebook.com/1511722615351347"],["threads","Threads","https://www.threads.com/@goodworld.news.official"],["instagram","Instagram","https://www.instagram.com/goodworld.news.official/"],["youtube","YouTube","https://www.youtube.com/@GoodWorldNewsDaily"]]){
+ for(const [key,title,profile] of [["bluesky","Bluesky","https://bsky.app/profile/goodworldnews.bsky.social"],["facebook","Facebook","https://www.facebook.com/1511722615351347"],["threads","Threads","https://www.threads.com/@goodworld.news.official"],["instagram","Instagram","https://www.instagram.com/goodworld.news.official/"],["youtube","YouTube","https://www.youtube.com/@GoodWorldNewsDaily"],["pinterest","Pinterest","https://www.pinterest.com/goodworldnews/"]]){
  const rows=data.filter(x=>x.channel===key),latest=rows[0],lastGood=rows.find(x=>x.metrics.state!=="error"),m=lastGood?.metrics||{},latestM=latest?.metrics||{};
  const panel=node("div",null,"metric promo-card"),h=node("h2"),a=node("a",title);a.href=profile;a.target="_blank";a.rel="noopener noreferrer";h.append(a);panel.append(h);
  const stale=!latest||Date.now()-Date.parse(latest.updated_at)>3*3600000;
+ if(key==="pinterest"){
+  line(panel,"Доступ API","Trial · Standard не получен","warn");
+  line(panel,"Авторизация",!latest?"Ожидается синхронизация":latestM.state==="error"?"Ошибка API":"Подтверждена",latest&&latestM.state!=="error"&&!stale?"ok":"warn");
+  const kpis=node("div",null,"promo-kpis");kpis.append(metric("Подписчики",fmt(m.followers),"Всего"),metric("Доски",fmt(m.boards_total),"Основной аккаунт"),metric("Пины",fmt(m.pins_total),"Основной аккаунт"));panel.append(kpis);
+  line(panel,"Просмотры за месяц",fmt(m.monthly_views));
+  line(panel,"Тестовый Pin (Sandbox)",latestM.sandbox_verified?"1 · проверен":"Ожидается подтверждение",latestM.sandbox_verified?"ok":"warn");
+  if(latestM.sandbox_verified&&latestM.sandbox_run_id){const r=line(panel,"Результат теста","Журнал GitHub","ok"),a=node("a","Проверка API");a.href="https://github.com/goodworldnews/goodworld/actions/runs/"+Number(latestM.sandbox_run_id);a.target="_blank";a.rel="noopener noreferrer";r.lastChild.replaceChildren(a);}
+  line(panel,"Публичная автопубликация","Не включена","warn");
+  if(m.oauth_expires_at)line(panel,"Токен действует до",date(new Date(m.oauth_expires_at*1000).toISOString()));
+  if(latestM.state==="error")panel.append(node("p",latestM.error_code||"Ошибка синхронизации","warn"));
+  if(stale||lastGood!==latest)panel.append(node("p","Данные могут быть устаревшими.","warn"));
+  panel.append(node("p","Снимок: "+date(lastGood?.updated_at)+". Sandbox не входит в показатели основного аккаунта. Публичный охват Trial не подтверждён.","promo-note"));grid.append(panel);continue;
+ }
  const state=!latest?"Ожидается синхронизация":latestM.state==="error"?"Ошибка API":latestM.state==="partial"?"Часть метрик недоступна":"Данные получены";
  line(panel,"Сбор данных",state,latestM.state==="ok"&&!stale?"ok":"warn");
  if(latestM.error_code)panel.append(node("p",latestM.error_code==="Engagement unavailable"?"Реакции и комментарии пока недоступны через API":latestM.error_code==="Follower count unavailable"?"Число подписчиков недоступно":latestM.error_code==="Insights permission unavailable"?"Охват и репосты требуют разрешения Instagram Insights":latestM.error_code==="Shares unavailable"?"Репосты недоступны через YouTube Data API":latestM.error_code,"warn"));
  if(stale&&latest)panel.append(node("p","Последнее обновление старше 3 часов.","warn"));
  if(lastGood&&latest!==lastGood)panel.append(node("p","Ниже последние доступные данные, не текущие.","muted"));
- const kpis=node("div",null,"promo-kpis");kpis.append(metric("Подписчики",fmt(m.followers),"Всего"),metric(key==="youtube"?"Shorts сегодня":"Посты сегодня",lastGood?.day===today?fmt(m.posts_today):"—","За сегодня"),key==="youtube"?metric("Просмотры канала",fmt(m.channel_views_total),"За всё время"):metric("Сессии сегодня",traffic?.day===today?fmt(traffic.metrics?.today?.[key]?.sessions):"—","GA4 · UTM"));panel.append(kpis);
+ const kpis=node("div",null,"promo-kpis");kpis.append(metric("Подписчики",fmt(m.followers),"Всего"),metric(key==="youtube"?"Shorts сегодня":"Посты сегодня",lastGood?.day===today?fmt(m.posts_today):"—","За сегодня"),key==="youtube"?metric("Просмотры Shorts",fmt(m.views_30d),"Ролики за 30 дней"):metric("Сессии сегодня",traffic?.day===today?fmt(traffic.metrics?.today?.[key]?.sessions):"—","GA4 · UTM"));panel.append(kpis);
  for(const n of [7,30]){
  const prev=rows.find(x=>x.day===dateAgo(n)&&x.metrics.followers!=null);
  const delta=lastGood?.day===today&&m.followers!=null&&prev?m.followers-prev.metrics.followers:null;
@@ -199,7 +212,7 @@ async function promotion(g){
  line(panel,key==="youtube"?"Shorts за 7 / 30 дней":"Посты за 7 / 30 дней",fmt(m.posts_7d)+" / "+fmt(m.posts_30d));
  if(key==="instagram"){line(panel,"Reels сегодня",lastGood?.day===today?fmt(m.reels_today):"—");line(panel,"Reels за 7 / 30 дней",fmt(m.reels_7d)+" / "+fmt(m.reels_30d));line(panel,"Лайки / комментарии Reels за 30 дней",fmt(m.reels_likes_30d)+" / "+fmt(m.reels_comments_30d));}
  line(panel,key==="facebook"?"Реакции на посты за 30 дней":"Лайки на постах за 30 дней",fmt(m.likes_30d));
- line(panel,"Комментарии / ответы",fmt(m.comments_30d));if(key==="youtube"){line(panel,"Всего публичных видео",fmt(m.channel_videos_total));line(panel,"Просмотры роликов, опубликованных за 30 дней",fmt(m.views_30d));}else{line(panel,"Репосты",fmt(m.shares_30d));line(panel,key==="threads"?"Просмотры постов за 30 дней":"Охват",fmt(key==="threads"?m.views_30d:m.reach_30d));}
+ line(panel,"Комментарии / ответы",fmt(m.comments_30d));if(key==="youtube"){line(panel,"Всего публичных видео",fmt(m.channel_videos_total));line(panel,"Просмотры канала (всего)",fmt(m.channel_views_total));line(panel,"Просмотры роликов, опубликованных за 30 дней",fmt(m.views_30d));}else{line(panel,"Репосты",fmt(m.shares_30d));line(panel,key==="threads"?"Просмотры постов за 30 дней":"Охват",fmt(key==="threads"?m.views_30d:m.reach_30d));}
  const tr=traffic?.metrics||{};
  for(const [period,label] of [["last7","Сессии GA4 за 7 дней"],["last30","Сессии GA4 за 30 дней"]]){
  line(panel,label,traffic?.day===today?fmt(tr[period]?.[key]?.sessions):"—");
