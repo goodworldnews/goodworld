@@ -765,28 +765,50 @@ async function applyEditorialOverrides(rows){
  console.log("GoodWorld translation quality: "+edits+" post-edited fields applied; "+stale+" stale overrides skipped.");
 }
 // Audit the actual deploy-time files AFTER editorial overrides have been applied.
+// Diagnostic flags only: never claim semantic review from these checks.
+function translationQualityFlags(s,t,lang){
+ const flags=new Set(),fields=["title","summary","body"];
+ const digits=x=>String(x).normalize("NFKC").replace(/[٠-٩۰-۹०-९০-৯]/g,d=>String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹०१२३४५६७८९০১২৩৪৫৬৭৮৯".indexOf(d)%10));
+ const years=x=>new Set(digits(x).match(/(?<![0-9])(?:19[0-9]{2}|20[0-9]{2})(?![0-9])/g)||[]);
+ const script={ar:/[\u0600-\u06ff]/u,ur:/[\u0600-\u06ff]/u,bn:/[\u0980-\u09ff]/u,hi:/[\u0900-\u097f]/u,zh:/[\u3400-\u9fff]/u,ja:/[\u3040-\u30ff\u3400-\u9fff]/u,ko:/[\uac00-\ud7af]/u,el:/[\u0370-\u03ff]/u,ka:/[\u10a0-\u10ff\u1c90-\u1cbf]/u,hy:/[\u0530-\u058f]/u,ru:/[\u0400-\u052f]/u,uk:/[\u0400-\u052f]/u,be:/[\u0400-\u052f]/u,bg:/[\u0400-\u052f]/u,mk:/[\u0400-\u052f]/u};
+ for(const f of fields){
+  const original=s[f],value=t[f];
+  if(typeof value!=="string"||!value.trim()){flags.add("missing_field");continue}
+  if(value.trim().toLowerCase()===original.trim().toLowerCase())flags.add("untranslated_field");
+  if(value.trim().length<Math.max(f==="title"?5:15,original.trim().length*(["zh","ja","ko"].includes(lang)?.14:.28)))flags.add("short_field");
+  if(script[lang]&&!script[lang].test(value))flags.add("wrong_script");
+  for(const year of years(original))if(!years(value).has(year))flags.add("year_check");
+  for(const segment of original.split(/(?<=[.!?])\s+/)){
+   const clean=segment.trim();if(clean.length>=45&&value.includes(clean))flags.add("untranslated_sentence");
+  }
+  if(f==="body"&&original.split(/\n\s*\n/).length>=3&&value.split(/\n\s*\n/).length<2)flags.add("paragraph_check");
+ }
+ return [...flags];
+}
 async function writeTranslationHealth(rows){
- const langs=Object.keys(LOCALIZED).filter(l=>l!=="en"),editorial=["ru","es","fr","pt","zh","hi","ar","bn","id","ur"];
+ const langs=Object.keys(LOCALIZED).filter(l=>l!=="en"),editorial=langs;
  const dayOf=v=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Bratislava",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(v));
  const today=dayOf(Date.now()),sorted=[...rows].sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at));
  const fresh=sorted.filter(s=>Number.isFinite(Date.parse(s.published_at))&&dayOf(s.published_at)===today);
  const ids=new Set(rows.map(s=>s.id)),languages={},editorial_queue={};
- let todayComplete=0,complete=0,missingOrStale=0;
+ let todayComplete=0,complete=0,missingOrStale=0,archiveReviewed=0,flaggedPairs=0;const quality_queue={};
  const fields=["title","summary","body"];
  for(const lang of langs){
   let base={stories:{}};
   try{base=JSON.parse(await fs.readFile(path.join(OUT,"translations",lang+".json"),"utf8"));if(base.language!==lang||!base.stories||typeof base.stories!=="object")throw Error("Invalid translation pack");}
   catch(e){if(e.code!=="ENOENT")throw e;base={stories:{}};}
   let translated=0,missing=0,stale=0,invalid=0;
-  const reviewed=new Set();
+  const reviewed=new Set(),flagged=[];
   for(const s of sorted){
    const t=base.stories[s.id];
    if(!t){missing++;continue}
    if(fields.some(f=>t["original_"+f]!==s[f])){stale++;continue}
    if(fields.some(f=>typeof t[f]!=="string"||!t[f].trim())){invalid++;continue}
    translated++;
+   const flags=translationQualityFlags(s,t,lang);if(flags.length)flagged.push({slug:s.slug,flags});
    if(fields.every(f=>Array.isArray(t.ai_postedited_fields)&&t.ai_postedited_fields.includes(f)))reviewed.add(s.slug);
   }
+  archiveReviewed+=reviewed.size;flaggedPairs+=flagged.length;quality_queue[lang]=flagged;
   const done=missing+stale+invalid===0;if(done)complete++;missingOrStale+=missing+stale+invalid;
   languages[lang]={translated,missing,stale,invalid,withdrawn_in_file:Object.keys(base.stories).filter(id=>!ids.has(id)).length,complete:done};
   if(editorial.includes(lang)){
@@ -796,7 +818,7 @@ async function writeTranslationHealth(rows){
    todayComplete+=today_complete;
   }
  }
- await fs.writeFile(path.join(OUT,"translation-health.json"),JSON.stringify({local_date:today,today_published:fresh.length,today_editorial_complete:todayComplete,today_editorial_expected:fresh.length*editorial.length,editorial_queue,checked_at:new Date().toISOString(),published_stories:rows.length,target_languages:langs.length,technically_complete_languages:complete,missing_or_stale_translations:missingOrStale,quality_notice:"Machine translation coverage and AI editorial fields are measured separately; this audit does not certify native-language review.",languages},null,2)+"\n","utf8");
+ await fs.writeFile(path.join(OUT,"translation-health.json"),JSON.stringify({local_date:today,today_published:fresh.length,today_editorial_complete:todayComplete,today_editorial_expected:fresh.length*editorial.length,editorial_queue,archive_editorial_complete:archiveReviewed,archive_editorial_expected:rows.length*editorial.length,quality_flagged_pairs:flaggedPairs,quality_queue,checked_at:new Date().toISOString(),published_stories:rows.length,target_languages:langs.length,technically_complete_languages:complete,missing_or_stale_translations:missingOrStale,quality_notice:"All 48 languages are audited. Structural flags are review leads, not proof of error or semantic accuracy; AI editorial fields do not certify native-language review.",languages},null,2)+"\n","utf8");
  console.log("GoodWorld live translation health: "+todayComplete+"/"+fresh.length*editorial.length+" editorial pairs; "+complete+"/"+langs.length+" complete translation languages");
 }
 
