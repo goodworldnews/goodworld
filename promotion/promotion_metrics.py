@@ -193,6 +193,47 @@ def instagram():
     result.update(reels_today=sum(r["day"]==DAY for r in reels),reels_7d=sum(r["day"]>=DAY-dt.timedelta(days=6) for r in reels),reels_30d=len(reels),reels_likes_30d=total(reels,"likes"),reels_comments_30d=total(reels,"comments"))
     return result
 
+def youtube():
+    from youtube_first_short import token,get,CHANNEL
+    t=token()
+    items=get(t,"channels",{"part":"contentDetails,statistics","mine":"true"}).get("items",[])
+    if len(items)!=1 or items[0]["id"]!=CHANNEL:raise ValueError("Wrong YouTube channel")
+    c=items[0];stats=c.get("statistics",{})
+    def number(x):
+        return num(int(x)) if isinstance(x,str) and x.isdigit() else num(x)
+    playlist=c["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids=[];seen=set();cursor=None;cursors=set()
+    for _ in range(10):
+        q={"part":"snippet,contentDetails","playlistId":playlist,"maxResults":50}
+        if cursor:q["pageToken"]=cursor
+        data=get(t,"playlistItems",q)
+        items=data.get("items")
+        if not isinstance(items,list):raise ValueError("Invalid uploads playlist")
+        for p in items:
+            vid=p["contentDetails"]["videoId"]
+            if vid not in seen and local_day(p["snippet"]["publishedAt"])>=START.date():
+                seen.add(vid);ids.append(vid)
+        if not data.get("nextPageToken") or (items and all(local_day(p["snippet"]["publishedAt"])<START.date() for p in items)):break
+        cursor=data["nextPageToken"]
+        if cursor in cursors:raise ValueError("Incomplete YouTube pagination")
+        cursors.add(cursor)
+    else:raise ValueError("YouTube pagination limit")
+    rows=[]
+    for i in range(0,len(ids),50):
+        videos=get(t,"videos",{"part":"snippet,statistics,status","id":",".join(ids[i:i+50])}).get("items",[])
+        for v in videos:
+            sn=v["snippet"];st=v.get("statistics",{})
+            if sn["channelId"]!=CHANNEL or v["status"]["privacyStatus"]!="public":continue
+            slug=story_slug(sn.get("description",""))
+            if not slug and v["id"]=="RaAGfKNf-Tg":slug="news-b31811babe1e45b7bf5f3a295dec6854"
+            if not slug:continue
+            day=local_day(sn["publishedAt"])
+            if not START.date()<=day<=DAY:continue
+            rows.append(dict(day=day,slug=slug,title=sn["title"][:250],likes=number(st.get("likeCount")),comments=number(st.get("commentCount")),shares=None,views=number(st.get("viewCount"))))
+    result=metrics("youtube",number(stats.get("subscriberCount")),rows,"Shares unavailable")
+    result.update(views_30d=total(rows,"views"),channel_views_total=number(stats.get("viewCount")),channel_videos_total=number(stats.get("videoCount")))
+    return result
+
 def safe_error(exc):
     if isinstance(exc,HTTPFailure):return "HTTP "+str(exc.status)
     if isinstance(exc,RuntimeError) and re.fullmatch(r"Meta HTTP \d+; code \d+; subcode \d+",str(exc)):return str(exc)
@@ -200,7 +241,7 @@ def safe_error(exc):
     return type(exc).__name__
 
 def workflow(channel):
-    url="https://api.github.com/repos/goodworldnews/goodworld/actions/workflows/goodworld-"+channel+".yml/runs?event=schedule&per_page=1"
+    url="https://api.github.com/repos/goodworldnews/goodworld/actions/workflows/goodworld-"+("reels" if channel=="youtube" else channel)+".yml/runs?event=schedule&per_page=1"
     try:
         data=json.loads(request(url,token=os.environ["GITHUB_TOKEN"])[0])
         r=data["workflow_runs"][0]
@@ -209,7 +250,7 @@ def workflow(channel):
 
 def main():
     channels=[]
-    for channel,fn in [("bluesky",bluesky),("facebook",facebook),("threads",threads),("instagram",instagram)]:
+    for channel,fn in [("bluesky",bluesky),("facebook",facebook),("threads",threads),("instagram",instagram),("youtube",youtube)]:
         try:result=fn()
         except Exception as exc:result=dict(channel=channel,state="error",error_code=safe_error(exc))
         result.update(workflow(channel))
