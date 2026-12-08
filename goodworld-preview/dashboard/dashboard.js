@@ -195,11 +195,29 @@ async function promotion(g){
    if(v){
     const status=(id,claimed)=>id?"Опубликовано":claimed?"Ожидает проверки":past?"Не опубликовано":"Запланировано";
     const counters=node("div",null,"promo-counters");counters.append(node("span","Готово"),node("span","IG: "+status(v.instagram_id,v.instagram_claimed_at)),node("span","YT: "+status(v.youtube_id,v.youtube_claimed_at)));item.append(counters);
+    const previewButton=node("button","▶ Посмотреть видео","video-preview-button");previewButton.type="button";
+    const preview=node("div",null,"video-preview");preview.hidden=true;
+    previewButton.addEventListener("click",async()=>{
+     if(!preview.hidden){preview.querySelector("video")?.pause();preview.replaceChildren();preview.hidden=true;previewButton.textContent="▶ Посмотреть видео";return}
+     previewButton.disabled=true;previewButton.textContent="Загрузка…";
+     try{
+      if(!/^news-[a-z0-9-]{1,100}$/.test(v.slug)||![1,2,3].includes(v.slot))throw Error("Invalid video");
+      const path="queue/"+today+"/"+v.slot+"-"+v.slug+".mp4";
+      const {data:signed,error:signError}=await client.storage.from("goodworld-reels-private").createSignedUrl(path,600);
+      if(g!==generation)return;
+      if(signError||!signed?.signedUrl)throw Error("Unavailable");
+      const video=document.createElement("video");video.controls=true;video.playsInline=true;video.preload="metadata";video.src=signed.signedUrl;video.setAttribute("aria-label",v.title);
+      preview.replaceChildren(video);preview.hidden=false;previewButton.textContent="Скрыть видео";
+      video.addEventListener("error",()=>{preview.replaceChildren(node("p","Не удалось загрузить видео. Закройте и откройте просмотр снова.","warn"));},{once:true});
+     }catch{preview.replaceChildren(node("p","Видео недоступно. Проверьте авторизацию и попробуйте снова.","warn"));preview.hidden=false;previewButton.textContent="Закрыть";}
+     finally{previewButton.disabled=false}
+    });
+    item.append(previewButton,preview);
     for(const [label,id,href] of [["Reel",v.instagram_id,"https://www.instagram.com/"],["Short",v.youtube_id,"https://www.youtube.com/shorts/"]]){if(label==="Short"&&id&&/^[A-Za-z0-9_-]{11}$/.test(id)){const a=node("a","Открыть "+label);a.href=href+id;a.target="_blank";a.rel="noopener noreferrer";item.append(a)}}
    }
    queuePanel.append(item);
   }
-  queuePanel.append(node("p","Подготовка в 09:25 и повторное пополнение в 10:25. Три уникальных ролика в день, общие для двух платформ. Публикация YouTube после подтверждения Instagram; суточный лимит учитывает также тестовые и ручные ролики.","promo-note"));
+  queuePanel.append(node("p","Подготовка в 09:25 и повторное пополнение в 10:25. До трёх уникальных роликов в день из новостей за последние 7 дней, общих для двух платформ. Публикация YouTube после подтверждения Instagram; суточный лимит учитывает также тестовые и ручные ролики.","promo-note"));
  }catch{queuePanel.append(node("p","Не удалось получить состояние очереди. Не считаем отсутствующие данные нулём.","warn"))}
  e.append(queuePanel);
  const grid=node("div",null,"cols promotion-grid");
