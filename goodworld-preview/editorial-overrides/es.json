@@ -1,6 +1,6 @@
 {
   "language": "es",
-  "updated_at": "2026-12-08T07:06:14Z",
+  "updated_at": "2026-12-08T08:01:20Z",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -493,6 +493,14 @@
       "title": "Una planta piloto finlandesa de reciclaje de baterías obtiene muestras utilizables de níquel, cobalto y litio",
       "summary": "Fortum obtuvo en su planta piloto de Harjavalta, en Finlandia, las primeras muestras para clientes de sulfato de níquel, sulfato de cobalto e hidróxido de litio de calidad apta para baterías, un paso importante hacia la reutilización de materiales valiosos de las baterías.",
       "body": "Un proceso piloto de reciclaje en Finlandia ha permitido obtener muestras de tres materiales que los fabricantes necesitan para producir baterías nuevas. El 23 de noviembre de 2026, Fortum anunció que los trabajos en sus instalaciones de Harjavalta habían dado como resultado sulfato de níquel, sulfato de cobalto e hidróxido de litio de calidad apta para baterías.\n\nSe trata de las primeras muestras destinadas a clientes, elaboradas durante una campaña piloto, y no de un anuncio del inicio de la producción comercial a gran escala. Según Fortum, los posibles clientes están evaluando las muestras y ya se están negociando futuros acuerdos de suministro. La empresa informó de comentarios alentadores durante el proceso de homologación.\n\nLa tecnología busca recuperar materiales de alta pureza de las baterías usadas. El proceso recircula internamente reactivos químicos esenciales, lo que, según Fortum, podría reducir los residuos y el consumo de productos químicos, recurriendo en mayor medida a la electricidad en lugar de a reactivos químicos suministrados desde el exterior. Si el método logra aplicarse a mayor escala, los materiales reciclados podrían contribuir a las cadenas europeas de suministro de baterías y reducir la demanda de algunas materias primas de nueva extracción.\n\nEn 2025, la Comisión Europea reconoció Harjavalta como proyecto estratégico en el marco del Reglamento de Materias Primas Fundamentales de la UE. Business Finland y el Fondo de Innovación de la UE también se han comprometido a apoyar los trabajos de desarrollo relacionados. Todavía hacen falta más pruebas y la homologación por parte de los clientes, pero la obtención de estas primeras muestras constituye un avance concreto hacia una fabricación de baterías más limpia."
+    },
+    "news-faaf2eeb89764946a5a8b8bee2289497": {
+      "source_title": "Firefighters bring Hector the Labradoodle and his owner safely home from river rescue",
+      "source_summary": "Firefighters rescued a dog trapped in riverside brambles and helped his owner reach safety in Essex.",
+      "source_body": "A walk along the River Lea ended with a safe reunion on November 28 after Hector, a Labradoodle, became entangled in dense vegetation beside the water. His owner also needed help. Firefighters from three local stations responded, first bringing the person to safety. The rescue team then crossed the water using specialist equipment and freed the dog from the brambles. Essex County Fire and Rescue Service confirmed that Hector was unharmed and back with his owner on dry land. The incident was closed following the successful rescue.",
+      "title": "Los bomberos rescatan al labradoodle Hector y a su dueño junto a un río",
+      "summary": "Los bomberos liberaron a un perro atrapado entre zarzas a orillas de un río y pusieron a salvo a su dueño en Essex.",
+      "body": "El 28 de noviembre, un paseo por la ribera del río Lea terminó con un feliz reencuentro después de que Hector, un perro de raza labradoodle, quedara enredado en la densa vegetación junto al agua. Su dueño también necesitó ayuda. Bomberos de tres parques locales acudieron al lugar y primero pusieron a salvo al hombre. Después, el equipo de rescate cruzó el río con material especializado y liberó al perro de las zarzas. El Servicio de Bomberos y Rescate del condado de Essex confirmó que Hector estaba ileso y se había reunido con su dueño en tierra firme. La intervención se dio por concluida tras el éxito del rescate."
     }
   }
 }
