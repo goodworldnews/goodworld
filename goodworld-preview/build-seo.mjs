@@ -453,22 +453,39 @@ async function writeSearchLandingPages(rows,photos){
 
 function sitemapXml(stories,locales,latestPublication,localizedPaths=[]){
   const lastmod=latestPublication?dateOnly(latestPublication):null;
-  const urls=[{url:SITE+"/",lastmod},{url:SITE+"/stories/",lastmod},
+  const entries=[{url:SITE+"/",lastmod},{url:SITE+"/stories/",lastmod},
     {url:SITE+"/about.html",lastmod:null},
     {url:SITE+"/editorial-policy.html",lastmod:null},
     {url:SITE+"/contact.html",lastmod:null}].concat(
     locales.map(lang=>({url:SITE+"/"+lang+"/",lastmod})),
     stories.map(s=>({url:seoUrl(s),lastmod:dateOnly(s.published_at)})),localizedPaths.map(x=>({url:SITE+x.path,lastmod:x.lastmod})));
+  const urls=[...new Map(entries.map(x=>[x.url,x])).values()];
+  const known=new Set(Object.keys(LOCALIZED)),groups=new Map(),members=new Map();
+  // Only actual indexable sitemap URLs can participate in alternate clusters.
+  // Never create a URL merely because a translation file exists.
+  for(const x of urls){
+    const p=new URL(x.url).pathname,first=p.split("/")[1];
+    const lang=known.has(first)?first:"en";
+    const key=lang==="en"?p:p.slice(first.length+1)||"/";
+    if(!groups.has(key))groups.set(key,new Map());
+    const group=groups.get(key),code=hreflangCode(lang);
+    if(group.has(code)&&group.get(code)!==x.url)throw new Error("Duplicate hreflang variant: "+key+" "+code);
+    group.set(code,x.url);members.set(x.url,group);
+  }
+  const alternateXml=x=>{
+    const group=members.get(x.url);
+    if(group.size<2)return "";
+    const links=[...group.entries()];
+    if(group.has("en"))links.push(["x-default",group.get("en")]);
+    return links.map(([code,href])=>'<xhtml:link rel="alternate" hreflang="'+esc(code)+'" href="'+esc(href)+'"/>').join("");
+  };
   return '<?xml version="1.0" encoding="UTF-8"?>\n'+
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+
     urls.map(x=>'  <url><loc>'+esc(x.url)+'</loc>'+
-      (x.lastmod?'<lastmod>'+x.lastmod+'</lastmod>':'')+
-      (x.url===SITE+"/"||locales.some(language=>x.url===SITE+"/"+language+"/")?
-       '<changefreq>hourly</changefreq>':'')+
+      (x.lastmod?'<lastmod>'+x.lastmod+'</lastmod>':'')+alternateXml(x)+
       '</url>').join("\n")+
     '\n</urlset>\n';
 }
-
 
 
 // Only editor-reviewed, indexable articles can enter the Google News sitemap.
@@ -815,7 +832,22 @@ async function main(){
   const locales=await writeSearchLandingPages(visibleRows,photos);
   const latest=visibleRows.filter(s=>s.status==="published"&&s.published_at)
     .sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at))[0];
-  await fs.writeFile(path.join(OUT,"sitemap.xml"),sitemapXml(stories,locales,latest?.published_at,[...localized.paths,...topics.paths]),"utf8");
+  const sitemap=sitemapXml(stories,locales,latest?.published_at,[...localized.paths,...topics.paths]);
+  // Fail the deployment instead of publishing inconsistent or dangling sitemap entries.
+  const sitemapUrls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+  const sitemapSet=new Set(sitemapUrls);
+  for(const m of sitemap.matchAll(/<xhtml:link rel="alternate" hreflang="[^"]+" href="([^"]+)"\/>/g)){
+    if(!sitemapSet.has(m[1]))throw new Error("Sitemap alternate missing from loc entries");
+  }
+  const coverage={generated_at:new Date().toISOString(),sitemap_urls:sitemapUrls.length,by_language:{}};
+  for(const lang of ["en",...Object.keys(LOCALIZED)]){
+    const home=lang==="en"?SITE+"/":SITE+"/"+lang+"/";
+    const prefix=lang==="en"?SITE+"/stories/":home+"stories/";
+    coverage.by_language[lang]={homepage_indexable:sitemapSet.has(home),archive_indexable:sitemapSet.has(prefix),article_urls:sitemapUrls.filter(u=>u.startsWith(prefix)&&u.endsWith(".html")).length};
+  }
+  await fs.writeFile(path.join(OUT,"seo-coverage.json"),JSON.stringify(coverage,null,2)+"\n","utf8");
+  console.log("GoodWorld SEO coverage: "+JSON.stringify(coverage));
+  await fs.writeFile(path.join(OUT,"sitemap.xml"),sitemap,"utf8");
   await fs.writeFile(path.join(OUT,"news-sitemap.xml"),googleNewsSitemapXml(stories),"utf8");
   await fs.writeFile(path.join(OUT,"feed.xml"),buildRssFeed(visibleRows),"utf8");
   const socialPages=await writeSocialPreviews(rows,photos);
