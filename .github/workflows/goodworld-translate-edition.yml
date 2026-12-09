@@ -1,0 +1,82 @@
+name: GoodWorld prepublication edition translations
+on:
+  schedule:
+    - cron: '0 16,17,3,4,5,6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/goodworld-translate-edition.yml'
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: goodworld-private-edition-translation
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      proceed: ${{ steps.gate.outputs.proceed }}
+    steps:
+      - id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          hour=$(TZ=Europe/Bratislava date +%H)
+          if [ "$EVENT" != schedule ] || [[ "$hour" == 18 || "$hour" == 05 || "$hour" == 07 ]]; then
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+          fi
+  translate:
+    needs: plan
+    if: needs.plan.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        language: [zh, hi, es, ar, fr, bn, pt, id, ur, ru, de, it, pl, nl, uk, ro, tr, ja, ko, bg, cs, da, et, fi, el, hu, ga, lv, lt, sk, sl, sv, sq, nb, az, ca, eu, gl, hr, mt, be, bs, is, mk, sr, ka, hy, cnr]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check private edition coverage
+        id: pending
+        run: |
+          needed=$(python goodworld-preview/translate_edition.py --needs-work ${{ matrix.language }})
+          case "$needed" in true|false) ;; *) exit 1 ;; esac
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+      - name: Cache Argos model
+        if: steps.pending.outputs.needed == 'true' && !contains(fromJSON('["hr","mt","be","bs","is","mk","sr","ka","hy","cnr"]'), matrix.language)
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/argos-translate/packages
+          key: goodworld-argos-model-${{ matrix.language }}-v1
+      - name: Install existing offline model backend
+        if: steps.pending.outputs.needed == 'true'
+        env:
+          LANG_CODE: ${{ matrix.language }}
+        run: |
+          case "$LANG_CODE" in
+            cnr)
+              python -m pip install 'huggingface_hub>=0.27,<2'
+              python -m pip install --prefer-binary --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu 'llama-cpp-python>=0.3.16,<0.4'
+              ;;
+            hr|mt|be|bs|is|mk|sr|ka|hy)
+              python -m pip install 'ctranslate2>=4.5,<5' 'sentencepiece>=0.2,<1' 'huggingface_hub>=0.27,<2'
+              ;;
+            *) python -m pip install -r goodworld-preview/translation-requirements.txt ;;
+          esac
+      - name: Translate and checkpoint privately
+        if: steps.pending.outputs.needed == 'true'
+        env:
+          OMP_NUM_THREADS: "2"
+        run: python goodworld-preview/translate_edition.py --translate ${{ matrix.language }}

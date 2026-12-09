@@ -53,7 +53,7 @@ function renderDispatcher(snapshot,report){
  const ts=snapshot.tasks.map(t=>({...t}));
  if(report&&dispatcherExpected&&report.local_date===snapshot.local_day&&report.today_published===dispatcherExpected.today&&report.published_stories===dispatcherExpected.total&&Number.isFinite(report.target_languages)&&Number.isFinite(report.technically_complete_languages)&&Number.isFinite(report.missing_or_stale_translations)&&Number.isFinite(report.today_editorial_expected)&&Number.isFinite(report.today_editorial_complete)){
   const machine=ts.find(t=>t.process_id==="machine_translation"),editor=ts.find(t=>t.process_id==="editorial_translation");
-  if(machine){machine.status=report.technically_complete_languages===report.target_languages&&report.missing_or_stale_translations===0?"verified":"attention";machine.result=fmt(report.technically_complete_languages)+"/"+fmt(report.target_languages)+" языков полностью; отсутствует/устарело "+fmt(report.missing_or_stale_translations)+" · опубликованный отчёт";machine.last_at=report.checked_at}
+  if(machine){machine.result+=" | Архив: "+fmt(report.technically_complete_languages)+"/"+fmt(report.target_languages)+" языков полностью; отсутствует/устарело "+fmt(report.missing_or_stale_translations);}
   if(editor){editor.status=report.today_editorial_expected>0&&report.today_editorial_complete===report.today_editorial_expected?"verified":report.today_editorial_expected===0?"pending":"attention";editor.result=fmt(report.today_editorial_complete)+"/"+fmt(report.today_editorial_expected)+" сегодня; архив "+fmt(report.archive_editorial_complete)+"/"+fmt(report.archive_editorial_expected)+" · опубликованный отчёт";editor.last_at=report.checked_at}
  }
  const byId=new Map(ts.map(t=>[t.process_id,t]));
