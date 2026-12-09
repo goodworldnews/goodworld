@@ -1,6 +1,6 @@
 {
   "language": "ur",
-  "updated_at": "2026-12-08T17:15:00Z",
+  "updated_at": "2026-12-09",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -541,6 +541,14 @@
       "title": "ناسا کی دوربینوں نے پہلی بار اینڈرومیڈا میں دو ستاروں کے انضمام کی مکمل روداد مرتب کی",
       "summary": "ویب دوربین کے مشاہدات نے ماہرین فلکیات کو اینڈرومیڈا کہکشاں میں ستاروں کے ایک نادر انضمام کا سراغ لگانے میں مدد دی۔ کئی برسوں کے زیر سرخ اور مرئی روشنی کے اعداد و شمار سے معلوم ہوا کہ ایک دیوقامت ستارے نے اپنے ساتھی ستارے کو نگلنے سے پہلے اور بعد میں کیا ہوا۔",
       "body": "ماہرین فلکیات نے ناسا کی کئی خلائی دوربینوں اور زمین پر موجود رصدگاہوں کے مشاہدات کی مدد سے معلوم کیا ہے کہ تقریباً 25 لاکھ نوری سال دور ایک کہکشاں میں دو ستارے کس طرح ضم ہوئے۔ 18 نومبر 2026 کو شائع ہونے والی رپورٹ میں ناسا نے اینڈرومیڈا کہکشاں کے اس غیر معمولی نظام کی تفصیل بیان کی، جسے باؤ کا نام دیا گیا ہے۔\n\nمحققین نے پہلی بار فروری 2023 میں ناسا کے ختم ہو چکے NEOWISE مشن کے اعداد و شمار میں زیر سرخ روشنی میں تبدیلی دیکھی۔ بعد کے مشاہدات سے پتا چلا کہ ایک عمر رسیدہ دیوقامت ستارے کے گرد گردوغبار اور گیس موجود تھی۔ سائنس دانوں نے نتیجہ اخذ کیا کہ یہ ستارہ اپنے سے چھوٹے ساتھی ستارے کے ساتھ تعامل کر رہا تھا اور دونوں بتدریج ایک دوسرے کے قریب آ رہے تھے۔\n\nنومبر 2025 میں دونوں ستارے بالآخر ضم ہوئے تو نظام کی چمک بڑھ گئی۔ دسمبر میں جیمز ویب خلائی دوربین نے زیر سرخ مشاہدات حاصل کیے جن سے انضمام کے نتیجے میں بننے والے ستارے کے اردگرد گرم گردوغبار کا پتا چلا۔ اس کے طاقتور آلات نے محققین کو نئے مشاہدات کا کئی برس پرانی پیمائشوں سے تعلق جوڑنے میں مدد دی۔\n\nمختلف دوربینوں کے مشاہدات کو یکجا کرنے سے ٹیم محض ایک مختصر چمک دیکھنے کے بجائے انضمام سے پہلے، اس کے دوران اور بعد میں نظام کا مطالعہ کر سکی۔ یہ اہم ہے کیونکہ قریب واقع دو ستاروں کے نظام عام ہیں، مگر ان کے آخری تعامل کو اس قدر تفصیل سے دیکھنا غیر معمولی ہے۔\n\nنتائج سے سائنس دانوں کو ستاروں کی زندگی کے مراحل اور ان کے انضمام کے نتیجے میں خلا میں مادے کی ازسرنو تقسیم کو سمجھنے میں مدد ملتی ہے۔ اس کا مطلب یہ نہیں کہ دو ستاروں کا انضمام پہلی بار دیکھا گیا ہے۔ اصل پیش رفت مختلف شواہد سے ایک مخصوص نظام کی تفصیلی تاریخ مرتب کرنا ہے۔"
+    },
+    "news-18a23d43af6f4ac8a72ea59a9bacba39": {
+      "source_title": "AI study identifies more potential clinical trial candidates in lung cancer care",
+      "source_summary": "A London hospital study identified 33 potentially eligible clinical trial participants using AI, compared with four recorded in specialist meeting documentation.",
+      "source_body": "Researchers at Barts Health in London have tested artificial intelligence as a way to support decisions about lung cancer care. In a review of 344 specialist discussions covering 97 patients, the system identified 33 people who might qualify for clinical trials, compared with four noted in meeting records. It also matched clinicians on standard treatment decisions in 98 percent of relevant cases. The findings, reported by the NHS trust on 23 November 2026, suggest a useful role for software in reviewing clinical information. Potential eligibility is not the same as enrolment, and the study did not establish improved survival or faster treatment. Doctors remain responsible for decisions about patient care.",
+      "title": "پھیپھڑوں کے سرطان کی نگہداشت میں مصنوعی ذہانت سے طبی آزمائشوں کے مزید ممکنہ امیدواروں کی شناخت",
+      "summary": "لندن کے ایک ہسپتال کی تحقیق میں مصنوعی ذہانت کی مدد سے 33 ایسے افراد کی شناخت ہوئی جو طبی آزمائشوں میں شرکت کے اہل ہو سکتے ہیں، جبکہ ماہرین کے اجلاسوں کے ریکارڈ میں چار افراد کا ذکر تھا۔",
+      "body": "لندن کے بارٹس ہیلتھ کے محققین نے پھیپھڑوں کے سرطان کے مریضوں کی نگہداشت سے متعلق فیصلوں میں معاونت کے لیے مصنوعی ذہانت کا تجربہ کیا۔ 97 مریضوں سے متعلق ماہرین کی 344 مشاورتوں کے جائزے میں نظام نے 33 ایسے افراد کی شناخت کی جو طبی آزمائشوں میں شرکت کے اہل ہو سکتے ہیں، جبکہ اجلاسوں کے ریکارڈ میں چار افراد کا ذکر تھا۔ معمول کے علاج سے متعلق فیصلوں میں بھی 98 فیصد متعلقہ معاملات میں نظام کی رائے معالجین کے فیصلوں سے مطابقت رکھتی تھی۔ برطانیہ کی قومی صحت سروس کے متعلقہ ٹرسٹ نے 23 نومبر 2026 کو یہ نتائج جاری کیے، جن سے اشارہ ملتا ہے کہ طبی معلومات کے جائزے میں سافٹ ویئر مفید کردار ادا کر سکتا ہے۔ ممکنہ اہلیت کا مطلب آزمائش میں باقاعدہ شمولیت نہیں ہے، اور تحقیق سے یہ ثابت نہیں ہوا کہ مریضوں کی بقا بہتر ہوئی یا علاج جلد شروع ہوا۔ مریضوں کی نگہداشت کے فیصلوں کی ذمہ داری بدستور ڈاکٹروں پر ہے۔"
     }
   }
 }

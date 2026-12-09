@@ -1,6 +1,6 @@
 {
   "language": "ar",
-  "updated_at": "2026-12-08T17:15:00Z",
+  "updated_at": "2026-12-09",
   "description": "Editorially post-edited title, summary and complete article body. English Supabase source is authoritative; human/AI edits are preserved unless the source title changes.",
   "stories": {
     "peru-seven-rescued-pelicans-released-into-pacific-2026": {
@@ -547,6 +547,14 @@
       "title": "تلسكوبات ناسا تعيد للمرة الأولى بناء التسلسل الكامل لاندماج نجمين في أندروميدا",
       "summary": "ساعدت أرصاد تلسكوب ويب علماء الفلك على تتبع اندماج نجمي نادر في مجرة أندروميدا. وبالجمع بين بيانات الأشعة تحت الحمراء والضوء المرئي على مدى سنوات، تمكنوا من كشف ما حدث قبل ابتلاع نجم عملاق رفيقه وبعده.",
       "body": "أعاد علماء الفلك بناء تفاصيل اندماج نجمين في مجرة تبعد نحو 2.5 مليون سنة ضوئية، مستعينين بأرصاد عدة تلسكوبات فضائية تابعة لناسا ومرافق رصد أرضية. وفي تقرير نُشر في 18 نوفمبر 2026، وصفت ناسا هذا النظام غير المعتاد في مجرة أندروميدا، الذي أُطلق عليه اسم «باو».\n\nلاحظ الباحثون لأول مرة تغيرات في الأشعة تحت الحمراء في فبراير 2023، في بيانات مهمة ناسا المنتهية NEOWISE. وأظهرت الأرصاد اللاحقة مؤشرات على وجود غبار وغاز حول نجم عملاق متقدم في العمر. وخلص العلماء إلى أن النجم كان يتفاعل مع رفيق أصغر، وأن الجرمين كانا يقتربان تدريجياً أحدهما من الآخر.\n\nفي نوفمبر 2025، ازداد سطوع النظام عندما اندمج النجمان أخيراً. وفي ديسمبر، جمع تلسكوب جيمس ويب الفضائي بيانات بالأشعة تحت الحمراء كشفت عن غبار ساخن حول النجم الناتج عن الاندماج. وساعدت أجهزته المتطورة الباحثين على ربط الأرصاد الجديدة بقياسات تعود إلى سنوات سابقة.\n\nومن خلال الجمع بين أرصاد التلسكوبات المختلفة، استطاع الفريق دراسة النظام قبل الاندماج وأثناءه وبعده، بدلاً من الاكتفاء برصد ومضة قصيرة. وهذا مهم لأن الأنظمة النجمية الثنائية المتقاربة شائعة، لكن تتبع مراحل تفاعلها الأخيرة بهذا القدر من التفصيل أمر نادر.\n\nتحسن النتائج فهم العلماء لدورات حياة النجوم وكيفية إعادة توزيع المادة في الفضاء عند اندماجها. ولا تعني أن هذه أول مرة يُرصد فيها اندماج نجمين. ويتمثل الإنجاز في إعادة بناء تاريخ نظام محدد بالتفصيل استناداً إلى عدة مصادر للأدلة."
+    },
+    "news-18a23d43af6f4ac8a72ea59a9bacba39": {
+      "source_title": "AI study identifies more potential clinical trial candidates in lung cancer care",
+      "source_summary": "A London hospital study identified 33 potentially eligible clinical trial participants using AI, compared with four recorded in specialist meeting documentation.",
+      "source_body": "Researchers at Barts Health in London have tested artificial intelligence as a way to support decisions about lung cancer care. In a review of 344 specialist discussions covering 97 patients, the system identified 33 people who might qualify for clinical trials, compared with four noted in meeting records. It also matched clinicians on standard treatment decisions in 98 percent of relevant cases. The findings, reported by the NHS trust on 23 November 2026, suggest a useful role for software in reviewing clinical information. Potential eligibility is not the same as enrolment, and the study did not establish improved survival or faster treatment. Doctors remain responsible for decisions about patient care.",
+      "title": "دراسة للذكاء الاصطناعي تحدد مزيدًا من المرشحين المحتملين للتجارب السريرية في رعاية مرضى سرطان الرئة",
+      "summary": "حددت دراسة في مستشفى بلندن، باستخدام الذكاء الاصطناعي، 33 شخصًا قد يستوفون شروط المشاركة في تجارب سريرية، مقابل أربعة أشخاص ورد ذكرهم في محاضر اجتماعات الاختصاصيين.",
+      "body": "اختبر باحثون في مؤسسة بارتس هيلث الصحية بلندن استخدام الذكاء الاصطناعي لدعم القرارات المتعلقة برعاية مرضى سرطان الرئة. وعند مراجعة 344 مناقشة بين اختصاصيين شملت 97 مريضًا، حدد النظام 33 شخصًا قد يستوفون شروط المشاركة في تجارب سريرية، مقابل أربعة ورد ذكرهم في محاضر الاجتماعات. كما توافق مع قرارات الأطباء بشأن العلاج المعتاد في 98 في المئة من الحالات المعنية. وتشير النتائج التي أعلنتها المؤسسة التابعة لهيئة الخدمات الصحية الوطنية البريطانية في 23 نوفمبر 2026 إلى أن البرمجيات قد تؤدي دورًا مفيدًا في مراجعة المعلومات السريرية. ولا يعني احتمال استيفاء شروط المشاركة التسجيل الفعلي في التجارب، كما لم تثبت الدراسة تحسن البقاء على قيد الحياة أو تسريع العلاج. وتظل القرارات المتعلقة برعاية المرضى من مسؤولية الأطباء."
     }
   }
 }
