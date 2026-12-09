@@ -1,0 +1,83 @@
+name: GoodWorld Instagram single container diagnostic
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/goodworld-instagram-container-check.yml']
+permissions:
+  contents: read
+concurrency:
+  group: goodworld-instagram
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Run one authorized Instagram unpublished container diagnostic 2026-12-09'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Single unpublished container test
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os, re, sys, time
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.parse import urlencode
+          from urllib.error import HTTPError
+          from zoneinfo import ZoneInfo
+          if dt.datetime.now(ZoneInfo("Europe/Bratislava")).date().isoformat() != "2026-12-09":
+              sys.exit("Diagnostic window expired")
+          token=os.environ.get("INSTAGRAM_ACCESS_TOKEN","").strip()
+          if not token:sys.exit("No configured token")
+          account="17841479780173338"
+          image="https://jdmpmrhyjitmjyjuhtds.supabase.co/storage/v1/object/public/goodworld-media/a72ccd7d3e0992a60eccd99a24c91d8862712c6e01f03543dfd85e57052789d0.jpg"
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw):return None
+          opener=build_opener(NoRedirect)
+          def safe(value):
+              s=str(value).replace(token,"[REDACTED]")
+              s=re.sub(r'https?://[^\s]+','[URL]',s)
+              return re.sub(r'[\r\n\x00-\x1f]',' ',s)[:350]
+          def graph(path,params,post=False):
+              if path!=account and path!=account+"/media" and not re.fullmatch(r"[0-9]+",path):
+                  raise ValueError("Unexpected endpoint")
+              url="https://graph.facebook.com/v27.0/"+path
+              encoded=urlencode(params).encode()
+              req=Request(url if post else url+"?"+encoded.decode(),data=encoded if post else None,headers={"Authorization":"Bearer "+token,"Content-Type":"application/x-www-form-urlencoded"})
+              try:
+                  with opener.open(req,timeout=30) as resp:
+                      return json.loads(resp.read(65536))
+              except HTTPError as e:
+                  try:
+                      error=json.loads(e.read(16000)).get("error",{})
+                  except Exception:
+                      error={}
+                  print("Meta response",json.dumps({"http":e.code,**{k:error.get(k) for k in ("code","error_subcode","is_transient")},**{k:safe(error[k]) for k in ("message","error_user_title","error_user_msg","fbtrace_id") if k in error}},ensure_ascii=False),flush=True)
+                  sys.exit(1)
+          me=graph(account,{"fields":"id,username"})
+          if str(me.get("id"))!=account or me.get("username")!="goodworld.news.official":sys.exit("Wrong account")
+          print("Expected account verified",flush=True)
+          with opener.open(Request(image,headers={"User-Agent":"GoodWorldDiagnostic/1.0"}),timeout=20) as r:
+              data=r.read(8000001)
+              if r.status!=200 or r.headers.get_content_type()!="image/jpeg" or not data.startswith(b"\xff\xd8") or not 1000<len(data)<=8000000:
+                  sys.exit("Invalid public JPEG")
+              print("Public JPEG verified; bytes",len(data),flush=True)
+          print("POST /media once; no media_publish request will be made",flush=True)
+          # Only a draft container, never a post. No retries for creation.
+          result=graph(account+"/media",{"image_url":image,"caption":"Native parrots recover in New Zealand forest after two decades of protection. Representative photo: Wouter Koch, CC BY 4.0. https://creativecommons.org/licenses/by/4.0/"},True)
+          cid=str(result.get("id",""))
+          if not re.fullmatch(r"[0-9]+",cid):sys.exit("Creation response missing ID; do not retry")
+          print("Container created; ID",cid,flush=True)
+          for attempt in range(8):
+              state=graph(cid,{"fields":"status_code,status"})
+              code=state.get("status_code")
+              print("Container status:",safe(code),flush=True)
+              if code=="FINISHED":
+                  print("SUCCESS: unpublished container ready; no publication performed",flush=True)
+                  sys.exit(0)
+              if code in ("ERROR","EXPIRED","PUBLISHED"):
+                  print("Container detail:",safe(state.get("status","")),flush=True)
+                  sys.exit(1)
+              if code!="IN_PROGRESS":sys.exit("Unknown container status")
+              time.sleep(5)
+          sys.exit("Container created but not confirmed ready; no retry or publication")
+          PY
