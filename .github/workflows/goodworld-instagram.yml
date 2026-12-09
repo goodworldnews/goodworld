@@ -31,7 +31,7 @@ jobs:
       - name: Verify and distribute
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
-          MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'check' }}
+          MODE: ${{ github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Authorize single GoodWorld Instagram publication test 2026-12-09' && 'single-test' || (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'check' }}
         run: |
           python3 -m py_compile promotion/instagram_publish.py
           python3 promotion/instagram_publish.py "$MODE"

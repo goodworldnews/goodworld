@@ -283,7 +283,9 @@ def main(mode,out):
     if loaded is None:raise ValueError("No ready video for this slot; publishing stopped")
     slug,video,caption,q=loaded
     recent=recent_reels()
-    if sum(dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()==now.date() for r in recent)>=3 or any(q["title"] in (r.get("caption") or "") for r in recent):raise ValueError("Instagram daily limit or duplicate")
+    if sum(dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()==now.date() for r in recent)>=1:
+        print("Reduced daily Reel limit reached; no upload",flush=True);return
+    if any(q["title"] in (r.get("caption") or "") for r in recent):raise ValueError("Instagram duplicate")
     signed=bridge("prepare",slug,video.read_bytes(),"video/mp4").get("video_url","")
     if not signed.startswith("https://jdmpmrhyjitmjyjuhtds.supabase.co/storage/v1/object/sign/goodworld-reels-private/"):raise ValueError("Invalid signed video URL")
     cid=str(graph(ACCOUNT+"/media",{"media_type":"REELS","video_url":signed,"caption":caption,"share_to_feed":"false"},True).get("id",""))

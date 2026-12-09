@@ -233,14 +233,22 @@ def main(mode):
         if prepared:eligible.append((s,prepared))
         print("Card",s["slug"],"eligible" if prepared else "skipped: photo rights or rendering",flush=True)
     print("Eligible cards:",len(eligible),flush=True)
-    if control.get("paused") is True:
-        print("Instagram publishing paused: account restriction; no upload",flush=True);return
-    if control.get("paused") is not False:raise ValueError("Unverified account control")
+    test=mode=="single-test"
+    if test and (now.date().isoformat()!="2026-12-09" or now.hour>=19 or control.get("paused") is not True):
+        raise ValueError("Single test unavailable")
+    if control.get("paused") is True and not test:
+        print("Instagram publishing paused; no upload",flush=True);return
+    if not test and control.get("paused") is not False:raise ValueError("Unverified account control")
     if mode=="check":return
     if mode=="bootstrap" and records:
         print("Account already has media; push does not publish.");return
     if not 10<=now.hour<=22:
         print("Outside distribution hours");return
+    if sum(dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()==now.date() for r in records)>=2:
+        print("Reduced daily card limit reached; no upload",flush=True);return
+    if test:
+        eligible=[x for x in eligible if x[0]["slug"]=="news-66238e6f4ba340eeae744ccdb8b739e1"]
+        if len(eligible)!=1:raise ValueError("Authorized test story unavailable or already posted")
     for r in records:
         t=dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ)
         if t.date()==now.date() and t.hour==now.hour:
@@ -248,22 +256,25 @@ def main(mode):
     if not todo:return
     if not eligible:raise ValueError("No legally eligible cards")
     s,(data,caption)=eligible[0]
-    signed=bridge("prepare",s["slug"],data,"image/jpeg").get("image_url","")
+    signed=bridge("prepare-test" if test else "prepare",s["slug"],data,"image/jpeg").get("image_url","")
     if not signed.startswith("https://jdmpmrhyjitmjyjuhtds.supabase.co/storage/v1/object/sign/goodworld-instagram-cards/"):raise ValueError("Invalid media URL")
+    print("Creating one card container",s["slug"],flush=True)
     c=str(graph(ACCOUNT+"/media",{"image_url":signed,"caption":caption},True).get("id",""))
     if not re.fullmatch(r"[0-9]+",c):raise ValueError("Unconfirmed container")
     for _ in range(15):
         status=graph(c,{"fields":"status_code"}).get("status_code")
+        print("Card container status:",status,flush=True)
         if status=="FINISHED":break
         if status in ("ERROR","EXPIRED","PUBLISHED"):raise ValueError("Container "+status)
         time.sleep(4)
     else:raise ValueError("Container not ready")
+    print("Submitting media_publish once; no retries",flush=True)
     pid=str(graph(ACCOUNT+"/media_publish",{"creation_id":c},True).get("id",""))
     if not re.fullmatch(r"[0-9]+",pid):raise ValueError("Publication not confirmed")
     r=graph(pid,{"fields":"id,caption,permalink,timestamp"})
     link=r.get("permalink","")
     if str(r.get("id"))!=pid or  " ".join((r.get("caption") or "").split())!=" ".join(caption.split()) or not re.fullmatch(r"https://(?:www\.)?instagram\.com/p/[A-Za-z0-9_-]+/?",link):raise ValueError("Published media could not be verified")
-    bridge("confirm",s["slug"],json.dumps({"media_id":pid,"permalink":link}).encode(),"application/json")
+    if bridge("confirm",s["slug"],json.dumps({"media_id":pid,"permalink":link}).encode(),"application/json").get("ok") is not True:raise ValueError("Ledger confirmation failed")
     print("Published:",link,flush=True)
 if __name__=="__main__":
     try:main(sys.argv[1] if len(sys.argv)>1 else "check")
