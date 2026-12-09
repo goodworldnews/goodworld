@@ -86,7 +86,7 @@ function renderDispatcher(snapshot,report){
   const dependencies=(t.depends||[]).map(id=>byId.get(id)).filter(Boolean);
   if(dependencies.length){
    const unready=dependencies.filter(x=>!["verified","observed"].includes(x.status));
-   state.append(node("small",unready.length?"Ждёт по проекту: "+unready.map(x=>x.label).join(", "):"Зависимости подтверждены","dispatcher-deps "+(unready.length?"warn":"muted")));
+   state.append(node("small",t.process_id==="text"&&t.gate==="ready"&&unready.length?"Можно обработать накопленную очередь":unready.length?"Ждёт по проекту: "+unready.map(x=>x.label).join(", "):"Зависимости подтверждены","dispatcher-deps "+(unready.length&&!(t.process_id==="text"&&t.gate==="ready")?"warn":"muted")));
   }
   const result=node("div");result.append(node("span",t.result||"—"),node("small",t.last_at?"Последние данные: "+date(t.last_at):"Время результата не подтверждено","muted"));
   taskRows.push([name,t.schedule,state,result]);
