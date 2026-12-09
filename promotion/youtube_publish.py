@@ -91,13 +91,15 @@ def main(mode,out):
     catchup=mode=="catchup"
     if catchup and not (now.date().isoformat()=="2026-12-08" and now.hour in (14,15) and now.minute<50):
         print("Catchup window closed; no upload");return
-    slot=1 if catchup else SLOTS.get(now.hour)
+    from reels_publish import publication_slot
+    slot=1 if catchup else publication_slot(now)
     if not slot or ledger.get("pending") or len(ledger["rows"])>=5 or any(r["slot"]==slot for r in ledger["rows"]):
         print("YouTube slot unavailable or previous claim pending; no upload");return
     from reels_publish import load_queued
     loaded=load_queued(out,catchup=catchup)
     if loaded is None:
         print("No ready video for this slot; no YouTube upload");return
+    if loaded[3]["slot"]!=slot:raise ValueError("Slot changed; no upload")
     slug,headline,metadata,video=manifest(out)
     if loaded[0]!=slug or loaded[3]["sha256"]!=hashlib.sha256(video).hexdigest():raise ValueError("Prepared video mismatch")
     rows=uploads(t,me["contentDetails"]["relatedPlaylists"]["uploads"])

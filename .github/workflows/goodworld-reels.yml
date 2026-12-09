@@ -20,6 +20,8 @@ on:
       timezone: Europe/Bratislava
     - cron: '40 8,12,16,20,23 * * *'
       timezone: Europe/Bratislava
+    - cron: '10 9,13,17,21 * * *'
+      timezone: Europe/Bratislava
 permissions:
   contents: read
   id-token: write
@@ -36,19 +38,17 @@ jobs:
       - id: slot
         name: Resolve Bratislava time and permitted mode
         env:
-          REQUESTED: ${{ github.event_name == 'push' && 'check' || (github.event_name == 'workflow_dispatch' && inputs.youtube_catchup) && 'catchup' || (github.event_name == 'schedule' && github.event.schedule == '40 8,12,16,20,23 * * *') && 'youtube-backup' || ((github.event_name == 'schedule' && github.event.schedule == '20 8,12,16,20,23 * * *') || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'prepare' }}
+          REQUESTED: ${{ github.event_name == 'push' && 'check' || (github.event_name == 'schedule' && (github.event.schedule == '20 8,12,16,20,23 * * *' || github.event.schedule == '40 8,12,16,20,23 * * *' || github.event.schedule == '10 9,13,17,21 * * *')) && 'publish' || (github.event_name == 'workflow_dispatch' && inputs.publish) && 'publish' || 'prepare' }}
         run: |
           python3 - <<'PY'
           import datetime as dt, os
           from zoneinfo import ZoneInfo
           now=dt.datetime.now(ZoneInfo("Europe/Bratislava"))
           mode=os.environ["REQUESTED"]
-          if mode=="publish" and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and now.date().isoformat()=="2026-12-08" and now.hour==15 and now.minute<50: mode="catchup"
-          if mode=="catchup" and not (now.date().isoformat()=="2026-12-08" and now.hour in (14,15) and now.minute<50): mode="skip"
-          if mode=="youtube-backup": mode="youtube-only" if now.hour in (8,12,16,20,23) and now.minute>=40 else "skip"
-          if mode=="publish" and now.hour in (8,12,16,23): mode="youtube-only"
-          if mode=="publish" and now.hour!=20: mode="skip"
-          if mode=="prepare" and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and now.hour not in (6,7,9,10,17,18): mode="skip"
+          n=now.hour*60+now.minute
+          slot=next((s for t,s in ((500,4),(740,1),(980,2),(1220,3),(1400,5)) if t<=n<min(t+120,1440)),None)
+          if mode=="publish": mode="publish" if slot==3 else "youtube-only" if slot else "skip"
+          if mode=="prepare" and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and not (6<=now.hour<=11 or 17<=now.hour<=19): mode="skip"
           print("Bratislava:",now.isoformat(),"mode:",mode)
           with open(os.environ["GITHUB_OUTPUT"],"a") as f: f.write("mode="+mode+"\n")
           PY

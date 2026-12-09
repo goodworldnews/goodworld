@@ -203,6 +203,10 @@ def prepare_queue():
     if not q["rows"]:raise ValueError("No videos ready")
     if slots:print("::warning::Partial queue: not enough eligible stories; retry at next preparation run",flush=True)
 
+def publication_slot(now):
+    n=now.hour*60+now.minute
+    return next((slot for start,slot in ((500,4),(740,1),(980,2),(1220,3),(1400,5)) if start<=n<min(start+120,1440)),None)
+
 def load_queued(out,catchup=False):
     q=bridge("queue-get",extra={"x-gw-catchup":"1"} if catchup else None)
     if q.get("ready") is not True:return None
@@ -269,11 +273,11 @@ def main(mode,out):
     if control.get("paused") is not False:raise ValueError("Unverified account control")
     now=dt.datetime.now(TZ);ledger=bridge("list")
     if ledger.get("day")!=now.date().isoformat() or not isinstance(ledger.get("rows"),list):raise ValueError("Invalid ledger")
-    if now.hour not in SLOTS:
+    if publication_slot(now)!=3:
         print("Outside Instagram publication slot; no upload",flush=True);return
     if ledger.get("pending"):
         raise ValueError("Previous Reel confirmation pending; no upload")
-    prior=next((r for r in ledger["rows"] if r["slot"]==SLOTS[now.hour]),None)
+    prior=next((r for r in ledger["rows"] if r["slot"]==3),None)
     if prior:
         if not prior.get("media_id"):raise ValueError("Instagram slot unconfirmed")
         p=graph(str(prior["media_id"]),{"fields":"id,permalink,media_product_type"})
@@ -281,6 +285,7 @@ def main(mode,out):
         print("Instagram already confirmed:",p["permalink"],flush=True);return
     loaded=load_queued(out)
     if loaded is None:raise ValueError("No ready video for this slot; publishing stopped")
+    if loaded[3]["slot"]!=3:raise ValueError("Slot changed; no upload")
     slug,video,caption,q=loaded
     recent=recent_reels()
     if sum(dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()==now.date() for r in recent)>=1:
