@@ -147,11 +147,35 @@ def render(c,photo,text,i,total,png):
     d.rectangle((80,1512,80+int(785*(i+1)/total),1516),fill="#a9c5b7")
     im.save(png)
 
+def smooth_photo_frame(photo,frame_index):
+    # Subpixel crop, fixed optical centre, no rounding to whole-pixel offsets.
+    # Absolute frame index keeps the motion continuous across text changes.
+    w,h=photo.size
+    z=1+0.08*min(frame_index/(30*35),1)
+    x=(w-w/z)/2
+    y=(h-h/z)/2
+    return photo.resize((w,h),Image.Resampling.BICUBIC,box=(x,y,w-x,h-y))
+
+def encode_scene(png,wav,clip,seconds,frame_offset):
+    with Image.open(png.with_name(png.stem+"-photo.png")) as source:
+        photo=source.convert("RGB")
+    if photo.size!=(1080,720):raise ValueError("Invalid photo layer")
+    count=max(1,round(seconds*30))
+    cmd=["ffmpeg","-v","error","-y","-filter_complex_threads","1","-loop","1","-framerate","30","-i",str(png),"-f","rawvideo","-pix_fmt","rgb24","-s","1080x720","-framerate","30","-i","pipe:0","-i",str(wav),"-filter_complex","[0:v][1:v]overlay=0:620:shortest=1[v]","-map","[v]","-map","2:a","-af","apad","-t",f"{count/30:.6f}","-c:v","libx264","-preset","fast","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-ar","48000","-ac","1","-movflags","+faststart",str(clip)]
+    with subprocess.Popen(cmd,stdin=subprocess.PIPE) as process:
+        try:
+            for n in range(count):
+                process.stdin.write(smooth_photo_frame(photo,frame_offset+n).tobytes())
+        finally:
+            process.stdin.close()
+        if process.wait()!=0:raise RuntimeError("Smooth scene encoding failed")
+    return count
+
 def build(c,out,pipeline=None):
     out.mkdir(parents=True,exist_ok=True)
     from reel_preview import voice_pipeline, narrate
     photo=photo_of(c);parts=script(c);pipeline=pipeline or voice_pipeline()
-    clips=[];duration=0
+    clips=[];duration=0;frame_offset=0
     for i,part in enumerate(parts):
         wav=out/f"{i:02}.wav";png=out/f"{i:02}.png";clip=out/f"{i:02}.mp4"
         seconds=narrate(pipeline,part,wav)
@@ -159,7 +183,7 @@ def build(c,out,pipeline=None):
             seconds=20.1-duration
         duration+=seconds
         render(c,photo,part,i,len(parts),png)
-        subprocess.run(["ffmpeg","-v","error","-y","-filter_complex_threads","1","-loop","1","-framerate","30","-i",str(png),"-loop","1","-framerate","30","-i",str(png.with_name(png.stem+"-photo.png")),"-i",str(wav),"-filter_complex","[1:v]zoompan=z='min(1.045,1+on*0.00016)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x720:fps=30[photo];[0:v][photo]overlay=0:620[v]","-map","[v]","-map","2:a","-af","apad","-t",f"{seconds:.6f}","-c:v","libx264","-preset","fast","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-ar","48000","-ac","1","-movflags","+faststart",str(clip)],check=True)
+        frame_offset+=encode_scene(png,wav,clip,seconds,frame_offset)
         clips.append(clip.name)
     if not 20<=duration<=40:raise ValueError("Rendered duration outside 20–40 seconds")
     concat=out/"concat.txt";concat.write_text("".join(f"file '{p}'\n" for p in clips),encoding="utf-8")
@@ -171,7 +195,7 @@ def build(c,out,pipeline=None):
     caption=c["title"]+"\n\n"+c["summary"]+"\n\nRead more at goodworld.news (link in bio).\n\n"+c["credit"]+"\n"+c["rights"]+"\nPhoto resized/reframed. AI narration: Kokoro.\n\n#GoodWorld #GoodNews #PositiveNews "+tags.get(c["story"]["category"],"#InspiringStories #HopefulNews")
     if len(caption)>2150:raise ValueError("Caption too long")
     (out/"caption.txt").write_text(caption,encoding="utf-8")
-    (out/"manifest.json").write_text(json.dumps({"slug":c["story"]["slug"],"source":c["story"]["url"],"voice":VOICE,"duration":duration,"narration":parts,"format_version":2,"credit":c["credit"],"rights":c["rights"]},ensure_ascii=False,indent=2),encoding="utf-8")
+    (out/"manifest.json").write_text(json.dumps({"slug":c["story"]["slug"],"source":c["story"]["url"],"voice":VOICE,"duration":duration,"narration":parts,"format_version":3,"motion":"continuous_subpixel","credit":c["credit"],"rights":c["rights"]},ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"Rendered {c['story']['slug']}, {duration:.2f}s, {VOICE}, validated MP4",flush=True)
     return final,caption
 
