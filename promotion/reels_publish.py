@@ -3,16 +3,42 @@
 import argparse, base64, datetime as dt, hashlib, io, json, os, re, subprocess, tempfile, time, warnings
 from pathlib import Path
 import urllib.parse as u
-from PIL import Image, ImageOps, ImageDraw
+from PIL import Image, ImageOps, ImageDraw, ImageFont
 from bluesky_publish import SITE, TZ, ORDER, Page, request, stories_from_feed, make_card
 from instagram_publish import graph, ACCOUNT, HANDLE, reconcile_pending
 VOICE="af_heart"
-def font(*a,**k):
-    from reel_preview import font as f
-    return f(*a,**k)
-def lines(*a,**k):
-    from reel_preview import lines as f
-    return f(*a,**k)
+def font(size,bold=False):
+    return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans"+("-Bold" if bold else "")+".ttf",size)
+def lines(d,text,f,width):
+    result=[]; line=""
+    for word in text.split():
+        trial=(line+" "+word).strip()
+        if d.textlength(trial,font=f)<=width:line=trial
+        else:
+            if not line:raise ValueError("Unbreakable text")
+            result.append(line);line=word
+    if line:result.append(line)
+    return result
+
+class ArticlePage(Page):
+    """Read only the public article-body container, never comments or UI text."""
+    def __init__(self):
+        super().__init__()
+        self.body=[];self.body_depth=0
+    def handle_starttag(self,tag,attrs):
+        super().handle_starttag(tag,attrs)
+        if tag=="div":
+            if self.body_depth:self.body_depth+=1
+            elif "article-body" in dict(attrs).get("class","").split():self.body_depth=1
+        if self.body_depth and tag=="p":self.body.append(" ")
+    def handle_endtag(self,tag):
+        super().handle_endtag(tag)
+        if tag=="div" and self.body_depth:self.body_depth-=1
+        if tag=="p" and self.body_depth:self.body.append(" ")
+    def handle_data(self,data):
+        super().handle_data(data)
+        if self.body_depth:self.body.append(data)
+
 BRIDGE="https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-reels-publisher"
 AUDIENCE="https://www.goodworld.news/reels-publisher"
 SLOTS={12:1,16:2,20:3}
@@ -31,7 +57,7 @@ def bridge(action,slug="",data=b"",mime="application/json",extra=None):
 def candidate(story):
     card,image=make_card(story)
     if not image:return None
-    p=Page();p.feed(request(story["url"])[0].decode("utf-8"))
+    p=ArticlePage();p.feed(request(story["url"])[0].decode("utf-8"))
     credit=" ".join(p.caption.split())
     rights=" ".join(dict.fromkeys(p.credit_links))
     if not credit or not rights:return None
@@ -46,7 +72,7 @@ def candidate(story):
     # Prefer strong human/animal stories and an actual event photo when available.
     score=priority.get(story["category"],5)+(0 if representative else 5)
     score+=2 if re.search(r"\b(?:[1-9]\d+|million|first|record|years)\b",title,re.I) else 0
-    return dict(story=story,title=title,summary=summary,credit=credit,rights=rights,image=image,representative=representative,score=score)
+    return dict(story=story,title=title,summary=summary,body=" ".join("".join(p.body).split()),credit=credit,rights=rights,image=image,representative=representative,score=score)
 
 def photo_of(c):
     raw,mime=request(c["image"],limit=12000000)
@@ -57,11 +83,31 @@ def photo_of(c):
         with Image.open(io.BytesIO(raw),formats=["JPEG","PNG","WEBP"]) as im:
             return ImageOps.exif_transpose(im).convert("RGB")
 
+STOP={"a","an","the","of","to","in","on","at","by","for","and","or","with","from","after","as","is","are","was","were","has","have","had","that","this","its","it","their","they","also","been","be"}
+def words(s):
+    return set(re.findall(r"[^\W_]+",s.casefold(),re.UNICODE))-STOP
+def similar(a,b):
+    x,y=words(a),words(b)
+    if not x or not y:return False
+    return len(x&y)/min(len(x),len(y))>=0.76 or len(x&y)/len(x|y)>=0.62
+
 def script(c):
-    # Extractive narration: use published title and summary, never fabricate facts.
-    sentences=re.split(r"(?<=[.!?])\s+(?=[A-Z])",c["summary"])
-    parts=[c["title"].rstrip(".!?")+"."]+sentences+["Find more good news at GoodWorld dot news."]
-    if not 25<=sum(len(p.split()) for p in parts)<=105:raise ValueError("Narration length")
+    # Extractive scenes: every claim comes from the current published article.
+    # No generated facts, invented dialogue or duplicate headline/subtitle.
+    hook=c["title"].rstrip(".!?")+"."
+    split=lambda s:re.split(r"(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ0-9])",s)
+    parts=[hook]
+    pool=split(c["summary"])+split(c.get("body",""))
+    for sentence in pool:
+        sentence=sentence.strip()
+        n=len(sentence.split())
+        if not 6<=n<=31 or any(similar(sentence,x) for x in parts):continue
+        if sum(len(x.split()) for x in parts)+n>77:continue
+        parts.append(sentence)
+        if len(parts)>=4:break
+    if len(parts)<3 or sum(len(x.split()) for x in parts)<35:
+        raise ValueError("Not enough distinct verified facts for a compelling short")
+    parts.append("More good news at GoodWorld dot news.")
     return parts
 
 def fit(d,text,width,height,large=58,small=32,bold=False):
@@ -72,29 +118,29 @@ def fit(d,text,width,height,large=58,small=32,bold=False):
     raise ValueError("Text cannot fit safe area")
 
 def render(c,photo,text,i,total,png):
+    # 9:16 layout: main copy is kept clear of the right-side controls
+    # and bottom caption overlays common to Shorts and Reels.
     im=Image.new("RGB",(1080,1920),"#111111");d=ImageDraw.Draw(im)
-    d.text((80,158),"goodworld",font=font(64,True),fill="white")
-    d.text((80,252),c["story"]["category"].upper(),font=font(28,True),fill="#bdbdbd")
-    d.rectangle((80,310,940,314),fill="#777777")
-    target=(1080,650)
-    ratio=photo.width/photo.height/(target[0]/target[1])
+    d.text((80,170),"goodworld",font=font(62,True),fill="white")
+    d.text((80,256),c["story"]["category"].upper(),font=font(27,True),fill="#a9c5b7")
+    d.rectangle((80,311,865,315),fill="#777777")
+    final=i==total-1
+    display=text.replace("GoodWorld dot news","goodworld.news")
+    f,ls,step=fit(d,display,785,252,58 if i==0 else 52,30,True)
+    y=342
+    for line in ls:d.text((80,y),line,font=f,fill="white");y+=step
+    # Photo is a separate layer so animation never moves text or credits.
+    target=(1080,720);ratio=photo.width/photo.height/(target[0]/target[1])
     img=ImageOps.fit(photo,target,Image.Resampling.LANCZOS) if .67<=ratio<=1.5 else ImageOps.contain(photo,target,Image.Resampling.LANCZOS)
-    im.paste(img,((1080-img.width)//2,350+(650-img.height)//2))
+    canvas=Image.new("RGB",target,"#111111")
+    canvas.paste(img,((1080-img.width)//2,(720-img.height)//2))
+    canvas.save(png.with_name(png.stem+"-photo.png"))
     if c["representative"]:
-        d.rectangle((80,945,418,988),fill="#111111")
-        d.text((91,953),"REPRESENTATIVE PHOTO",font=font(23,True),fill="white")
-    d.text((80,1024),f"{i+1:02d} / {total:02d}",font=font(25),fill="#aaaaaa")
-    f,ls,step=fit(d,c["title"],840,230,54,34,True)
-    y=1070
-    for line in ls:d.text((80,y),line,font=f,fill="white");y+=step
-    d.rectangle((80,1322,920,1326),fill="#777777")
-    f,ls,step=fit(d,text.replace("GoodWorld dot news","goodworld.news"),840,240,46,26)
-    y=1350
-    for line in ls:d.text((80,y),line,font=f,fill="white");y+=step
-    d.text((80,1620),"goodworld.news",font=font(35,True),fill="#dedede")
-    d.text((80,1680),"Photo credits and license in caption",font=font(24),fill="#bdbdbd")
-    d.rectangle((80,1730,920,1734),fill="#555555")
-    d.rectangle((80,1730,80+int(840*(i+1)/total),1734),fill="white")
+        d.text((80,1360),"REPRESENTATIVE PHOTO",font=font(24,True),fill="#c9c9c9")
+    d.text((80,1410),"goodworld.news" if not final else "GOOD NEWS EVERY DAY",font=font(32,True),fill="#dedede")
+    d.text((80,1463),"Photo credits and license in caption",font=font(23),fill="#bdbdbd")
+    d.rectangle((80,1512,865,1516),fill="#454545")
+    d.rectangle((80,1512,80+int(785*(i+1)/total),1516),fill="#a9c5b7")
     im.save(png)
 
 def build(c,out,pipeline=None):
@@ -109,7 +155,7 @@ def build(c,out,pipeline=None):
             seconds=20.1-duration
         duration+=seconds
         render(c,photo,part,i,len(parts),png)
-        subprocess.run(["ffmpeg","-v","error","-y","-loop","1","-framerate","30","-i",str(png),"-i",str(wav),"-af","apad","-t",f"{seconds:.6f}","-c:v","libx264","-preset","fast","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-ar","48000","-ac","1","-movflags","+faststart",str(clip)],check=True)
+        subprocess.run(["ffmpeg","-v","error","-y","-filter_complex_threads","1","-loop","1","-framerate","30","-i",str(png),"-loop","1","-framerate","30","-i",str(png.with_name(png.stem+"-photo.png")),"-i",str(wav),"-filter_complex","[1:v]zoompan=z='min(1.045,1+on*0.00016)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x720:fps=30[photo];[0:v][photo]overlay=0:620[v]","-map","[v]","-map","2:a","-af","apad","-t",f"{seconds:.6f}","-c:v","libx264","-preset","fast","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-ar","48000","-ac","1","-movflags","+faststart",str(clip)],check=True)
         clips.append(clip.name)
     if not 20<=duration<=40:raise ValueError("Rendered duration outside 20–40 seconds")
     concat=out/"concat.txt";concat.write_text("".join(f"file '{p}'\n" for p in clips),encoding="utf-8")
@@ -121,7 +167,7 @@ def build(c,out,pipeline=None):
     caption=c["title"]+"\n\n"+c["summary"]+"\n\nRead more at goodworld.news (link in bio).\n\n"+c["credit"]+"\n"+c["rights"]+"\nPhoto resized/reframed. AI narration: Kokoro.\n\n#GoodWorld #GoodNews #PositiveNews "+tags.get(c["story"]["category"],"#InspiringStories #HopefulNews")
     if len(caption)>2150:raise ValueError("Caption too long")
     (out/"caption.txt").write_text(caption,encoding="utf-8")
-    (out/"manifest.json").write_text(json.dumps({"slug":c["story"]["slug"],"source":c["story"]["url"],"voice":VOICE,"duration":duration,"narration":parts,"credit":c["credit"],"rights":c["rights"]},ensure_ascii=False,indent=2),encoding="utf-8")
+    (out/"manifest.json").write_text(json.dumps({"slug":c["story"]["slug"],"source":c["story"]["url"],"voice":VOICE,"duration":duration,"narration":parts,"format_version":2,"credit":c["credit"],"rights":c["rights"]},ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"Rendered {c['story']['slug']}, {duration:.2f}s, {VOICE}, validated MP4",flush=True)
     return final,caption
 
