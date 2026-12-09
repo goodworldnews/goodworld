@@ -5,7 +5,7 @@ from pathlib import Path
 import urllib.parse as u
 from PIL import Image, ImageOps, ImageDraw
 from bluesky_publish import SITE, TZ, ORDER, Page, request, stories_from_feed, make_card
-from instagram_publish import graph, ACCOUNT, HANDLE
+from instagram_publish import graph, ACCOUNT, HANDLE, reconcile_pending
 VOICE="af_heart"
 def font(*a,**k):
     from reel_preview import font as f
@@ -126,7 +126,7 @@ def build(c,out,pipeline=None):
     return final,caption
 
 def recent_reels():
-    q={"fields":"id,caption,media_product_type,timestamp","limit":50};rows=[];seen=set()
+    q={"fields":"id,caption,media_product_type,timestamp,permalink","limit":50};rows=[];seen=set()
     cutoff=dt.datetime.now(TZ).date()-dt.timedelta(days=7)
     for _ in range(10):
         r=graph(ACCOUNT+"/media",q)
@@ -235,6 +235,11 @@ def main(mode,out):
     if mode=="verify":
         me=graph(ACCOUNT,{"fields":"id,username"})
         if str(me.get("id"))!=ACCOUNT or me.get("username")!=HANDLE:raise ValueError("Wrong Instagram account")
+        reconcile_pending(bridge,recent_reels())
+        control=bridge("control")
+        if control.get("paused") is True:
+            print("Instagram publishing paused: account restriction; no upload",flush=True);return
+        if control.get("paused") is not False:raise ValueError("Unverified account control")
         ledger=bridge("list")
         if ledger.get("day")!=dt.datetime.now(TZ).date().isoformat() or not isinstance(ledger.get("rows"),list):raise ValueError("Invalid Instagram ledger")
         if ledger.get("pending"):raise ValueError("Previous Reel confirmation pending")
@@ -257,6 +262,11 @@ def main(mode,out):
         print("Verified Instagram account and confirmed Reels:",len(ledger["rows"]),"; no upload",flush=True);return
     me=graph(ACCOUNT,{"fields":"id,username"})
     if str(me.get("id"))!=ACCOUNT or me.get("username")!=HANDLE:raise ValueError("Wrong Instagram account")
+    reconcile_pending(bridge,recent_reels())
+    control=bridge("control")
+    if control.get("paused") is True:
+        print("Instagram publishing paused: account restriction; no upload",flush=True);return
+    if control.get("paused") is not False:raise ValueError("Unverified account control")
     now=dt.datetime.now(TZ);ledger=bridge("list")
     if ledger.get("day")!=now.date().isoformat() or not isinstance(ledger.get("rows"),list):raise ValueError("Invalid ledger")
     if now.hour not in SLOTS:

@@ -6,6 +6,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse as u
 import urllib.error
 import urllib.request
@@ -122,7 +123,7 @@ def main(mode):
         raise ValueError("Wrong Threads account")
     print("Authenticated verified GoodWorld Threads account.",flush=True)
     stories=stories_from_feed(request(SITE+"/feed.xml")[0],now.date())
-    if not stories or len(stories)>len(ORDER) or len({s["category"] for s in stories})!=len(stories):
+    if len(stories)!=10 or {s["category"] for s in stories}!=set(ORDER):
         raise ValueError("Invalid daily edition")
     posts=recent(token,now.replace(hour=0,minute=0,second=0,microsecond=0)-dt.timedelta(days=7))
     todo=[s for s in stories if not any(shared(s,p) for p in posts)]
@@ -156,7 +157,26 @@ def main(mode):
     container=graph("me/threads",token,{"media_type":"TEXT","text":message,"link_attachment":link},post=True).get("id","")
     if not re.fullmatch(r"[0-9]+",str(container)):
         raise ValueError("Unexpected container ID; do not retry blindly")
-    result=graph("me/threads_publish",token,{"creation_id":container},post=True)
+    # A created container ID alone does not mean the post can be published.
+    for _ in range(24):
+        status=graph(str(container),token,{"fields":"id,status,error_message"}).get("status")
+        if status=="FINISHED":break
+        if status in ("ERROR","EXPIRED","PUBLISHED"):raise ValueError("Threads container "+str(status)+"; inspect profile before retrying")
+        if status not in ("IN_PROGRESS",):raise ValueError("Unknown Threads container status")
+        time.sleep(5)
+    else:raise ValueError("Threads container not ready")
+    # Allow processing propagation, then submit exactly once.
+    time.sleep(5)
+    try:
+        result=graph("me/threads_publish",token,{"creation_id":container},post=True)
+    except RuntimeError as exc:
+        # A failed response may still correspond to a published post. Reconcile
+        # through a fresh account read, never automatically create a second container.
+        if "code 24; subcode 4279009" not in str(exc):raise
+        time.sleep(10)
+        matches=[p for p in recent(token,now-dt.timedelta(minutes=5)) if shared(s,p)]
+        if len(matches)!=1:raise RuntimeError("Threads container not found; no confirmed post, retry next scheduled cycle") from None
+        result={"id":str(matches[0]["id"])}
     post_id=str(result.get("id",""))
     if not re.fullmatch(r"[0-9]+",post_id):
         raise ValueError("Unexpected publication ID; do not retry blindly")

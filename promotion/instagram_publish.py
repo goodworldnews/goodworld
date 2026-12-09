@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publish a branded, rights-checked GoodWorld news card."""
 import datetime as dt
-import io, json, os, re, sys, time, warnings
+import hashlib, io, json, os, re, sys, time, warnings
 import urllib.parse as u
 import urllib.request, urllib.error
 from PIL import Image, ImageOps, ImageDraw, ImageFont
@@ -141,24 +141,75 @@ def bridge(action,slug,data,mime):
         with OPENER.open(req,timeout=40) as r:return json.loads(r.read(8192))
     except urllib.error.HTTPError as e:raise RuntimeError("Publication guard HTTP "+str(e.code)+"; inspect ledger before retrying") from None
 
+
+def reconcile_pending(call, records):
+    result=call("pending","",b"","application/json")
+    if not isinstance(result.get("rows"),list):
+        raise ValueError("Invalid pending ledger")
+    cutoff=dt.datetime.now(dt.timezone.utc)-dt.timedelta(days=6)
+    for row in result["rows"]:
+        caption=row.get("caption")
+        claimed=dt.datetime.fromisoformat(row["claimed_at"].replace("Z","+00:00"))
+        if not caption or claimed<cutoff:
+            print("Manual reconciliation required:",row["slug"],flush=True)
+            continue
+        normalize=lambda s:" ".join((s or "").split())
+        matches=[p for p in records if normalize(p.get("caption"))==normalize(caption) and dt.datetime.fromisoformat(p["timestamp"].replace("Z","+00:00"))>=claimed-dt.timedelta(minutes=1)]
+        if len(matches)==1:
+            p=matches[0]
+            evidence={"result":"found","media_id":str(p["id"]),"permalink":p["permalink"],"timestamp":p["timestamp"],"caption":p["caption"]}
+        elif not matches and result.get("paused") is True and dt.datetime.now(dt.timezone.utc)-claimed>=dt.timedelta(hours=1):
+            evidence={"result":"not_found","complete_scan":True}
+        else:
+            print("Unresolved claim retained:",row["slug"],flush=True)
+            continue
+        verified=call("reconcile",row["slug"],json.dumps(evidence).encode(),"application/json")
+        if verified.get("ok") is not True:raise ValueError("Reconciliation not confirmed")
+        print("Reconciled",row["slug"],verified.get("result"),flush=True)
+
+def prepared_card(s):
+    try:
+        q=bridge("queue-get",s["slug"],b"","application/json")
+    except RuntimeError as e:
+        if "HTTP 409" in str(e):
+            return None
+        raise
+    url=q.get("image_url","")
+    parsed=u.urlsplit(url)
+    if parsed.scheme!="https" or parsed.netloc!="jdmpmrhyjitmjyjuhtds.supabase.co" or not parsed.path.startswith("/storage/v1/object/sign/goodworld-instagram-cards/queue/"):
+        raise ValueError("Invalid private card URL")
+    data,mime=request(url,limit=2000000)
+    if mime!="image/jpeg" or len(data)!=q.get("byte_count") or hashlib.sha256(data).hexdigest()!=q.get("sha256"):
+        raise ValueError("Prepared card checksum mismatch")
+    caption=q.get("caption")
+    if not isinstance(caption,str) or not caption.startswith(s["title"]+"\n"):
+        raise ValueError("Prepared caption mismatch")
+    return data,caption
+
 def main(mode):
     if not TOKEN:raise ValueError("Missing Instagram secret")
     me=graph(ACCOUNT,{"fields":"id,username"})
     if str(me.get("id"))!=ACCOUNT or me.get("username")!=HANDLE:raise ValueError("Wrong Instagram account")
     now=dt.datetime.now(TZ)
     records=posts()
+    reconcile_pending(bridge,records)
+    control=bridge("control","",b"","application/json")
     stories=stories_from_feed(request(SITE+"/feed.xml")[0],now.date())
     if not stories or len(stories)>len(ORDER) or len({s["category"] for s in stories})!=len(stories):raise ValueError("Invalid current edition")
+    if len(stories)!=10 or {s["category"] for s in stories}!=set(ORDER):raise ValueError("Live edition incomplete")
     todo=[s for s in stories if not any(s["url"] in (r.get("caption") or "") or s["title"] in (r.get("caption") or "") for r in records)]
     eligible=[]
     for s in todo:
         try:
-            prepared=prepare(s)
+            prepared=prepared_card(s)
         except Exception:
             prepared=None
         if prepared:eligible.append((s,prepared))
         print("Card",s["slug"],"eligible" if prepared else "skipped: photo rights or rendering",flush=True)
     print("Eligible cards:",len(eligible),flush=True)
+    if control.get("paused") is True:
+        print("Instagram publishing paused: account restriction; no upload",flush=True);return
+    if control.get("paused") is not False:raise ValueError("Unverified account control")
     if mode=="check":return
     if mode=="bootstrap" and records:
         print("Account already has media; push does not publish.");return
