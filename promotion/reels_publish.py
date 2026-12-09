@@ -141,6 +141,9 @@ def recent_reels():
 def recent_feed():
     today=dt.datetime.now(TZ).date()
     raw=request(SITE+"/feed.xml")[0]
+    if dt.datetime.now(TZ).hour>=9:
+        from promotion_prepare import verified_live_edition
+        verified_live_edition(today,raw)
     stories=[];seen=set()
     for delta in range(7):
         day=today-dt.timedelta(days=delta)

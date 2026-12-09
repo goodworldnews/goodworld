@@ -1,0 +1,29 @@
+name: GoodWorld prepare social cards
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/goodworld-promotion-prepare.yml','promotion/promotion_prepare.py']
+  workflow_dispatch:
+  schedule:
+    - cron: '35 9,10,11 * * *'
+      timezone: Europe/Bratislava
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: goodworld-promotion-preparation
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate source and install renderer
+        run: |
+          python3 -m py_compile promotion/promotion_prepare.py promotion/instagram_publish.py
+          python3 -m pip install Pillow==12.1.1
+      - name: Prepare published cards and checkpoint results
+        run: python3 promotion/promotion_prepare.py
