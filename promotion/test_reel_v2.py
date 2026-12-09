@@ -21,7 +21,7 @@ def main():
         if slug==fixtures[0][0]:
             build(c,out)
             m=json.loads((out/"manifest.json").read_text())
-            assert m["format_version"]==3 and m["motion"]=="continuous_subpixel"
+            assert m["format_version"]==4 and m["motion"]=="continuous_subpixel"
             assert 20<=m["duration"]<=40
     print("New layout, distinct narration and MP4 verified; no upload")
 if __name__=="__main__":main()

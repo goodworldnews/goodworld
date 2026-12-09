@@ -128,23 +128,16 @@ def render(c,photo,text,i,total,png):
     d.text((80,170),"goodworld",font=font(62,True),fill="white")
     d.text((80,256),c["story"]["category"].upper(),font=font(27,True),fill="#a9c5b7")
     d.rectangle((80,311,865,315),fill="#777777")
-    final=i==total-1
     display=text.replace("GoodWorld dot news","goodworld.news")
     f,ls,step=fit(d,display,785,252,58 if i==0 else 52,30,True)
     y=342
     for line in ls:d.text((80,y),line,font=f,fill="white");y+=step
     # Photo is a separate layer so animation never moves text or credits.
-    target=(1080,720);ratio=photo.width/photo.height/(target[0]/target[1])
+    target=(1080,900);ratio=photo.width/photo.height/(target[0]/target[1])
     img=ImageOps.fit(photo,target,Image.Resampling.LANCZOS) if .67<=ratio<=1.5 else ImageOps.contain(photo,target,Image.Resampling.LANCZOS)
     canvas=Image.new("RGB",target,"#111111")
     canvas.paste(img,((1080-img.width)//2,(720-img.height)//2))
     canvas.save(png.with_name(png.stem+"-photo.png"))
-    if c["representative"]:
-        d.text((80,1360),"REPRESENTATIVE PHOTO",font=font(24,True),fill="#c9c9c9")
-    d.text((80,1410),"goodworld.news" if not final else "GOOD NEWS EVERY DAY",font=font(32,True),fill="#dedede")
-    d.text((80,1463),"Photo credits and license in caption",font=font(23),fill="#bdbdbd")
-    d.rectangle((80,1512,865,1516),fill="#454545")
-    d.rectangle((80,1512,80+int(785*(i+1)/total),1516),fill="#a9c5b7")
     im.save(png)
 
 def smooth_photo_frame(photo,frame_index):
@@ -159,9 +152,9 @@ def smooth_photo_frame(photo,frame_index):
 def encode_scene(png,wav,clip,seconds,frame_offset):
     with Image.open(png.with_name(png.stem+"-photo.png")) as source:
         photo=source.convert("RGB")
-    if photo.size!=(1080,720):raise ValueError("Invalid photo layer")
+    if photo.size!=(1080,900):raise ValueError("Invalid photo layer")
     count=max(1,round(seconds*30))
-    cmd=["ffmpeg","-v","error","-y","-filter_complex_threads","1","-loop","1","-framerate","30","-i",str(png),"-f","rawvideo","-pix_fmt","rgb24","-s","1080x720","-framerate","30","-i","pipe:0","-i",str(wav),"-filter_complex","[0:v][1:v]overlay=0:620:shortest=1[v]","-map","[v]","-map","2:a","-af","apad","-t",f"{count/30:.6f}","-c:v","libx264","-preset","fast","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-ar","48000","-ac","1","-movflags","+faststart",str(clip)]
+    cmd=["ffmpeg","-v","error","-y","-filter_complex_threads","1","-loop","1","-framerate","30","-i",str(png),"-f","rawvideo","-pix_fmt","rgb24","-s","1080x900","-framerate","30","-i","pipe:0","-i",str(wav),"-filter_complex","[0:v][1:v]overlay=0:620:shortest=1[v]","-map","[v]","-map","2:a","-af","apad","-t",f"{count/30:.6f}","-c:v","libx264","-preset","fast","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-ar","48000","-ac","1","-movflags","+faststart",str(clip)]
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as process:
         try:
             for n in range(count):
@@ -195,7 +188,7 @@ def build(c,out,pipeline=None):
     caption=c["title"]+"\n\n"+c["summary"]+"\n\nRead more at goodworld.news (link in bio).\n\n"+c["credit"]+"\n"+c["rights"]+"\nPhoto resized/reframed. AI narration: Kokoro.\n\n#GoodWorld #GoodNews #PositiveNews "+tags.get(c["story"]["category"],"#InspiringStories #HopefulNews")
     if len(caption)>2150:raise ValueError("Caption too long")
     (out/"caption.txt").write_text(caption,encoding="utf-8")
-    (out/"manifest.json").write_text(json.dumps({"slug":c["story"]["slug"],"source":c["story"]["url"],"voice":VOICE,"duration":duration,"narration":parts,"format_version":3,"motion":"continuous_subpixel","credit":c["credit"],"rights":c["rights"]},ensure_ascii=False,indent=2),encoding="utf-8")
+    (out/"manifest.json").write_text(json.dumps({"slug":c["story"]["slug"],"source":c["story"]["url"],"voice":VOICE,"duration":duration,"narration":parts,"format_version":4,"motion":"continuous_subpixel","credit":c["credit"],"rights":c["rights"]},ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"Rendered {c['story']['slug']}, {duration:.2f}s, {VOICE}, validated MP4",flush=True)
     return final,caption
 
