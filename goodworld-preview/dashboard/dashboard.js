@@ -22,8 +22,96 @@ function overview(id,items){
 function unavailable(id){overview(id,[["Данные","Недоступны","warn"]])}
 function resetOverview(){for(const el of document.querySelectorAll(".overview-values"))el.replaceChildren(node("span","Загрузка…","muted"))}
 let generation=0,timer=null;
-function hide(message){for(const v of document.querySelectorAll(".video-preview video")){v.pause();v.removeAttribute("src");v.load()}if($("promotion"))$("promotion").replaceChildren();const la=$("languageAudience"),ls=$("languageSetup");if(la)la.replaceChildren();if(ls){ls.replaceChildren();delete ls.dataset.init}resetOverview();for(const d of document.querySelectorAll(".overview-section"))d.open=false;const pp=$("paypalsetup");if(pp){pp.replaceChildren();delete pp.dataset.init}if($("paypal"))$("paypal").replaceChildren();const gscBox=$("gscsetup");if(gscBox){gscBox.replaceChildren();delete gscBox.dataset.init}if($("gsc"))$("gsc").replaceChildren();const setup=$("ga4setup");if(setup){setup.replaceChildren();delete setup.dataset.init}if($("promotionsetup"))delete $("promotionsetup").dataset.init;if($("inspectionsetup"))delete $("inspectionsetup").dataset.init;generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","photoReview","runs","promotion","promotionsetup","inspection","inspectionsetup","browserAudit"])$(id)?.replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
+function hide(message){dispatcherSnapshot=null;dispatcherReport=null;if($("dispatcher"))$("dispatcher").replaceChildren();for(const v of document.querySelectorAll(".video-preview video")){v.pause();v.removeAttribute("src");v.load()}if($("promotion"))$("promotion").replaceChildren();const la=$("languageAudience"),ls=$("languageSetup");if(la)la.replaceChildren();if(ls){ls.replaceChildren();delete ls.dataset.init}resetOverview();for(const d of document.querySelectorAll(".overview-section"))d.open=false;const pp=$("paypalsetup");if(pp){pp.replaceChildren();delete pp.dataset.init}if($("paypal"))$("paypal").replaceChildren();const gscBox=$("gscsetup");if(gscBox){gscBox.replaceChildren();delete gscBox.dataset.init}if($("gsc"))$("gsc").replaceChildren();const setup=$("ga4setup");if(setup){setup.replaceChildren();delete setup.dataset.init}if($("promotionsetup"))delete $("promotionsetup").dataset.init;if($("inspectionsetup"))delete $("inspectionsetup").dataset.init;generation++;clearInterval(timer);timer=null;$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;for(const id of ["metrics","reserve","chart","publication","indexnow","translations","external","top","work","photoReview","runs","promotion","promotionsetup","inspection","inspectionsetup","browserAudit"])$(id)?.replaceChildren();$("updated").textContent="";$("status").hidden=true;$("loginStatus").textContent=message||""}
+
+let dispatcherSnapshot=null,dispatcherReport=null,dispatcherFilter="issues";
+const dispatcherStatus={verified:["Результат подтверждён","ok"],observed:["Есть данные","muted"],attention:["Требует внимания","warn"],retry:["Нужен повтор","warn"],blocked:["Внешний блокер","warn"],waiting:["Ожидает данных","muted"],pending:["По расписанию позже","muted"],unknown:["Нет подтверждения","muted"]};
+function dispatcherTable(parent,headers,rows,cls){
+ const wrap=node("div",null,"scroll"),table=node("table",null,cls),thead=node("thead"),tr=node("tr"),body=node("tbody");
+ for(const header of headers)tr.append(node("th",header));
+ thead.append(tr);table.append(thead);
+ for(const cells of rows){
+  const row=node("tr");
+  for(const cell of cells){
+   const td=node("td");
+   if(cell instanceof Node)td.append(cell);else td.textContent=cell==null?"—":String(cell);
+   row.append(td);
+  }
+  body.append(row);
+ }
+ table.append(body);wrap.append(table);parent.append(wrap);
+}
+function dispatcherStatusNode(status){const s=dispatcherStatus[status]||["Неизвестно","muted"];return node("span",s[0],"tag "+s[1])}
+function renderDispatcher(snapshot,report){
+ const root=$("dispatcher");if(!root)return;
+ root.replaceChildren();
+ if(!snapshot||snapshot.mode!=="observe"||!Array.isArray(snapshot.tasks)){
+  overview("dispatcher",[["Данные","Нет подтверждённого снимка","warn"]]);
+  root.append(node("p",snapshot?.mode==="error"?"Серверный сборщик вернул ошибку. Остальные разделы работают отдельно.":"Снимок диспетчера пока недоступен.","warn"));
+  return;
+ }
+ const ts=snapshot.tasks.map(t=>({...t}));
+ if(report&&report.local_date===snapshot.local_day&&Number.isFinite(report.target_languages)&&Number.isFinite(report.technically_complete_languages)&&Number.isFinite(report.missing_or_stale_translations)&&Number.isFinite(report.today_editorial_expected)&&Number.isFinite(report.today_editorial_complete)){
+  const machine=ts.find(t=>t.process_id==="machine_translation"),editor=ts.find(t=>t.process_id==="editorial_translation");
+  if(machine){machine.status=report.technically_complete_languages===report.target_languages&&report.missing_or_stale_translations===0?"verified":"attention";machine.result=fmt(report.technically_complete_languages)+"/"+fmt(report.target_languages)+" языков полностью; отсутствует/устарело "+fmt(report.missing_or_stale_translations)+" · опубликованный отчёт";machine.last_at=report.checked_at}
+  if(editor){editor.status=report.today_editorial_expected>0&&report.today_editorial_complete===report.today_editorial_expected?"verified":report.today_editorial_expected===0?"pending":"attention";editor.result=fmt(report.today_editorial_complete)+"/"+fmt(report.today_editorial_expected)+" сегодня; архив "+fmt(report.archive_editorial_complete)+"/"+fmt(report.archive_editorial_expected)+" · опубликованный отчёт";editor.last_at=report.checked_at}
+ }
+ const byId=new Map(ts.map(t=>[t.process_id,t]));
+ const hasIssue=t=>["attention","retry","blocked","unknown"].includes(t.status);
+ const confirmed=ts.filter(t=>t.status==="verified").length,issues=ts.filter(hasIssue).length,waiting=ts.length-confirmed-issues;
+ const cron=Array.isArray(snapshot.cron)?snapshot.cron:[],failures=cron.reduce((n,x)=>n+Number(x.failed||0),0),runs=cron.reduce((n,x)=>n+Number(x.runs||0),0);
+ overview("dispatcher",[["Подтверждён результат",fmt(confirmed)+" / "+fmt(ts.length),"ok"],["Требуют проверки",fmt(issues),issues?"warn":"ok"],["Ошибок cron",fmt(failures),failures?"error":"ok"]]);
+ root.append(node("p","Режим наблюдения. Данные базы: "+date(snapshot.observed_at)+". Зависимости показывают проектируемый порядок, а не фактическую блокировку действующих задач.","muted"));
+ if(Date.now()-Date.parse(snapshot.observed_at)>=15*60000)root.append(node("p","Снимок старше 15 минут. Не считайте статусы актуальными.","warn"));
+ const cards=node("div",null,"dispatcher-counts");
+ for(const x of [["Подтверждено",confirmed,"ok"],["Требует проверки",issues,"warn"],["Ожидание / наблюдение",waiting,"muted"],["Запусков cron сегодня",runs,"muted"]]){
+  const el=node("div",null,"metric");
+  el.append(node("small",x[0]),node("div",fmt(x[1]),"value "+x[2]));
+  cards.append(el);
+ }
+ root.append(cards);
+ const controls=node("div",null,"toolbar"),label=node("label","Показывать: "),select=node("select");
+ select.setAttribute("aria-label","Фильтр процессов");
+ for(const x of [["issues","Требуют проверки"],["all","Все процессы"],["waiting","Ожидают / наблюдение"],["verified","Подтверждён результат"]]){
+  const opt=node("option",x[1]);opt.value=x[0];select.append(opt);
+ }
+ select.value=dispatcherFilter;
+ select.addEventListener("change",()=>{dispatcherFilter=select.value;renderDispatcher(dispatcherSnapshot,dispatcherReport)});
+ label.append(select);controls.append(label);root.append(controls);
+ const shown=ts.filter(t=>dispatcherFilter==="all"||(dispatcherFilter==="issues"&&hasIssue(t))||(dispatcherFilter==="verified"&&t.status==="verified")||(dispatcherFilter==="waiting"&&!hasIssue(t)&&t.status!=="verified"));
+ const taskRows=[];
+ for(const t of shown){
+  const name=node("div",null,"dispatcher-task");name.append(node("strong",t.label),node("small",t.stage,"muted"));
+  const state=node("div");state.append(dispatcherStatusNode(t.status));
+  const dependencies=(t.depends||[]).map(id=>byId.get(id)).filter(Boolean);
+  if(dependencies.length){
+   const unready=dependencies.filter(x=>!["verified","observed"].includes(x.status));
+   state.append(node("small",unready.length?"Ждёт по проекту: "+unready.map(x=>x.label).join(", "):"Зависимости подтверждены","dispatcher-deps "+(unready.length?"warn":"muted")));
+  }
+  const result=node("div");result.append(node("span",t.result||"—"),node("small",t.last_at?"Последние данные: "+date(t.last_at):"Время результата не подтверждено","muted"));
+  taskRows.push([name,t.schedule,state,result]);
+ }
+ if(taskRows.length)dispatcherTable(root,["Процесс","Текущее расписание","Результат / зависимость","Фактические данные"],taskRows,"dispatcher-table");
+ else root.append(node("p","Нет процессов по выбранному фильтру.","muted"));
+ const tech=node("details",null,"dispatcher-details");
+ tech.append(node("summary","Серверные запуски · "+fmt(cron.length)+" задач · "+fmt(runs)+" запусков · "+fmt(failures)+" ошибок"));
+ tech.append(node("p","Cron в UTC. Для HTTP-задач время означает отправку запроса, не завершение работы. Успешный запуск не доказывает полезный результат.","muted"));
+ const cronRows=[];
+ for(const x of cron){
+  const duration=x.avg_seconds==null?"—":String(x.avg_seconds)+" сек."+(x.timing_kind==="request_only"?" (HTTP)":"");
+  cronRows.push([x.name,x.utc_schedule,fmt(x.runs),node("span",fmt(x.failed),x.failed?"error":"muted"),x.last_start?date(x.last_start):"—",duration]);
+ }
+ dispatcherTable(tech,["Задача","Cron (UTC)","Сегодня","Ошибок","Последний запуск","Среднее время"],cronRows,"dispatcher-cron");root.append(tech);
+ const history=node("details",null,"dispatcher-details");
+ history.append(node("summary","История изменения статусов · последние 50 событий"));
+ history.append(node("p","История начата с момента подключения диспетчера, хранится 30 дней. Внешний отчёт переводов пока отображается отдельно, без записи в серверную историю.","muted"));
+ const histRows=[];
+ for(const x of (snapshot.events||[]))histRows.push([date(x.recorded_at),byId.get(x.process_id)?.label||x.process_id,dispatcherStatusNode(x.status),x.summary]);
+ dispatcherTable(history,["Время","Процесс","Статус","Результат"],histRows,"dispatcher-history");root.append(history);
+}
+
 function render(row){const m=row.metrics||{},core=m.reserve||[],expansion=m.expansion_reserve||[],transition=m.edition_transition||{},r=[...core,...expansion],sum=r.reduce((s,x)=>s+Number(x.ready||0),0),balanced=r.reduce((s,x)=>s+Math.min(Number(x.ready||0),Number(x.target||0)),0),target=r.reduce((s,x)=>s+Number(x.target||0),0);
+dispatcherSnapshot=m.dispatcher||null;dispatcherReport=null;renderDispatcher(dispatcherSnapshot);
 $("updated").textContent="Данные базы: "+date(row.updated_at)+" · Вена · обновление каждые 5 минут";$("status").hidden=Date.now()-Date.parse(row.updated_at)<15*60000;$("status").textContent="Данные старше 15 минут. Проверьте обновление базы.";
 $("metrics").replaceChildren(metric("Всего новостей",fmt(m.published_total),"Опубликовано"),metric("Сегодня",fmt(m.published_today)+" / "+fmt(transition.active_daily_target??7),fmt(m.published_categories_today)+" категорий"),metric("Готовый резерв",fmt(balanced)+" / "+fmt(target),fmt(sum)+" готовых всего · "+fmt(m.full_days)+" полных дней"),metric("Лайки",fmt(m.likes),"За всё время"),metric("Подтверждённые аккаунты",fmt(m.accounts),"Включая владельца"),metric("Онлайн (GA4)","—","Не подключено"),metric("Посетители за сутки","—","Не подключено"),metric("Донаты","—","Не подключено"));
 overview("reserve",[["Готово по квотам",fmt(balanced)+" / "+fmt(target),balanced>=target&&target>0?"ok":"warn"],["Дней в резерве",fmt(m.full_days)],["Все 10 категорий · дней",fmt(transition.full_days_all_topics)]]);
@@ -43,7 +131,7 @@ e=$("work");e.replaceChildren();for(const x of m.work||[])line(e,labels[x.stage]
 try{renderPhotoReview(m)}catch{const root=$("photoReview");if(root){root.replaceChildren(node("p","Раздел проверки фотографий временно недоступен. Остальные данные кабинета доступны.","warn"));delete root.dataset.signature;}}
 e=$("runs");e.replaceChildren();for(const x of m.editorial_runs||[]){const tr=node("tr");for(const v of [date(x.started_at),x.outcome,fmt(x.new_text),fmt(x.new_ready),x.blocker||"—"])tr.append(node("td",v));e.append(tr)}
 }
-async function translations(g){try{const res=await fetch("/translation-health.json",{cache:"no-store"});if(!res.ok)throw Error();const t=await res.json();if(g!==generation)return;overview("translations",[["Языки",fmt(t.technically_complete_languages)+" / "+fmt(t.target_languages)],["Нет / устарели",fmt(t.missing_or_stale_translations),t.missing_or_stale_translations>0?"warn":"ok"],["Редактура сегодня",fmt(t.today_editorial_complete)+" / "+fmt(t.today_editorial_expected)]]);const e=$("translations");e.replaceChildren();line(e,"Языки с полным покрытием",fmt(t.technically_complete_languages)+" / "+fmt(t.target_languages));bar(e,t.technically_complete_languages,t.target_languages);line(e,"Отсутствующие / устаревшие",fmt(t.missing_or_stale_translations));line(e,"Редактура сегодня",fmt(t.today_editorial_complete)+" / "+fmt(t.today_editorial_expected));bar(e,t.today_editorial_complete,t.today_editorial_expected);if(Number.isFinite(t.archive_editorial_expected)){line(e,"Редактура всего архива",fmt(t.archive_editorial_complete)+" / "+fmt(t.archive_editorial_expected));bar(e,t.archive_editorial_complete,t.archive_editorial_expected);line(e,"Переводы с диагностическими флагами",fmt(t.quality_flagged_pairs),t.quality_flagged_pairs?"warn":"ok");e.append(node("p","Флаги требуют проверки, но не означают автоматически ошибку. Отсутствие флага не гарантирует смысловую точность.","muted"));}e.append(node("p","Обновлено: "+date(t.checked_at)+" · машинные переводы не гарантируют редакционное качество.","muted"))}catch{if(g===generation){$("translations").textContent="Отчёт недоступен";unavailable("translations")}}}
+async function translations(g){try{const res=await fetch("/translation-health.json",{cache:"no-store"});if(!res.ok)throw Error();const t=await res.json();if(g!==generation)return;dispatcherReport=t;renderDispatcher(dispatcherSnapshot,dispatcherReport);overview("translations",[["Языки",fmt(t.technically_complete_languages)+" / "+fmt(t.target_languages)],["Нет / устарели",fmt(t.missing_or_stale_translations),t.missing_or_stale_translations>0?"warn":"ok"],["Редактура сегодня",fmt(t.today_editorial_complete)+" / "+fmt(t.today_editorial_expected)]]);const e=$("translations");e.replaceChildren();line(e,"Языки с полным покрытием",fmt(t.technically_complete_languages)+" / "+fmt(t.target_languages));bar(e,t.technically_complete_languages,t.target_languages);line(e,"Отсутствующие / устаревшие",fmt(t.missing_or_stale_translations));line(e,"Редактура сегодня",fmt(t.today_editorial_complete)+" / "+fmt(t.today_editorial_expected));bar(e,t.today_editorial_complete,t.today_editorial_expected);if(Number.isFinite(t.archive_editorial_expected)){line(e,"Редактура всего архива",fmt(t.archive_editorial_complete)+" / "+fmt(t.archive_editorial_expected));bar(e,t.archive_editorial_complete,t.archive_editorial_expected);line(e,"Переводы с диагностическими флагами",fmt(t.quality_flagged_pairs),t.quality_flagged_pairs?"warn":"ok");e.append(node("p","Флаги требуют проверки, но не означают автоматически ошибку. Отсутствие флага не гарантирует смысловую точность.","muted"));}e.append(node("p","Обновлено: "+date(t.checked_at)+" · машинные переводы не гарантируют редакционное качество.","muted"))}catch{if(g===generation){$("translations").textContent="Отчёт недоступен";unavailable("translations")}}}
 
 const GW_GA_SCRIPT="// GoodWorld GA4 sync. Private Google Apps Script only.\nconst GW_PROPERTY = 'properties/561555821';\nconst GW_ENDPOINT = 'https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-ga4-sync';\nconst GW_TOKEN = '__TOKEN__';\nfunction install() {\n  syncGoodWorldGA4();\n  ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='syncGoodWorldGA4').forEach(t=>ScriptApp.deleteTrigger(t));\n  ScriptApp.newTrigger('syncGoodWorldGA4').timeBased().everyMinutes(5).create();\n}\nfunction syncGoodWorldGA4() {\n  const lock=LockService.getScriptLock(); if(!lock.tryLock(1000))return;\n  try {\n    const metrics=['totalUsers','activeUsers','sessions','screenPageViews'];\n    const names=['users','active_users','sessions','views'];\n    const values=r=>Object.fromEntries(names.map((k,i)=>[k,Number(r?.metricValues?.[i]?.value||0)]));\n    const query=(start,end,dimensions=[],metricNames=metrics,extra={})=>AnalyticsData.Properties.runReport({\n      dateRanges:[{startDate:start,endDate:end}],metrics:metricNames.map(name=>({name})),\n      dimensions:dimensions.map(name=>({name})),...extra\n    },GW_PROPERTY);\n    const props=PropertiesService.getScriptProperties();\n    let core;\n    try{core=JSON.parse(props.getProperty('GW_CORE')||'null')}catch(e){}\n    const now=Date.now();\n    // Refresh realtime every five minutes; refresh core reports every 30 minutes.\n    if(!core||now-core.at>=30*60*1000||new Date(core.at).getUTCDate()!==new Date(now).getUTCDate()){\n      const today=query('today','today');\n      const month=query('29daysAgo','today');\n      const daily=query('13daysAgo','today',['date'],metrics,{orderBys:[{dimension:{dimensionName:'date'}}]});\n      const geo=query('29daysAgo','today',['country'],['activeUsers'],{limit:20,orderBys:[{metric:{metricName:'activeUsers'},desc:true}]});\n      const share=query('6daysAgo','today',[],['eventCount'],{dimensionFilter:{filter:{fieldName:'eventName',stringFilter:{matchType:'EXACT',value:'share'}}}});\n      core={at:now,today:values(today.rows?.[0]),month:values(month.rows?.[0]),\n        daily:(daily.rows||[]).map(r=>({date:r.dimensionValues[0].value.replace(/^(....)(..)(..)$/,'$1-$2-$3'),...values(r)})),\n        countries:(geo.rows||[]).map(r=>({country:r.dimensionValues[0].value,active_users:Number(r.metricValues[0].value)})),\n        shares:Number(share.rows?.[0]?.metricValues?.[0]?.value||0)};\n      props.setProperty('GW_CORE',JSON.stringify(core));\n    }\n    const live=AnalyticsData.Properties.runRealtimeReport({metrics:[{name:'activeUsers'}]},GW_PROPERTY);\n    const response=UrlFetchApp.fetch(GW_ENDPOINT,{method:'post',contentType:'application/json',headers:{'x-gw-sync-token':GW_TOKEN},payload:JSON.stringify({property_id:'561555821',realtime_users:Number(live.rows?.[0]?.metricValues?.[0]?.value||0),...core}),muteHttpExceptions:true});\n    if(response.getResponseCode()!==200)throw Error('GoodWorld sync rejected: '+response.getResponseCode());\n    console.log('GoodWorld GA4 sync OK');\n  } finally {lock.releaseLock()}\n}";
 let pairingBusy=false;
