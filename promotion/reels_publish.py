@@ -98,13 +98,17 @@ def script(c):
     split=lambda s:re.split(r"(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ0-9])",s)
     parts=[hook]
     pool=split(c["summary"])+split(c.get("body",""))
-    for sentence in pool:
+    # Prefer new measurable details over a second paraphrase of the headline.
+    # After selecting, restore source order so the narrative is coherent.
+    chosen=[]
+    for idx,sentence in sorted(enumerate(pool),key=lambda p:(-int(bool(re.search(r"\d|\b(?:million|billion|one in|half|third|first)\b",p[1],re.I))),p[0])):
         sentence=sentence.strip()
         n=len(sentence.split())
-        if not 6<=n<=31 or any(similar(sentence,x) for x in parts):continue
-        if sum(len(x.split()) for x in parts)+n>77:continue
-        parts.append(sentence)
-        if len(parts)>=4:break
+        if not 6<=n<=31 or any(similar(sentence,x) for x in [hook]+[v for _,v in chosen]):continue
+        if sum(len(x.split()) for x in [hook]+[v for _,v in chosen])+n>77:continue
+        chosen.append((idx,sentence))
+        if len(chosen)>=3:break
+    parts.extend(v for _,v in sorted(chosen))
     if len(parts)<3 or sum(len(x.split()) for x in parts)<35:
         raise ValueError("Not enough distinct verified facts for a compelling short")
     parts.append("More good news at GoodWorld dot news.")
