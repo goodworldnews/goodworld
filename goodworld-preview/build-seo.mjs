@@ -709,6 +709,42 @@ async function fetchCuratedIds(){
  * Our overrides are separate and will survive those updates.
  * Never apply stale edits after an English source change.
  */
+
+/** Seed only translations released atomically alongside published originals.
+ * Existing Git editorial overrides are applied afterwards, so subsequent
+ * archive corrections retain priority. Never access the private future edition.
+ */
+async function applyPublishedEditionTranslations(rows){
+ if(process.env.GOODWORLD_SEO_FIXTURE)return;
+ const byId=new Map(rows.map(s=>[s.id,s])),packs=new Map();
+ let imported=0,reviewed=0;
+ for(let offset=0;;offset+=200){
+  const url=new URL(API.replace(/\/goodworld_stories(?:\?.*)?$/,"/goodworld_published_edition_translations"));
+  url.searchParams.set("select","story_id,language,original_title,original_summary,original_body,title,summary,body,engine,editorial_reviewed");
+  url.searchParams.set("order","story_id.asc,language.asc");url.searchParams.set("limit","200");url.searchParams.set("offset",String(offset));
+  const res=await fetch(url,{headers:{"apikey":PUBLIC_KEY,"Accept":"application/json"},signal:AbortSignal.timeout(20000)});
+  if(!res.ok)throw Error("Published edition translation API failed; retaining previous live build");
+  const items=await res.json();if(!Array.isArray(items))throw Error("Invalid published translation response");
+  for(const item of items){
+   const source=byId.get(item.story_id),lang=item.language;
+   if(!source||!Object.hasOwn(LOCALIZED,lang)||lang==="en"||!["title","summary","body"].every(k=>item["original_"+k]===source[k]&&typeof item[k]==="string"&&item[k].trim()&&item[k].trim().toLowerCase()!==source[k].trim().toLowerCase()))continue;
+   if(!packs.has(lang)){
+    let pack;try{pack=JSON.parse(await fs.readFile(path.join(OUT,"translations",lang+".json"),"utf8"))}catch(e){if(e.code!=="ENOENT")throw e;pack={language:lang,stories:{}}}
+    if(pack.language!==lang||!pack.stories)throw Error("Invalid published edition translation pack: "+lang);
+    packs.set(lang,pack);
+   }
+   const pack=packs.get(lang),existing=pack.stories[source.id];
+   // A current, fully edited version from the archive must not be overwritten.
+   if(existing&&["title","summary","body"].every(k=>existing["original_"+k]===source[k]&&existing.ai_postedited_fields?.includes(k)))continue;
+   pack.stories[source.id]={title:item.title,summary:item.summary,body:item.body,original_title:source.title,original_summary:source.summary,original_body:source.body,engine:item.engine, ...(item.editorial_reviewed?{ai_postedited_fields:["title","summary","body"]}:{})};
+   imported++;if(item.editorial_reviewed)reviewed++;
+  }
+  if(items.length<200)break;
+ }
+ for(const [lang,pack] of packs){pack.category_labels=CATEGORY_LABELS[lang]||{};await fs.writeFile(path.join(OUT,"translations",lang+".json"),JSON.stringify(pack),"utf8")}
+ console.log("GoodWorld published edition translation import: "+imported+" pairs; "+reviewed+" editorially reviewed.");
+}
+
 async function applyEditorialOverrides(rows){
  const bySlug=new Map(rows.map(s=>[s.slug,s]));
  let edits=0,stale=0;
@@ -829,6 +865,7 @@ async function writeTranslationHealth(rows){
 
 async function main(){
   const rows=await fetchPublished();
+  await applyPublishedEditionTranslations(rows);
   await applyEditorialOverrides(rows);
   await writeTranslationHealth(rows);
   const curatedIds=await fetchCuratedIds();
