@@ -61,7 +61,7 @@ function renderDispatcher(snapshot,report){
  const confirmed=ts.filter(t=>t.status==="verified").length,issues=ts.filter(hasIssue).length,waiting=ts.length-confirmed-issues;
  const cron=Array.isArray(snapshot.cron)?snapshot.cron:[],failures=cron.reduce((n,x)=>n+Number(x.failed||0),0),runs=cron.reduce((n,x)=>n+Number(x.runs||0),0);
  overview("dispatcher",[["Подтверждён результат",fmt(confirmed)+" / "+fmt(ts.length),"ok"],["Требуют проверки",fmt(issues),issues?"warn":"ok"],["Ошибок cron",fmt(failures),failures?"error":"ok"]]);
- root.append(node("p","Режим наблюдения. Данные базы: "+date(snapshot.observed_at)+". Зависимости показывают проектируемый порядок, а не фактическую блокировку действующих задач.","muted"));
+ root.append(node("p","Поиск подключён к диспетчеру; остальные процессы поэтапно переводятся под его управление. Данные базы: "+date(snapshot.observed_at)+". Зависимости показывают проектируемый порядок, а не фактическую блокировку действующих задач.","muted"));
  if(Date.now()-Date.parse(snapshot.observed_at)>=15*60000)root.append(node("p","Снимок старше 15 минут. Не считайте статусы актуальными.","warn"));
  const cards=node("div",null,"dispatcher-counts");
  for(const x of [["Подтверждено",confirmed,"ok"],["Требует проверки",issues,"warn"],["Ожидание / наблюдение",waiting,"muted"],["Запусков cron сегодня",runs,"muted"]]){
@@ -102,6 +102,22 @@ function renderDispatcher(snapshot,report){
   cronRows.push([x.name,x.utc_schedule,fmt(x.runs),node("span",fmt(x.failed),x.failed?"error":"muted"),x.last_start?date(x.last_start):"—",duration]);
  }
  dispatcherTable(tech,["Задача","Cron (UTC)","Сегодня","Ошибок","Последний запуск","Среднее время"],cronRows,"dispatcher-cron");root.append(tech);
+
+ const editorial=node("details",null,"dispatcher-details");
+ editorial.append(node("summary","Редакционные решения · последние 30"));
+ editorial.append(node("p","Принят текст ≠ готова новость. Фото и право публикации проверяются отдельно. Отложенные источники возвращаются в очередь только после срока повтора.","muted"));
+ const decisionLabels={accepted_text:"Текст принят",reject_metadata:"Отклонено по метаданным",reject_verified:"Отклонено после проверки",deferred_source:"Отложено"};
+ const decisionRows=[];
+ for(const x of (snapshot.editorial_decisions||[])){
+  const state=node("span",decisionLabels[x.decision]||x.decision,"tag "+(x.decision==="accepted_text"?"ok":x.decision==="deferred_source"?"warn":"muted"));
+  const article=node("div");article.append(node("strong",x.title),node("small",x.category,"muted"));
+  const reason=node("div");reason.append(node("span",x.reason||"Нет записанной причины"));
+  if(x.retry_at)reason.append(node("small","Повтор не ранее: "+date(x.retry_at),"muted"));
+  decisionRows.push([date(x.decided_at),article,state,reason]);
+ }
+ if(decisionRows.length)dispatcherTable(editorial,["Время","Сюжет","Решение","Причина / повтор"],decisionRows,"dispatcher-history");
+ else editorial.append(node("p","Редакционных решений пока нет.","muted"));
+ root.append(editorial);
  const history=node("details",null,"dispatcher-details");
  history.append(node("summary","История изменения статусов · последние 50 событий"));
  history.append(node("p","История начата с момента подключения диспетчера, хранится 30 дней. Внешний отчёт переводов пока отображается отдельно, без записи в серверную историю.","muted"));
