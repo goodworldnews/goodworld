@@ -46,8 +46,8 @@ jobs:
           if mode=="publish" and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and now.date().isoformat()=="2026-12-08" and now.hour==15 and now.minute<50: mode="catchup"
           if mode=="catchup" and not (now.date().isoformat()=="2026-12-08" and now.hour in (14,15) and now.minute<50): mode="skip"
           if mode=="youtube-backup": mode="youtube-only" if now.hour in (8,12,16,20,23) and now.minute>=40 else "skip"
-          if mode=="publish" and now.hour in (8,23): mode="youtube-only"
-          if mode=="publish" and now.hour not in (12,16,20): mode="skip"
+          if mode=="publish" and now.hour in (8,12,16,23): mode="youtube-only"
+          if mode=="publish" and now.hour!=20: mode="skip"
           if mode=="prepare" and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and now.hour not in (6,7,9,10,17,18): mode="skip"
           print("Bratislava:",now.isoformat(),"mode:",mode)
           with open(os.environ["GITHUB_OUTPUT"],"a") as f: f.write("mode="+mode+"\n")

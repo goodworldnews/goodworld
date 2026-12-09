@@ -233,22 +233,16 @@ def main(mode):
         if prepared:eligible.append((s,prepared))
         print("Card",s["slug"],"eligible" if prepared else "skipped: photo rights or rendering",flush=True)
     print("Eligible cards:",len(eligible),flush=True)
-    test=mode=="single-test"
-    if test and (now.date().isoformat()!="2026-12-09" or now.hour>=19 or control.get("paused") is not True):
-        raise ValueError("Single test unavailable")
-    if control.get("paused") is True and not test:
+    if control.get("paused") is True:
         print("Instagram publishing paused; no upload",flush=True);return
-    if not test and control.get("paused") is not False:raise ValueError("Unverified account control")
+    if control.get("paused") is not False:raise ValueError("Unverified account control")
     if mode=="check":return
     if mode=="bootstrap" and records:
         print("Account already has media; push does not publish.");return
-    if not 10<=now.hour<=22:
+    if now.hour not in (12,18):
         print("Outside distribution hours");return
     if sum(dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()==now.date() for r in records)>=2:
         print("Reduced daily card limit reached; no upload",flush=True);return
-    if test:
-        eligible=[x for x in eligible if x[0]["slug"]=="news-66238e6f4ba340eeae744ccdb8b739e1"]
-        if len(eligible)!=1:raise ValueError("Authorized test story unavailable or already posted")
     for r in records:
         t=dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ)
         if t.date()==now.date() and t.hour==now.hour:
@@ -256,7 +250,7 @@ def main(mode):
     if not todo:return
     if not eligible:raise ValueError("No legally eligible cards")
     s,(data,caption)=eligible[0]
-    signed=bridge("prepare-test" if test else "prepare",s["slug"],data,"image/jpeg").get("image_url","")
+    signed=bridge("prepare",s["slug"],data,"image/jpeg").get("image_url","")
     if not signed.startswith("https://jdmpmrhyjitmjyjuhtds.supabase.co/storage/v1/object/sign/goodworld-instagram-cards/"):raise ValueError("Invalid media URL")
     print("Creating one card container",s["slug"],flush=True)
     c=str(graph(ACCOUNT+"/media",{"image_url":signed,"caption":caption},True).get("id",""))
