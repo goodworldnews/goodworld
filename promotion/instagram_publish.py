@@ -192,6 +192,25 @@ def main(mode):
     if str(me.get("id"))!=ACCOUNT or me.get("username")!=HANDLE:raise ValueError("Wrong Instagram account")
     now=dt.datetime.now(TZ)
     records=posts()
+    if mode=="check":
+        print("Diagnostic: existing token resolves expected account; media list readable.",flush=True)
+        try:
+            limits=graph(ACCOUNT+"/content_publishing_limit",{"fields":"quota_usage,config"})
+            rows=limits.get("data",[])
+            if not isinstance(rows,list) or not rows:raise ValueError("No quota response")
+            for row in rows:
+                config=row.get("config") or {}
+                safe={k:row.get(k) for k in ("quota_usage",) if isinstance(row.get(k),int)}
+                safe.update({k:config.get(k) for k in ("quota_total","quota_duration") if isinstance(config.get(k),int)})
+                print("Diagnostic: publishing quota",json.dumps(safe),flush=True)
+        except (RuntimeError,ValueError) as exc:
+            print("Diagnostic: quota read unavailable:",str(exc),flush=True)
+        today_posts=[p for p in records if dt.datetime.fromisoformat(p["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()==now.date()]
+        print("Diagnostic: today's non-Reel media count",len(today_posts),flush=True)
+        for p in today_posts:
+            link=p.get("permalink","")
+            if "Native parrots recover in New Zealand forest after two decades of protection" in (p.get("caption") or "") and re.fullmatch(r"https://(?:www\.)?instagram\.com/p/[A-Za-z0-9_-]+/?",link):
+                print("Diagnostic: manual test post verified",link,flush=True)
     reconcile_pending(bridge,records)
     control=bridge("control","",b"","application/json")
     stories=stories_from_feed(request(SITE+"/feed.xml")[0],now.date())
@@ -202,7 +221,14 @@ def main(mode):
     for s in todo:
         try:
             prepared=prepared_card(s)
-        except Exception:
+            if mode=="check" and prepared:
+                with Image.open(io.BytesIO(prepared[0])) as im:
+                    im.verify()
+                with Image.open(io.BytesIO(prepared[0])) as im:
+                    print("Diagnostic: verified signed JPEG",s["slug"],im.format,im.size,len(prepared[0]),flush=True)
+        except Exception as exc:
+            if mode=="check":
+                print("Diagnostic: card read failed",s["slug"],type(exc).__name__,flush=True)
             prepared=None
         if prepared:eligible.append((s,prepared))
         print("Card",s["slug"],"eligible" if prepared else "skipped: photo rights or rendering",flush=True)
