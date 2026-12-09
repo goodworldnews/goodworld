@@ -14,9 +14,12 @@ on:
         default: false
         description: Publish only missed YouTube slot 1 on 8 December 2026 before 15:50 Bratislava time
   schedule:
-    - cron: '25 4,5,6,7,8,9,15,16,17 * * *'
-    - cron: '20 10,11,14,15,18,19 * * *'
-    - cron: '20 6,7,21,22 * * *'
+    - cron: '25 6,7,9,10,17,18 * * *'
+      timezone: Europe/Bratislava
+    - cron: '20 8,12,16,20,23 * * *'
+      timezone: Europe/Bratislava
+    - cron: '40 8,12,16,20,23 * * *'
+      timezone: Europe/Bratislava
 permissions:
   contents: read
   id-token: write
@@ -33,7 +36,7 @@ jobs:
       - id: slot
         name: Resolve Bratislava time and permitted mode
         env:
-          REQUESTED: ${{ github.event_name == 'push' && 'check' || (github.event_name == 'workflow_dispatch' && inputs.youtube_catchup) && 'catchup' || ((github.event_name == 'schedule' && (github.event.schedule == '20 10,11,14,15,18,19 * * *' || github.event.schedule == '20 6,7,21,22 * * *')) || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'prepare' }}
+          REQUESTED: ${{ github.event_name == 'push' && 'check' || (github.event_name == 'workflow_dispatch' && inputs.youtube_catchup) && 'catchup' || (github.event_name == 'schedule' && github.event.schedule == '40 8,12,16,20,23 * * *') && 'youtube-backup' || ((github.event_name == 'schedule' && github.event.schedule == '20 8,12,16,20,23 * * *') || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'prepare' }}
         run: |
           python3 - <<'PY'
           import datetime as dt, os
@@ -42,6 +45,7 @@ jobs:
           mode=os.environ["REQUESTED"]
           if mode=="publish" and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and now.date().isoformat()=="2026-12-08" and now.hour==15 and now.minute<50: mode="catchup"
           if mode=="catchup" and not (now.date().isoformat()=="2026-12-08" and now.hour in (14,15) and now.minute<50): mode="skip"
+          if mode=="youtube-backup": mode="youtube-only" if now.hour in (8,12,16,20,23) and now.minute>=40 else "skip"
           if mode=="publish" and now.hour in (8,23): mode="youtube-only"
           if mode=="publish" and now.hour not in (12,16,20): mode="skip"
           if mode=="prepare" and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and now.hour not in (6,7,9,10,17,18): mode="skip"

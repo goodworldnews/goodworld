@@ -31,5 +31,5 @@ jobs:
       - name: Verify or publish
         env:
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
-          MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || (github.event_name == 'push' && 'bootstrap' || 'check') }}
+          MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'check' }}
         run: python3 promotion/threads_publish.py --mode "$MODE"
