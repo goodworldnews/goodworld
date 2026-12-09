@@ -88,18 +88,20 @@ def main(mode,out):
         verify(t,"RaAGfKNf-Tg",False)
         if (out/"manifest.json").is_file():manifest(out)
         print("YouTube shared workflow check passed; no upload",flush=True);return
-    catchup=mode=="catchup"
-    if catchup and not (now.date().isoformat()=="2026-12-08" and now.hour in (14,15) and now.minute<50):
-        print("Catchup window closed; no upload");return
+    catchup=mode=="single-test"
+    if mode=="catchup":raise ValueError("Old catchup disabled")
+    if catchup and not (now.date().isoformat()=="2026-12-09" and now.hour==23 or now.date().isoformat()=="2026-12-10" and now.hour==0 and now.minute<25):
+        raise ValueError("Single test window closed")
     from reels_publish import publication_slot
-    slot=1 if catchup else publication_slot(now)
+    slot=(5 if now.date().isoformat()=='2026-12-09' else 4) if catchup else publication_slot(now)
     if not slot or ledger.get("pending") or len(ledger["rows"])>=5 or any(r["slot"]==slot for r in ledger["rows"]):
         print("YouTube slot unavailable or previous claim pending; no upload");return
     from reels_publish import load_queued
     loaded=load_queued(out,catchup=catchup)
     if loaded is None:
         print("No ready video for this slot; no YouTube upload");return
-    if loaded[3]["slot"]!=slot:raise ValueError("Slot changed; no upload")
+    if loaded[3]["slot"]!=(5 if catchup else slot):raise ValueError("Slot changed; no upload")
+    if catchup and loaded[0]!="news-1eee2feeb21b48e792a1cc61ccfaafb4":raise ValueError("Wrong single-test story")
     slug,headline,metadata,video=manifest(out)
     if loaded[0]!=slug or loaded[3]["sha256"]!=hashlib.sha256(video).hexdigest():raise ValueError("Prepared video mismatch")
     rows=uploads(t,me["contentDetails"]["relatedPlaylists"]["uploads"])
@@ -114,7 +116,7 @@ def main(mode,out):
     if not bridge("youtube-confirm",slug,{"video_id":vid}).get("ok"):raise RuntimeError("YouTube ledger confirmation failed")
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("--mode",choices=["check","publish","catchup"],default="check")
+    p.add_argument("--mode",choices=["check","publish","catchup","single-test"],default="check")
     p.add_argument("--out",type=Path,default=Path("daily-reel"))
     a=p.parse_args()
     try:main(a.mode,a.out)

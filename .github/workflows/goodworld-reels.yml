@@ -38,7 +38,7 @@ jobs:
       - id: slot
         name: Resolve Bratislava time and permitted mode
         env:
-          REQUESTED: ${{ github.event_name == 'push' && 'check' || (github.event_name == 'schedule' && (github.event.schedule == '20 8,12,16,20,23 * * *' || github.event.schedule == '40 8,12,16,20,23 * * *' || github.event.schedule == '10 9,13,17,21 * * *')) && 'publish' || (github.event_name == 'workflow_dispatch' && inputs.publish) && 'publish' || 'prepare' }}
+          REQUESTED: ${{ (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Publish one authorized GoodWorld YouTube Short 9 December 2026') && 'single-test' || github.event_name == 'push' && 'check' || (github.event_name == 'schedule' && (github.event.schedule == '20 8,12,16,20,23 * * *' || github.event.schedule == '40 8,12,16,20,23 * * *' || github.event.schedule == '10 9,13,17,21 * * *')) && 'publish' || (github.event_name == 'workflow_dispatch' && inputs.publish) && 'publish' || 'prepare' }}
         run: |
           python3 - <<'PY'
           import datetime as dt, os
@@ -119,7 +119,7 @@ jobs:
           retention-days: 7
   youtube:
     needs: plan
-    if: needs.plan.outputs.mode == 'publish' || needs.plan.outputs.mode == 'youtube-only' || needs.plan.outputs.mode == 'check' || needs.plan.outputs.mode == 'catchup'
+    if: needs.plan.outputs.mode == 'publish' || needs.plan.outputs.mode == 'youtube-only' || needs.plan.outputs.mode == 'check' || needs.plan.outputs.mode == 'catchup' || needs.plan.outputs.mode == 'single-test'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
