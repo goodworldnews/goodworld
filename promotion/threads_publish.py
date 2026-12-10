@@ -95,7 +95,7 @@ def prepare(story):
     if not fits(text):
         print("Text exceeds safe Threads budget:",story["slug"],flush=True)
         return None
-    if len(set(re.findall(r"https?://[^\\s]+",text)+[link]))>5:
+    if len(set(re.findall(r"https?://[^\s]+",text)+[link]))>5:
         print("Too many attribution URLs:",story["slug"],flush=True)
         return None
     return text,link
@@ -112,7 +112,10 @@ def managed_token():
     if status not in ("initialized","refreshed","refresh_failed"):raise RuntimeError("Invalid token manager status")
     print("Threads token manager:",status,flush=True)
     if status=="refresh_failed":
-        print("::warning::Threads token refresh failed; retry scheduled within one day")
+        diagnostic=result.get("last_error_code","")
+        if not isinstance(diagnostic,str) or not re.fullmatch(r"[a-z0-9_-]{1,100}",diagnostic):
+            diagnostic="unknown"
+        print("::warning::Threads token refresh failed ("+diagnostic+"); retry scheduled within one day")
     return token,result
 
 def main(mode):
