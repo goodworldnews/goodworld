@@ -1,7 +1,7 @@
 name: GoodWorld prepublication edition translations
 on:
   schedule:
-    - cron: '0 16,17,3,4,5,6 * * *'
+    - cron: '0 3,4,5,6,8,9,16,17 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -25,7 +25,7 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           hour=$(TZ=Europe/Bratislava date +%H)
-          if [ "$EVENT" != schedule ] || [[ "$hour" == 18 || "$hour" == 05 || "$hour" == 07 ]]; then
+          if [ "$EVENT" != schedule ] || [[ "$hour" == 10 || "$hour" == 18 || "$hour" == 05 || "$hour" == 07 ]]; then
             echo "proceed=true" >> "$GITHUB_OUTPUT"
           else
             echo "proceed=false" >> "$GITHUB_OUTPUT"
