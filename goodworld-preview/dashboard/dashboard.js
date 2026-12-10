@@ -284,7 +284,7 @@ async function promotion(g){
  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Vienna",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  const dateAgo=n=>new Date(Date.parse(today+"T12:00:00Z")-n*86400000).toISOString().slice(0,10);
  const traffic=data.find(x=>x.channel==="ga4");$("promotionsetup").hidden=Boolean(traffic&&traffic.metrics?.today?.threads&&traffic.metrics?.today?.instagram&&traffic.metrics?.today?.youtube&&traffic.metrics?.today?.pinterest&&traffic.metrics?.today?.x&&traffic.metrics?.today?.tiktok&&Date.now()-Date.parse(traffic.updated_at)<3*3600000);
- overview("promotion",[["Сегодня","Посты / переходы"],...["facebook","bluesky","threads","instagram","youtube","pinterest"].map(key=>{const r=data.find(x=>x.channel===key);return [({facebook:"Facebook",bluesky:"Bluesky",threads:"Threads",instagram:"Instagram",youtube:"YouTube",pinterest:"Pinterest"})[key],key==="pinterest"?(r?.day===today?fmt(r.metrics?.boards_total)+" досок · Trial":"Trial"):((r?.day===today?fmt(r.metrics?.posts_today):"—")+" / "+(traffic?.day===today?fmt(traffic.metrics?.today?.[key]?.sessions):"—")),!r||r.metrics?.state!=="ok"||Date.now()-Date.parse(r.updated_at)>3*3600000?"warn":""]})]);
+ overview("promotion",[["Сегодня","Посты / сессии UTM"],...["facebook","bluesky","threads","instagram","youtube","pinterest"].map(key=>{const r=data.find(x=>x.channel===key);return [({facebook:"Facebook",bluesky:"Bluesky",threads:"Threads",instagram:"Instagram",youtube:"YouTube",pinterest:"Pinterest"})[key],key==="pinterest"?(r?.day===today?fmt(r.metrics?.boards_total)+" досок · Trial":"Trial"):((r?.day===today?fmt(r.metrics?.posts_today):"—")+" / "+(traffic?.day===today?fmt(traffic.metrics?.today?.[key]?.sessions):"—")),!r||r.metrics?.state!=="ok"||Date.now()-Date.parse(r.updated_at)>3*3600000?"warn":""]})]);
  const queuePanel=node("div",null,"metric promo-card");
  queuePanel.append(node("h2","Очередь видео · Reels / Shorts"));
  try{
@@ -392,7 +392,7 @@ async function promotion(g){
  line(learning,"Максимальная прибавка к рейтингу","+6 из 100");
  learning.append(node("p","Система сравнивает медиану просмотров в сутки для тематических признаков. Минимум 20 зрелых уникальных сюжетов, не менее 5 в каждой группе сравнения. Кандидаты по возрасту могут быть исключены сервером. Без устойчивого сигнала бонус равен нулю. Проверка фактов, права на фото и квоты категорий остаются обязательными.","promo-note"));grid.append(learning);
  const extra=node("div",null,"metric promo-card");extra.append(node("h2","Другие источники GA4"));for(const key of ["x","tiktok"]){line(extra,key==="x"?"X · сегодня / 7 / 30 дней":"TikTok · сегодня / 7 / 30 дней",traffic?.day===today?["today","last7","last30"].map(p=>fmt(traffic.metrics?.[p]?.[key]?.sessions)).join(" / "):"—");}grid.append(extra);
- e.append(grid,node("p","GA4: "+(traffic?date(traffic.updated_at):"ожидается подключение")+". Сессии по UTM-ссылкам. Прочерк = нет данных.","promo-note"));
+ e.append(grid,node("p","GA4: "+(traffic?date(traffic.updated_at):"ожидается подключение")+". Сессии GA4 с utm_medium=social и заданным utm_source; только после согласия на аналитику. Ноль не означает отсутствие всех посещений из соцсетей. Прямые и немаркированные переходы не входят в этот отчёт. Данные могут уточняться в течение 24–48 часов. Прочерк = нет данных.","promo-note"));
  }catch{if(g===generation){e.textContent="Статистика продвижения недоступна.";unavailable("promotion")}}
 }
 
