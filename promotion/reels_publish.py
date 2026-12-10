@@ -168,14 +168,38 @@ def build(c,out,pipeline=None):
     out.mkdir(parents=True,exist_ok=True)
     from reel_preview import voice_pipeline, narrate
     photo=photo_of(c);parts=script(c);pipeline=pipeline or voice_pipeline()
-    clips=[];duration=0;frame_offset=0
+    # Measure all narration before expensive rendering; never cut a spoken sentence.
+    import wave
+    scenes=[]
     for i,part in enumerate(parts):
-        wav=out/f"{i:02}.wav";png=out/f"{i:02}.png";clip=out/f"{i:02}.mp4"
-        seconds=narrate(pipeline,part,wav)
-        if i==len(parts)-1 and duration+seconds<20:
+        wav=out/f"{i:02}.wav"
+        scenes.append((part,wav,narrate(pipeline,part,wav)))
+    total=sum(s[2] for s in scenes)
+    # Keep the hook, at least two distinct verified facts and the closing CTA.
+    # Drop only an optional third fact if a modest tempo adjustment is insufficient.
+    if total>39.0*1.15 and len(scenes)>=5:
+        scenes.pop(-2)
+        total=sum(s[2] for s in scenes)
+    if total>39.0:
+        rate=total/39.0
+        if rate>1.25:
+            raise ValueError(f"Narration too long for safe tempo: {total:.2f}s")
+        adjusted=[]
+        for i,(part,wav,_) in enumerate(scenes):
+            faster=out/f"tempo-{i:02}.wav"
+            subprocess.run(["ffmpeg","-v","error","-y","-i",str(wav),"-af",f"atempo={rate:.6f}",str(faster)],check=True)
+            with wave.open(str(faster),"rb") as audio:
+                seconds=audio.getnframes()/audio.getframerate()
+            adjusted.append((part,faster,seconds))
+        scenes=adjusted
+    parts=[s[0] for s in scenes]
+    clips=[];duration=0;frame_offset=0
+    for i,(part,wav,seconds) in enumerate(scenes):
+        png=out/f"{i:02}.png";clip=out/f"{i:02}.mp4"
+        if i==len(scenes)-1 and duration+seconds<20:
             seconds=20.1-duration
         duration+=seconds
-        render(c,photo,part,i,len(parts),png)
+        render(c,photo,part,i,len(scenes),png)
         frame_offset+=encode_scene(png,wav,clip,seconds,frame_offset)
         clips.append(clip.name)
     if not 20<=duration<=40:raise ValueError("Rendered duration outside 20–40 seconds")
