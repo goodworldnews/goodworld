@@ -9,6 +9,10 @@ on:
         type: boolean
         default: false
         description: Publish one already prepared video during its daily slot (otherwise fill queue)
+      dispatch_channel:
+        type: string
+        default: ''
+        description: Optional instagram-only recovery for the evening Reel
       dispatch_day:
         type: string
         default: ''
@@ -50,6 +54,7 @@ jobs:
         env:
           EXPECTED_DAY: ${{ inputs.dispatch_day }}
           EXPECTED_SLOT: ${{ inputs.dispatch_slot }}
+          DISPATCH_CHANNEL: ${{ inputs.dispatch_channel }}
           REQUESTED: ${{ (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Rebuild three unpublished GoodWorld videos in approved clean format') && 'rebuild-queue' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Restore GoodWorld morning YouTube slot 2026-12-10') && 'morning-recovery' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Recover GoodWorld midday YouTube slot 2026-12-10') && 'midday-recovery' || github.event_name == 'push' && 'check' || (github.event_name == 'schedule' && (github.event.schedule == '20 8,12,16,20,23 * * *' || github.event.schedule == '40 8,12,16,20,23 * * *' || github.event.schedule == '10 9,13,17,21 * * *' || github.event.schedule == '50 9 * * *')) && 'publish' || (github.event_name == 'workflow_dispatch' && (inputs.dispatch_day != '' || inputs.dispatch_slot != '')) && 'server-youtube' || (github.event_name == 'workflow_dispatch' && inputs.publish) && 'publish' || 'prepare' }}
         run: |
           python3 - <<'PY'
@@ -62,7 +67,9 @@ jobs:
           if mode=="morning-recovery": mode="youtube-only" if now.date().isoformat()=="2026-12-10" and slot==4 else "skip"
           if mode=="midday-recovery": mode="youtube-only" if now.date().isoformat()=="2026-12-10" and slot==1 else "skip"
           if mode=="server-youtube":
-              mode="youtube-only" if slot and now.date().isoformat()==os.environ.get("EXPECTED_DAY") and str(slot)==os.environ.get("EXPECTED_SLOT") else "skip"
+              valid=slot and now.date().isoformat()==os.environ.get("EXPECTED_DAY") and str(slot)==os.environ.get("EXPECTED_SLOT")
+              channel=os.environ.get("DISPATCH_CHANNEL","")
+              mode=("instagram-only" if channel=="instagram" and slot==3 else "youtube-only" if not channel else "skip") if valid else "skip"
           if mode=="publish": mode="publish" if slot==3 else "youtube-only" if slot else "skip"
           if mode=="prepare" and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and not (6<=now.hour<=11 or 17<=now.hour<=19): mode="skip"
           print("Bratislava:",now.isoformat(),"mode:",mode)
@@ -105,7 +112,7 @@ jobs:
         run: .venv/bin/python promotion/rebuild_approved_queue.py
   instagram:
     needs: plan
-    if: needs.plan.outputs.mode == 'publish' || needs.plan.outputs.mode == 'check'
+    if: needs.plan.outputs.mode == 'publish' || needs.plan.outputs.mode == 'instagram-only' || needs.plan.outputs.mode == 'check'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -122,8 +129,10 @@ jobs:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
         run: python3 promotion/reels_publish.py --mode verify
       - name: Publish only an already prepared video to Instagram
-        if: needs.plan.outputs.mode == 'publish'
+        if: needs.plan.outputs.mode == 'publish' || needs.plan.outputs.mode == 'instagram-only'
         env:
+          EXPECTED_DAY: ${{ inputs.dispatch_day }}
+          EXPECTED_SLOT: ${{ inputs.dispatch_slot }}
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
         run: python3 promotion/reels_publish.py --mode publish --out daily-reel
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

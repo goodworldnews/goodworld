@@ -186,6 +186,16 @@ def prepared_card(s):
         raise ValueError("Prepared caption mismatch")
     return data,caption
 
+def card_slot(now):
+    n=now.hour*60+now.minute
+    return next((h for start,end,h in ((773,840,12),(1133,1200,18)) if start<=n<end),None)
+
+def expected_card_window(now):
+    slot=card_slot(now)
+    day=os.environ.get("EXPECTED_DAY","")
+    requested=os.environ.get("EXPECTED_SLOT","")
+    return slot is not None and (not (day or requested) or (day==now.date().isoformat() and requested==str(slot)))
+
 def main(mode):
     if not TOKEN:raise ValueError("Missing Instagram secret")
     me=graph(ACCOUNT,{"fields":"id,username"})
@@ -239,17 +249,19 @@ def main(mode):
     if mode=="check":return
     if mode=="bootstrap" and records:
         print("Account already has media; push does not publish.");return
-    if now.hour not in (12,18):
+    if not expected_card_window(now):
         print("Outside distribution hours");return
     if sum(dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()==now.date() for r in records)>=2:
         print("Reduced daily card limit reached; no upload",flush=True);return
     for r in records:
         t=dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ)
-        if t.date()==now.date() and t.hour==now.hour:
+        if t.date()==now.date() and card_slot(t)==card_slot(now):
             print("Already posted this hour");return
     if not todo:return
     if not eligible:raise ValueError("No legally eligible cards")
     s,(data,caption)=eligible[0]
+    if not expected_card_window(dt.datetime.now(TZ)):
+        print("Card slot expired before claim; no upload",flush=True);return
     signed=bridge("prepare",s["slug"],data,"image/jpeg").get("image_url","")
     if not signed.startswith("https://jdmpmrhyjitmjyjuhtds.supabase.co/storage/v1/object/sign/goodworld-instagram-cards/"):raise ValueError("Invalid media URL")
     print("Creating one card container",s["slug"],flush=True)

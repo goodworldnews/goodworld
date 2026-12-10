@@ -366,7 +366,8 @@ def main(mode,out):
     if control.get("paused") is not False:raise ValueError("Unverified account control")
     now=dt.datetime.now(TZ);ledger=bridge("list")
     if ledger.get("day")!=now.date().isoformat() or not isinstance(ledger.get("rows"),list):raise ValueError("Invalid ledger")
-    if publication_slot(now)!=3:
+    expected_day=os.environ.get("EXPECTED_DAY","");expected_slot=os.environ.get("EXPECTED_SLOT","")
+    if publication_slot(now)!=3 or ((expected_day or expected_slot) and (expected_day!=now.date().isoformat() or expected_slot!="3")):
         print("Outside Instagram publication slot; no upload",flush=True);return
     if ledger.get("pending"):
         raise ValueError("Previous Reel confirmation pending; no upload")
@@ -384,6 +385,9 @@ def main(mode,out):
     if sum(dt.datetime.fromisoformat(r["timestamp"].replace("Z","+00:00")).astimezone(TZ).date()==now.date() for r in recent)>=1:
         print("Reduced daily Reel limit reached; no upload",flush=True);return
     if any(q["title"] in (r.get("caption") or "") for r in recent):raise ValueError("Instagram duplicate")
+    current=dt.datetime.now(TZ)
+    if publication_slot(current)!=3 or current.date()!=now.date():
+        print("Reel slot expired before claim; no upload",flush=True);return
     signed=bridge("prepare",slug,video.read_bytes(),"video/mp4").get("video_url","")
     if not signed.startswith("https://jdmpmrhyjitmjyjuhtds.supabase.co/storage/v1/object/sign/goodworld-reels-private/"):raise ValueError("Invalid signed video URL")
     cid=str(graph(ACCOUNT+"/media",{"media_type":"REELS","video_url":signed,"caption":caption,"share_to_feed":"false"},True).get("id",""))
