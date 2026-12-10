@@ -38,7 +38,7 @@ jobs:
       - id: slot
         name: Resolve Bratislava time and permitted mode
         env:
-          REQUESTED: ${{ (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Publish one authorized GoodWorld YouTube Short 9 December 2026') && 'single-test' || github.event_name == 'push' && 'check' || (github.event_name == 'schedule' && (github.event.schedule == '20 8,12,16,20,23 * * *' || github.event.schedule == '40 8,12,16,20,23 * * *' || github.event.schedule == '10 9,13,17,21 * * *')) && 'publish' || (github.event_name == 'workflow_dispatch' && inputs.publish) && 'publish' || 'prepare' }}
+          REQUESTED: ${{ (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Rebuild three unpublished GoodWorld videos in approved clean format') && 'rebuild-queue' || github.event_name == 'push' && 'check' || (github.event_name == 'schedule' && (github.event.schedule == '20 8,12,16,20,23 * * *' || github.event.schedule == '40 8,12,16,20,23 * * *' || github.event.schedule == '10 9,13,17,21 * * *')) && 'publish' || (github.event_name == 'workflow_dispatch' && inputs.publish) && 'publish' || 'prepare' }}
         run: |
           python3 - <<'PY'
           import datetime as dt, os
@@ -54,7 +54,7 @@ jobs:
           PY
   prepare:
     needs: plan
-    if: needs.plan.outputs.mode == 'prepare' || needs.plan.outputs.mode == 'check'
+    if: needs.plan.outputs.mode == 'prepare' || needs.plan.outputs.mode == 'check' || needs.plan.outputs.mode == 'rebuild-queue'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -74,7 +74,7 @@ jobs:
           python3 -m pip install Pillow==12.1.1
           python3 promotion/reels_publish.py --mode check
       - name: Install tested Kokoro CPU stack for morning preparation only
-        if: env.MODE == 'prepare'
+        if: env.MODE == 'prepare' || env.MODE == 'rebuild-queue'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq espeak-ng ffmpeg fonts-dejavu-core
@@ -84,6 +84,9 @@ jobs:
       - name: Prepare missing queue videos and verify storage
         if: env.MODE == 'prepare'
         run: .venv/bin/python promotion/reels_publish.py --mode prepare
+      - name: Rebuild approved unpublished queue only
+        if: env.MODE == 'rebuild-queue'
+        run: .venv/bin/python promotion/rebuild_approved_queue.py
   instagram:
     needs: plan
     if: needs.plan.outputs.mode == 'publish' || needs.plan.outputs.mode == 'check'
