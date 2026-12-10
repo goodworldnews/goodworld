@@ -9,6 +9,14 @@ on:
         type: boolean
         default: false
         description: Publish one already prepared video during its daily slot (otherwise fill queue)
+      dispatch_day:
+        type: string
+        default: ''
+        description: Expected local day for server-directed YouTube publication
+      dispatch_slot:
+        type: string
+        default: ''
+        description: Expected queue slot for server-directed YouTube publication
       youtube_catchup:
         type: boolean
         default: false
@@ -40,7 +48,9 @@ jobs:
       - id: slot
         name: Resolve Bratislava time and permitted mode
         env:
-          REQUESTED: ${{ (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Rebuild three unpublished GoodWorld videos in approved clean format') && 'rebuild-queue' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Restore GoodWorld morning YouTube slot 2026-12-10') && 'morning-recovery' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Recover GoodWorld midday YouTube slot 2026-12-10') && 'midday-recovery' || github.event_name == 'push' && 'check' || (github.event_name == 'schedule' && (github.event.schedule == '20 8,12,16,20,23 * * *' || github.event.schedule == '40 8,12,16,20,23 * * *' || github.event.schedule == '10 9,13,17,21 * * *' || github.event.schedule == '50 9 * * *')) && 'publish' || (github.event_name == 'workflow_dispatch' && inputs.publish) && 'publish' || 'prepare' }}
+          EXPECTED_DAY: ${{ inputs.dispatch_day }}
+          EXPECTED_SLOT: ${{ inputs.dispatch_slot }}
+          REQUESTED: ${{ (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Rebuild three unpublished GoodWorld videos in approved clean format') && 'rebuild-queue' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Restore GoodWorld morning YouTube slot 2026-12-10') && 'morning-recovery' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Recover GoodWorld midday YouTube slot 2026-12-10') && 'midday-recovery' || github.event_name == 'push' && 'check' || (github.event_name == 'schedule' && (github.event.schedule == '20 8,12,16,20,23 * * *' || github.event.schedule == '40 8,12,16,20,23 * * *' || github.event.schedule == '10 9,13,17,21 * * *' || github.event.schedule == '50 9 * * *')) && 'publish' || (github.event_name == 'workflow_dispatch' && (inputs.dispatch_day != '' || inputs.dispatch_slot != '')) && 'server-youtube' || (github.event_name == 'workflow_dispatch' && inputs.publish) && 'publish' || 'prepare' }}
         run: |
           python3 - <<'PY'
           import datetime as dt, os
@@ -51,6 +61,8 @@ jobs:
           slot=next((s for t,s in ((500,4),(740,1),(980,2),(1220,3),(1400,5)) if t<=n<min(t+120,1440)),None)
           if mode=="morning-recovery": mode="youtube-only" if now.date().isoformat()=="2026-12-10" and slot==4 else "skip"
           if mode=="midday-recovery": mode="youtube-only" if now.date().isoformat()=="2026-12-10" and slot==1 else "skip"
+          if mode=="server-youtube":
+              mode="youtube-only" if slot and now.date().isoformat()==os.environ.get("EXPECTED_DAY") and str(slot)==os.environ.get("EXPECTED_SLOT") else "skip"
           if mode=="publish": mode="publish" if slot==3 else "youtube-only" if slot else "skip"
           if mode=="prepare" and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and not (6<=now.hour<=11 or 17<=now.hour<=19): mode="skip"
           print("Bratislava:",now.isoformat(),"mode:",mode)
@@ -140,6 +152,8 @@ jobs:
       - name: Publish or verify YouTube independently
         env:
           MODE: ${{ needs.plan.outputs.mode }}
+          EXPECTED_DAY: ${{ inputs.dispatch_day }}
+          EXPECTED_SLOT: ${{ inputs.dispatch_slot }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}

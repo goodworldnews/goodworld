@@ -93,6 +93,12 @@ def main(mode,out):
     if catchup and not (now.date().isoformat()=="2026-12-09" and now.hour==23 or now.date().isoformat()=="2026-12-10" and now.hour==0 and now.minute<25):
         raise ValueError("Single test window closed")
     from reels_publish import publication_slot
+    expected_day=os.environ.get("EXPECTED_DAY","")
+    expected_slot=os.environ.get("EXPECTED_SLOT","")
+    def expected_window(current):
+        return not (expected_day or expected_slot) or (mode=="publish" and not catchup and current.date().isoformat()==expected_day and str(publication_slot(current))==expected_slot)
+    if not expected_window(now):
+        print("Server-directed slot expired or mismatched; no upload",flush=True);return
     slot=(5 if now.date().isoformat()=='2026-12-09' else 4) if catchup else publication_slot(now)
     if not slot or ledger.get("pending") or len(ledger["rows"])>=5 or any(r["slot"]==slot for r in ledger["rows"]):
         print("YouTube slot unavailable or previous claim pending; no upload");return
@@ -109,6 +115,8 @@ def main(mode,out):
         print("YouTube already has this story; no upload");return
     if sum(local_day(r["snippet"]["publishedAt"])==now.date() for r in rows)>=5:
         print("YouTube daily limit reached");return
+    if not expected_window(dt.datetime.now(TZ)):
+        print("Server-directed slot expired before claim; no upload",flush=True);return
     if not bridge("youtube-claim",slug,{"sha256":hashlib.sha256(video).hexdigest()},catchup=catchup).get("ok"):raise RuntimeError("YouTube claim failed")
     vid=upload(t,metadata,video)
     print("Uploaded Short: https://www.youtube.com/shorts/"+vid,flush=True)
