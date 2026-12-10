@@ -129,13 +129,22 @@ def work():
     path=claim_path()
     data=json.loads(path.read_text(encoding="utf-8"))
     row=data["row"]; language=row["language"]; start=time.monotonic()
+    stage="import_runtime"
     try:
         from llama_cpp import Llama,LlamaGrammar
+        print("Offline runtime imported",flush=True)
+        stage="load_model"
         path_model=pathlib.Path(os.environ["HOME"])/".cache/goodworld-offline-review/Qwen3-4B-Q4_K_M.gguf"
         model=Llama(model_path=str(path_model),n_ctx=8192,n_threads=min(4,os.cpu_count() or 2),n_batch=256,n_gpu_layers=0,verbose=False)
+        print("Offline model loaded",flush=True)
+        stage="compile_grammar"
         grammar=LlamaGrammar.from_json_schema(json.dumps(SCHEMA),verbose=False)
+        stage="canary"
         canary(model,grammar)
+        print("Semantic canary passed",flush=True)
+        stage="draft"
         draft=infer(model,grammar,{k:row[k] for k in FIELDS},{k:row["machine_"+k] for k in FIELDS},language)
+        stage="save"
         result=call("save",id=data["id"],**draft)
         if result.get("saved") is not True:
             print("Proposal rejected or stale",flush=True)
@@ -144,7 +153,8 @@ def work():
     except Rejected as exc:
         call("fail",id=data["id"],reason=str(exc))
         print("Pilot proposal rejected: "+str(exc),flush=True)
-    except Exception:
+    except Exception as exc:
+        print("Offline stage="+stage+"; error_type="+type(exc).__name__,flush=True)
         call("fail",id=data["id"],reason="inference")
         raise RuntimeError("Offline review failed") from None
     finally:

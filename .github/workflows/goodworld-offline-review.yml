@@ -44,7 +44,7 @@ jobs:
       - name: Install pinned local CPU inference package
         if: ${{ steps.claim.outputs.needed == 'true' }}
         run: |
-          python -m pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu 'llama-cpp-python==0.3.18'
+          python -m pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu 'llama-cpp-python==0.3.38'
       - name: Download and verify official public model
         if: ${{ steps.claim.outputs.needed == 'true' }}
         run: |
