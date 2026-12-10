@@ -129,6 +129,8 @@ def render(c,photo,text,i,total,png):
     d.text((80,256),c["story"]["category"].upper(),font=font(27,True),fill="#a9c5b7")
     d.rectangle((80,311,865,315),fill="#777777")
     display=text.replace("GoodWorld dot news","goodworld.news")
+    if i==total-1 and display=="More good news at goodworld.news.":
+        display=display[:-1]
     f,ls,step=fit(d,display,785,252,58 if i==0 else 52,30,True)
     y=342
     for line in ls:d.text((80,y),line,font=f,fill="white");y+=step
