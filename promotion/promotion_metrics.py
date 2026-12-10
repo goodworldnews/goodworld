@@ -261,7 +261,7 @@ def workflow(channel):
 
 def main():
     channels=[]
-    for channel,fn in [("bluesky",bluesky),("facebook",facebook),("threads",threads),("instagram",instagram),("youtube",youtube),("pinterest",pinterest)]:
+    for channel,fn in [("bluesky",bluesky),("facebook",facebook),("threads",threads),("instagram",lambda:dict(channel="instagram",state="partial",error_code="Instagram metrics disabled by owner; publishing only")),("youtube",youtube),("pinterest",pinterest)]:
         try:result=fn()
         except Exception as exc:result=dict(channel=channel,state="error",error_code=safe_error(exc))
         if channel=="pinterest":

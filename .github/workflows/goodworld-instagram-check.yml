@@ -1,9 +1,6 @@
 name: GoodWorld Instagram API check
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/goodworld-instagram-check.yml']
 permissions:
   contents: read
 jobs:

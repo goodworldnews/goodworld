@@ -330,6 +330,7 @@ def main(mode,out):
         q=bridge("queue-list")
         print("Verified queue rows:",len(q["rows"]),flush=True);return
     if mode=="verify":
+        print("Instagram API diagnostics disabled; publishing only",flush=True);return
         me=graph(ACCOUNT,{"fields":"id,username"})
         if str(me.get("id"))!=ACCOUNT or me.get("username")!=HANDLE:raise ValueError("Wrong Instagram account")
         reconcile_pending(bridge,recent_reels())
@@ -357,6 +358,16 @@ def main(mode,out):
         else:
             print("Instagram Insights check skipped: no confirmed Reel today",flush=True)
         print("Verified Instagram account and confirmed Reels:",len(ledger["rows"]),"; no upload",flush=True);return
+    now=dt.datetime.now(TZ)
+    expected_day=os.environ.get("EXPECTED_DAY","");expected_slot=os.environ.get("EXPECTED_SLOT","")
+    if publication_slot(now)!=3 or expected_day!=now.date().isoformat() or expected_slot!="3":
+        print("Outside requested Instagram slot; no API request",flush=True);return
+    initial_control=bridge("control")
+    if initial_control.get("paused") is not False:
+        print("Instagram paused; no API request",flush=True);return
+    initial_ledger=bridge("list")
+    if initial_ledger.get("pending") or initial_ledger.get("rows"):
+        print("Instagram ledger occupied; no API request",flush=True);return
     me=graph(ACCOUNT,{"fields":"id,username"})
     if str(me.get("id"))!=ACCOUNT or me.get("username")!=HANDLE:raise ValueError("Wrong Instagram account")
     reconcile_pending(bridge,recent_reels())

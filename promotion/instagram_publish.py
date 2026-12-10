@@ -197,6 +197,14 @@ def expected_card_window(now):
     return slot is not None and (not (day or requested) or (day==now.date().isoformat() and requested==str(slot)))
 
 def main(mode):
+    if mode!="publish":
+        print("Instagram API diagnostics disabled; publishing only",flush=True);return
+    now=dt.datetime.now(TZ)
+    if not expected_card_window(now):
+        print("Outside distribution hours; no Instagram request",flush=True);return
+    initial_control=bridge("control","",b"","application/json")
+    if initial_control.get("paused") is not False:
+        print("Instagram paused; no API request",flush=True);return
     if not TOKEN:raise ValueError("Missing Instagram secret")
     me=graph(ACCOUNT,{"fields":"id,username"})
     if str(me.get("id"))!=ACCOUNT or me.get("username")!=HANDLE:raise ValueError("Wrong Instagram account")
