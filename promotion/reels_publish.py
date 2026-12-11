@@ -215,10 +215,10 @@ def build(c,out,pipeline=None):
     probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_entries","stream=codec_name,width,height:format=duration","-of","json",str(final)]))
     if not any(x.get("codec_name")=="h264" and x.get("width")==1080 and x.get("height")==1920 for x in probe["streams"]) or not any(x.get("codec_name")=="aac" for x in probe["streams"]) or not 19.9<=float(probe["format"]["duration"])<=40.5 or final.stat().st_size>20000000:raise ValueError("Video validation failed")
     tags={"Happy Endings":"#HappyEndings #InspiringStories","Animal Rescues":"#AnimalRescue #AnimalWelfare","Human Kindness":"#KindnessMatters #InspiringStories","Nature Returns":"#NatureNews #Conservation","Medical Miracles":"#MedicalNews #ScienceNews"}
-    caption=c["title"]+"\n\n"+c["summary"]+"\n\nRead more at goodworld.news (link in bio).\n\n#GoodWorld #GoodNews #PositiveNews "+tags.get(c["story"]["category"],"#InspiringStories #HopefulNews")+"\n\n"+c["credit"]+"\n"+c["rights"]
+    caption=c["title"]+"\n\n"+c["summary"]+"\n\nRead more at goodworld.news (link in bio).\n\n#GoodWorld #GoodNews #PositiveNews "+tags.get(c["story"]["category"],"#InspiringStories #HopefulNews")+"\n\n"+c["credit"]+"\nPhoto credits: "+c["story"]["url"]
     if len(caption)>2150:raise ValueError("Caption too long")
     (out/"caption.txt").write_text(caption,encoding="utf-8")
-    (out/"manifest.json").write_text(json.dumps({"slug":c["story"]["slug"],"source":c["story"]["url"],"voice":VOICE,"duration":duration,"narration":parts,"format_version":4,"motion":"continuous_subpixel","credit":c["credit"],"rights":c["rights"]},ensure_ascii=False,indent=2),encoding="utf-8")
+    (out/"manifest.json").write_text(json.dumps({"slug":c["story"]["slug"],"source":c["story"]["url"],"voice":VOICE,"duration":duration,"narration":parts,"format_version":4,"motion":"continuous_subpixel","credit":c["credit"],"rights":c["story"]["url"],"full_rights":c["rights"]},ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"Rendered {c['story']['slug']}, {duration:.2f}s, {VOICE}, validated MP4",flush=True)
     return final,caption
 
@@ -317,7 +317,7 @@ def load_queued(out,catchup=False):
     today=dt.datetime.now(TZ).date()
     story=next((x for x in recent_feed() if x["slug"]==slug),None)
     current=candidate(story) if story else None
-    if not current or current["title"]!=q["title"] or current["credit"]!=compact_credit(m["credit"]) or current["rights"]!=m["rights"] or current["summary"] not in caption:raise ValueError("Article or photo provenance changed after rendering")
+    if not current or current["title"]!=q["title"] or current["credit"]!=compact_credit(m["credit"]) or current["rights"]!=m.get("full_rights",m["rights"]) or ("full_rights" in m and m["rights"]!=m["source"]) or current["summary"] not in caption:raise ValueError("Article or photo provenance changed after rendering")
     out.mkdir(parents=True,exist_ok=True)
     video=out/"GoodWorld_Reel.mp4";video.write_bytes(raw)
     (out/"caption.txt").write_text(caption,encoding="utf-8")
