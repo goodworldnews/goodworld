@@ -124,7 +124,7 @@ def prepare(s):
         "Incredible Achievements":("#InspiringStories","#HumanAchievement"),
     }
     tags=" ".join(("#GoodWorld","#GoodNews","#PositiveNews")+topics.get(s["category"],("#HopefulNews","#InspiringStories")))
-    caption=card["title"]+"\n\n"+p.meta.get("og:description","").strip()+"\n\nRead the full story on goodworld.news (link in bio).\n\n"+tags+"\n\n"+compact+"\n"+rights
+    caption=card["title"]+"\n\n"+p.meta.get("og:description","").strip()+"\n\nRead the full story on goodworld.news (link in bio).\n\n"+tags+"\n\n"+compact+"\nPhoto credits: "+s["url"]
     if len(caption)>2150:return None
     return data,caption
 
