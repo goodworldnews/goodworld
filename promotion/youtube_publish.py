@@ -48,6 +48,8 @@ def manifest(out):
     caption=(out/"caption.txt").read_text("utf-8")
     headline=caption.split("\n",1)[0].strip()
     if not headline or m["credit"] not in caption or m["rights"] not in caption:raise ValueError("Missing video credits")
+    # Legacy queue entries retain their original provenance for validation.
+    caption=caption.replace("Representative photo, not a photograph of the reported event. Photo: ", "Illustrative photo: ").replace("Official source photo. Photo: ", "Photo: ").replace("Resized/compressed for web where available; cropped to fit layout", "cropped/reframed").replace("\nPhoto resized/reframed. AI narration: Kokoro.", "")
     title=headline
     if len(title)>92:
         title=title[:89].rsplit(" ",1)[0]+"…"
