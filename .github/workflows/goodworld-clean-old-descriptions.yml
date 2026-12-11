@@ -1,0 +1,74 @@
+name: GoodWorld clean old YouTube descriptions
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/goodworld-clean-old-descriptions.yml']
+permissions:
+  contents: read
+concurrency:
+  group: goodworld-caption-cleanup
+  cancel-in-progress: false
+jobs:
+  clean:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Clean previously published GoodWorld YouTube descriptions')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Edit descriptions only, verify channel, preserve metadata
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          PYTHONPATH=promotion python3 - <<'PY'
+          import json, urllib.parse as u
+          from youtube_first_short import CHANNEL,token,get,call
+          t=token()
+          info=call("https://oauth2.googleapis.com/tokeninfo?"+u.urlencode({"access_token":t}))[0]
+          granted=set(info.get("scope","").split())
+          if not granted.intersection({"https://www.googleapis.com/auth/youtube","https://www.googleapis.com/auth/youtube.force-ssl","https://www.googleapis.com/auth/youtubepartner"}):
+              print("BLOCKED: existing YouTube authorization does not permit editing descriptions. No changes.")
+              raise SystemExit(2)
+          channels=get(t,"channels",{"part":"contentDetails","mine":"true"}).get("items",[])
+          if len(channels)!=1 or channels[0]["id"]!=CHANNEL:
+              raise RuntimeError("Wrong channel")
+          uploads=channels[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+          ids=[]
+          page=None
+          for _ in range(10):
+              params={"part":"contentDetails","playlistId":uploads,"maxResults":50}
+              if page: params["pageToken"]=page
+              result=get(t,"playlistItems",params)
+              ids.extend(x["contentDetails"]["videoId"] for x in result["items"])
+              page=result.get("nextPageToken")
+              if not page: break
+          else:
+              raise RuntimeError("Incomplete channel upload list; no changes")
+          videos=[]
+          for i in range(0,len(ids),50):
+              videos.extend(get(t,"videos",{"part":"snippet","id":",".join(ids[i:i+50])}).get("items",[]))
+          if set(v["id"] for v in videos)!=set(ids) or any(v["snippet"]["channelId"]!=CHANNEL for v in videos):
+              raise RuntimeError("Cannot verify all channel videos")
+          plan=[]
+          for v in videos:
+              s=v["snippet"]
+              old=s.get("description","")
+              if "Photo resized/reframed. AI narration: Kokoro." not in old: continue
+              new=old.replace("Representative photo, not a photograph of the reported event. Photo: ","Illustrative photo: ").replace("Official source photo. Photo: ","Photo: ").replace("Resized/compressed for web where available; cropped to fit layout","cropped/reframed").replace("\nPhoto resized/reframed. AI narration: Kokoro.","")
+              if not new or new==old or "AI narration: Kokoro." in new: raise RuntimeError("Unexpected caption format")
+              snippet={k:s[k] for k in ("title","categoryId","tags","defaultLanguage","defaultAudioLanguage") if k in s}
+              snippet["description"]=new
+              plan.append((v["id"],snippet))
+          print("Eligible existing descriptions:",len(plan),flush=True)
+          for vid,s in plan:
+              call("https://www.googleapis.com/youtube/v3/videos?part=snippet","PUT",json.dumps({"id":vid,"snippet":s}).encode(),{"Authorization":"Bearer "+t,"Content-Type":"application/json"})
+              actual=get(t,"videos",{"part":"snippet","id":vid})["items"][0]["snippet"]
+              if actual.get("description")!=s["description"] or actual["title"]!=s["title"] or actual["categoryId"]!=s["categoryId"]:
+                  raise RuntimeError("Description verification failed for "+vid)
+              print("Verified updated:",vid,flush=True)
+          print("Completed verified edits:",len(plan),flush=True)
+          PY
