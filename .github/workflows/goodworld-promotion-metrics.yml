@@ -4,6 +4,12 @@ on:
     branches: [main]
     paths: ['promotion/promotion_metrics.py', '.github/workflows/goodworld-promotion-metrics.yml']
   workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Which metrics to collect'
+        type: choice
+        options: [all, youtube]
+        default: all
   schedule:
     - cron: '52 8,20 * * *'
 permissions:
@@ -24,7 +30,9 @@ jobs:
       - name: Validate code
         run: python3 -m py_compile promotion/promotion_metrics.py
       - name: Sync private metrics
+        if: github.event_name != 'push'
         env:
+          GOODWORLD_METRICS_CHANNEL: ${{ inputs.channel || 'all' }}
           FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
