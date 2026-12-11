@@ -521,7 +521,23 @@ async function languageAudience(g){
 async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;translations(g);ga4(g);languageAudience(g);gsc(g);paypal(g);promotion(g);inspection(g);browserAudit(g);/* Owner manually refreshes the snapshot. */}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
 if(!client){hide("Не удалось загрузить авторизацию.");return}
 $("form").addEventListener("submit",async e=>{e.preventDefault();$("loginStatus").textContent="Вход...";const b=$("form").querySelector("button");b.disabled=true;try{const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("password").value="";if(error){hide("Не удалось войти. Проверьте данные.");return}await refresh()}catch{hide("Ошибка соединения.")}finally{b.disabled=false}});
-$("refresh").addEventListener("click",async()=>{const button=$("refresh"),previous=button.textContent;button.disabled=true;button.textContent="Обновление…";try{const {error}=await client.rpc("goodworld_refresh_my_dashboard");if(error)throw error;await refresh()}catch(e){button.textContent="Ошибка обновления";return}finally{button.disabled=false;if(button.textContent!=="Ошибка обновления")button.textContent="Обновить"}});$("logout").addEventListener("click",async()=>{hide("Вы вышли.");await client.auth.signOut({scope:"local"})});client.auth.onAuthStateChange((event,session)=>{if(!session)hide("");else setTimeout(refresh,0)});client.auth.getSession().then(({data})=>{if(data.session)refresh()});
+$("refresh").addEventListener("click",async()=>{
+ const button=$("refresh"),status=$("status");if(button.disabled)return;
+ button.disabled=true;button.textContent="Обновление…";
+ status.hidden=false;status.textContent="Пересчитываем данные. Это может занять несколько секунд.";
+ try{
+  const {data:stamp,error}=await client.rpc("goodworld_refresh_my_dashboard");
+  if(error)throw error;
+  if(!stamp)throw {code:"NO_SNAPSHOT"};
+  await refresh();
+  if(!$("dashboard").hidden){status.hidden=false;status.textContent="Данные обновлены: "+date(stamp);}
+ }catch(e){
+  const code=String(e?.code||"").replace(/[^A-Z0-9_]/gi,"").slice(0,30);
+  const known={"42501":"Нет доступа владельца. Войдите заново.","57014":"Сервер не успел завершить пересчёт.","55P03":"Обновление уже выполняется.","NO_SNAPSHOT":"Сервер не подтвердил пересчёт."};
+  status.hidden=false;status.textContent=(known[code]||"Не удалось обновить данные.")+(code?" Код: "+code:"")+" Попробуйте ещё раз.";
+ }finally{button.disabled=false;button.textContent="Обновить";}
+});
+$("logout").addEventListener("click",async()=>{hide("Вы вышли.");await client.auth.signOut({scope:"local"})});client.auth.onAuthStateChange((event,session)=>{if(!session)hide("");else setTimeout(refresh,0)});client.auth.getSession().then(({data})=>{if(data.session)refresh()});
 /* Owner-only photo review: uses existing RLS-protected dashboard snapshot.
    No server proxy, credentials, or automatic approvals. */
 function renderPhotoReview(m){
