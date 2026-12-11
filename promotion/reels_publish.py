@@ -7,6 +7,10 @@ from PIL import Image, ImageOps, ImageDraw, ImageFont
 from bluesky_publish import SITE, TZ, ORDER, Page, request, stories_from_feed, make_card
 from instagram_publish import graph, ACCOUNT, HANDLE, reconcile_pending
 VOICE="af_heart"
+def compact_credit(credit):
+    # Keep creator, licence, source links (separate), and the illustration disclosure.
+    return credit.replace("Representative photo, not a photograph of the reported event. Photo: ", "Illustrative photo: ").replace("Official source photo. Photo: ", "Photo: ").replace("Resized/compressed for web where available; cropped to fit layout", "cropped/reframed")
+
 def font(size,bold=False):
     return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans"+("-Bold" if bold else "")+".ttf",size)
 def lines(d,text,f,width):
@@ -58,7 +62,7 @@ def candidate(story):
     card,image=make_card(story)
     if not image:return None
     p=ArticlePage();p.feed(request(story["url"])[0].decode("utf-8"))
-    credit=" ".join(p.caption.split())
+    credit=compact_credit(" ".join(p.caption.split()))
     rights=" ".join(dict.fromkeys(p.credit_links))
     if not credit or not rights:return None
     if re.search(r"CC BY[- ]?(?:NC|ND|SA)|non.?commercial|no.?derivatives|share.?alike|AI.generated|illustration",credit+" "+rights,re.I):return None
@@ -211,7 +215,7 @@ def build(c,out,pipeline=None):
     probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_entries","stream=codec_name,width,height:format=duration","-of","json",str(final)]))
     if not any(x.get("codec_name")=="h264" and x.get("width")==1080 and x.get("height")==1920 for x in probe["streams"]) or not any(x.get("codec_name")=="aac" for x in probe["streams"]) or not 19.9<=float(probe["format"]["duration"])<=40.5 or final.stat().st_size>20000000:raise ValueError("Video validation failed")
     tags={"Happy Endings":"#HappyEndings #InspiringStories","Animal Rescues":"#AnimalRescue #AnimalWelfare","Human Kindness":"#KindnessMatters #InspiringStories","Nature Returns":"#NatureNews #Conservation","Medical Miracles":"#MedicalNews #ScienceNews"}
-    caption=c["title"]+"\n\n"+c["summary"]+"\n\nRead more at goodworld.news (link in bio).\n\n"+c["credit"]+"\n"+c["rights"]+"\nPhoto resized/reframed. AI narration: Kokoro.\n\n#GoodWorld #GoodNews #PositiveNews "+tags.get(c["story"]["category"],"#InspiringStories #HopefulNews")
+    caption=c["title"]+"\n\n"+c["summary"]+"\n\nRead more at goodworld.news (link in bio).\n\n#GoodWorld #GoodNews #PositiveNews "+tags.get(c["story"]["category"],"#InspiringStories #HopefulNews")+"\n\n"+c["credit"]+"\n"+c["rights"]
     if len(caption)>2150:raise ValueError("Caption too long")
     (out/"caption.txt").write_text(caption,encoding="utf-8")
     (out/"manifest.json").write_text(json.dumps({"slug":c["story"]["slug"],"source":c["story"]["url"],"voice":VOICE,"duration":duration,"narration":parts,"format_version":4,"motion":"continuous_subpixel","credit":c["credit"],"rights":c["rights"]},ensure_ascii=False,indent=2),encoding="utf-8")
@@ -313,7 +317,7 @@ def load_queued(out,catchup=False):
     today=dt.datetime.now(TZ).date()
     story=next((x for x in recent_feed() if x["slug"]==slug),None)
     current=candidate(story) if story else None
-    if not current or current["title"]!=q["title"] or current["credit"]!=m["credit"] or current["rights"]!=m["rights"] or current["summary"] not in caption:raise ValueError("Article or photo provenance changed after rendering")
+    if not current or current["title"]!=q["title"] or current["credit"]!=compact_credit(m["credit"]) or current["rights"]!=m["rights"] or current["summary"] not in caption:raise ValueError("Article or photo provenance changed after rendering")
     out.mkdir(parents=True,exist_ok=True)
     video=out/"GoodWorld_Reel.mp4";video.write_bytes(raw)
     (out/"caption.txt").write_text(caption,encoding="utf-8")
