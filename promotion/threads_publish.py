@@ -72,7 +72,7 @@ def prepare(story):
     link=card["uri"].replace("utm_source=bluesky","utm_source=threads")
     # Threads accepts the article URL separately as link_attachment.
     # Preserve the complete photo attribution and source/license links.
-    attribution=credit.replace("Representative photo, not a photograph of the reported event. Photo: ", "Illustrative photo: ").replace("Official source photo. Photo: ", "Photo: ").replace("Resized/compressed for web where available; cropped to fit layout", "cropped/reframed")+"\n"+rights
+    attribution=credit.replace("Representative photo, not a photograph of the reported event. Photo: ", "Illustrative photo: ").replace("Official source photo. Photo: ", "Photo: ").replace("Resized/compressed for web where available; cropped to fit layout", "cropped/reframed")+". Full photo credits in article."
     def fits(value):
         return len(value.encode("utf-8"))<=500
     title=card["title"]
