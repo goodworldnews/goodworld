@@ -141,7 +141,7 @@ def make_card(story):
     approved = (trusted and len(caption) >= 20 and page.credit_links
                 and re.search(r"CC BY|CC0|public domain|PD-US|PD-NASA", caption, re.I))
     if approved:
-        credit = caption.replace("Representative photo, not a photograph of the reported event. Photo: ", "Illustrative photo: ").replace("Official source photo. Photo: ", "Photo: ").replace("Resized/compressed for web where available; cropped to fit layout", "cropped/reframed") + " · " + " ".join(page.credit_links)
+        credit = caption.replace("Representative photo, not a photograph of the reported event. Photo: ", "Illustrative photo: ").replace("Official source photo. Photo: ", "Photo: ").replace("Resized/compressed for web where available; cropped to fit layout", "cropped/reframed") + ". Full photo credits in article."
         # Never cut the credit or license details out of the card.
         if len(credit) > 800:
             approved = False
