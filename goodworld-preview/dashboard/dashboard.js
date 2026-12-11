@@ -521,41 +521,19 @@ async function languageAudience(g){
 async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;await Promise.allSettled([translations(g),ga4(g),languageAudience(g),gsc(g),paypal(g),promotion(g),inspection(g),browserAudit(g)]);return g===generation&&!$("dashboard").hidden;/* No automatic dashboard polling. */}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
 if(!client){hide("Не удалось загрузить авторизацию.");return}
 $("form").addEventListener("submit",async e=>{e.preventDefault();$("loginStatus").textContent="Вход...";const b=$("form").querySelector("button");b.disabled=true;try{const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("password").value="";if(error){hide("Не удалось войти. Проверьте данные.");return}await refresh()}catch{hide("Ошибка соединения.")}finally{b.disabled=false}});
-const GW_MANUAL_SCRIPT="// Append to existing private GoodWorld Analytics Code.gs. Keep the existing GW_TOKEN.\nfunction installGoodWorldManualRefresh() {\n  ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='syncGoodWorldManualRefresh').forEach(t=>ScriptApp.deleteTrigger(t));\n  ScriptApp.newTrigger('syncGoodWorldManualRefresh').timeBased().everyMinutes(1).create();\n  syncGoodWorldManualRefresh();\n}\nfunction syncGoodWorldManualRefresh() {\n  const endpoint='https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-manual-google-refresh';\n  function call(body) {\n    const res=UrlFetchApp.fetch(endpoint,{method:'post',contentType:'application/json',headers:{'x-gw-sync-token':GW_TOKEN},payload:JSON.stringify(body),muteHttpExceptions:true});\n    if(res.getResponseCode()!==200)throw Error('GoodWorld manual refresh HTTP '+res.getResponseCode());\n    return JSON.parse(res.getContentText());\n  }\n  const job=call({action:'claim'});\n  if(!job.id)return;\n  const results={};\n  const jobs=[\n    ['ga4',()=>{PropertiesService.getScriptProperties().deleteProperty('GW_CORE');syncGoodWorldGA4()}],\n    ['gsc',()=>syncGoodWorldSearchConsole()],\n    ['paypal',()=>syncGoodWorldPayPal()],\n    ['traffic',()=>syncGoodWorldPromotionTraffic()],\n    ['languages',()=>syncGoodWorldLanguageAudience()],\n    ['inspection',()=>syncGoodWorldIndexInspection()]\n  ];\n  for(const [name,fn] of jobs){try{fn();results[name]=true}catch(e){results[name]=false;console.log('Manual refresh failed: '+name)}}\n  call({action:'finish',id:job.id,results});\n  console.log('GoodWorld manual refresh finished');\n}";
-const manualSocial=[["youtube","YouTube"],["facebook","Facebook"],["bluesky","Bluesky"],["threads","Threads"],["pinterest","Pinterest"]];
-const manualGoogle=[["ga4","Google Analytics"],["gsc","Search Console"],["paypal","PayPal"],["traffic","GA4: соцсети"],["languages","GA4: языки"],["inspection","Индексация"]];
 const isFresh=(time,since)=>Boolean(time&&since&&Date.parse(time)>=Date.parse(since));
-const bridgeOnline=m=>Boolean(m.google_seen_at&&Date.now()-Date.parse(m.google_seen_at)<180000);
-function manualSocialDone(m){return ["failed","unknown"].includes(m.state)||manualSocial.every(([k])=>isFresh(m.social?.[k]?.updated_at,m.created_at))}
 function showManualResult(m,stamp,finished){
  const status=$("status");if($("dashboard").hidden)return;
- status.hidden=false;status.replaceChildren(node("p",(finished?"Результат ручного обновления":"Обновление источников…")+" · внутренние данные: "+date(stamp)));
- const social=m.social||{};
- for(const [k,label] of manualSocial){
-  const v=social[k],fresh=isFresh(v?.updated_at,m.created_at);
-  const state=fresh?(v.state==="ok"?"Получено":v.state==="partial"?"Частично":v.state==="error"?"Ошибка источника":"Получен отчёт"):["failed","unknown"].includes(m.state)?"Не удалось запустить":finished?"Не подтверждено":"Ожидаем";
-  line(status,label,state+" · "+date(v?.updated_at)+(fresh&&v?.error?" · "+v.error:""),fresh&&v.state==="ok"?"ok":"warn");
- }
- line(status,"Instagram","Только публикации, сбор статистики отключён","muted");
- const online=bridgeOnline(m),done=["complete","partial"].includes(m.google_state);
- for(const [k,label] of manualGoogle){
-  const time=k==="traffic"?social.ga4?.updated_at:m.external?.[k];
-  const fresh=isFresh(time,m.google_started_at);
-  const state=done?(m.google_results?.[k]===true&&fresh?"Получено":m.google_results?.[k]===false?"Ошибка источника":"Не подтверждено"):m.google_state==="running"?"Сбор данных":online?(finished?"Не подтверждено":"Ожидаем"):"Нужна настройка";
-  line(status,label,state+" · "+date(time),done&&m.google_results?.[k]===true&&fresh?"ok":"warn");
- }
- line(status,"Проверка сайта","Последний отчёт: "+date(m.external?.browser),"muted");
- if(!online&&!done&&m.google_state!=="running"){
-  status.append(node("p","Для ручного запроса Google и PayPal один раз добавьте код в конец существующего проекта GoodWorld Analytics (Code.gs) и запустите installGoodWorldManualRefresh. Это не включает автоматический сбор: триггер только проверяет наличие ручного запроса."));
-  const details=node("details"),summary=node("summary","Настройка Google Apps Script"),ta=node("textarea"),copy=node("button","Скопировать дополнение");
-  ta.value=GW_MANUAL_SCRIPT;ta.readOnly=true;ta.rows=8;ta.style.width="100%";copy.type="button";copy.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);copy.textContent="Скопировано"}catch{ta.select()}};
-  details.append(summary,ta,copy);status.append(details);
- }
+ status.hidden=false;status.replaceChildren(node("p",(finished?"Результат ручного обновления":"Обновляем YouTube…")+" · внутренние данные: "+date(stamp)));
+ const v=m.social?.youtube,fresh=isFresh(v?.updated_at,m.created_at);
+ const state=fresh?(v.state==="ok"?"Получено":v.state==="partial"?"Частично":v.state==="error"?"Ошибка источника":"Получен отчёт"):["failed","unknown"].includes(m.state)?"Не удалось запустить":finished?"Не подтверждено":"Ожидаем";
+ line(status,"YouTube",state+" · "+date(v?.updated_at)+(fresh&&v?.error?" · "+v.error:""),fresh&&v.state==="ok"?"ok":"warn");
+ status.append(node("p","Остальные источники: последние доступные данные по прежнему расписанию.","muted"));
 }
 $("refresh").addEventListener("click",async()=>{
  const button=$("refresh"),status=$("status");if(button.disabled)return;
  button.disabled=true;button.textContent="Обновление…";
- status.hidden=false;status.textContent="Пересчитываем внутренние данные и запрашиваем свежую статистику…";
+ status.hidden=false;status.textContent="Пересчитываем внутренние данные и запрашиваем свежую статистику YouTube…";
  try{
   const {data:stamp,error}=await client.rpc("goodworld_refresh_my_dashboard");if(error)throw error;if(!stamp)throw {code:"NO_SNAPSHOT"};
   const {data:job,error:requestError}=await client.rpc("goodworld_start_manual_metrics_refresh");if(requestError)throw requestError;if(!job?.id)throw {code:"NO_REQUEST"};
@@ -564,9 +542,8 @@ $("refresh").addEventListener("click",async()=>{
   for(let i=0;i<60;i++){
    if($("dashboard").hidden)return;
    const {data,error}=await client.rpc("goodworld_manual_metrics_refresh_status",{p_id:job.id});if(error)throw error;if(!data)throw {code:"NO_STATUS"};
-   m=data;const socialDone=manualSocialDone(m),googleDone=["complete","partial"].includes(m.google_state)||(!bridgeOnline(m)&&m.google_state!=="running");
-   showManualResult(m,stamp,false);
-   if(socialDone&&googleDone)break;
+   m=data;showManualResult(m,stamp,false);
+   if(["failed","unknown"].includes(m.state)||isFresh(m.social?.youtube?.updated_at,m.created_at))break;
    if(i<59)await new Promise(resolve=>setTimeout(resolve,4000));
   }
   if(!await refresh())return;
@@ -576,7 +553,7 @@ $("refresh").addEventListener("click",async()=>{
  }catch(e){
   const code=String(e?.code||"").replace(/[^A-Z0-9_]/gi,"").slice(0,30);
   const known={"42501":"Нет доступа владельца. Войдите заново.","57014":"Сервер не успел завершить пересчёт.","55P03":"Обновление уже выполняется.","NO_SNAPSHOT":"Сервер не подтвердил пересчёт."};
-  if(!$("dashboard").hidden){status.hidden=false;status.textContent=(known[code]||"Не удалось подтвердить обновление всех источников.")+(code?" Код: "+code:"")+" Попробуйте ещё раз.";}
+  if(!$("dashboard").hidden){status.hidden=false;status.textContent=(known[code]||"Не удалось подтвердить обновление YouTube.")+(code?" Код: "+code:"")+" Попробуйте ещё раз.";}
  }finally{button.disabled=false;button.textContent="Обновить";}
 });
 $("logout").addEventListener("click",async()=>{hide("Вы вышли.");await client.auth.signOut({scope:"local"})});client.auth.onAuthStateChange((event,session)=>{if(!session)hide("");else setTimeout(refresh,0)});client.auth.getSession().then(({data})=>{if(data.session)refresh()});
