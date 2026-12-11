@@ -261,7 +261,11 @@ def workflow(channel):
 
 def main():
     channels=[]
-    for channel,fn in [("bluesky",bluesky),("facebook",facebook),("threads",threads),("instagram",lambda:dict(channel="instagram",state="partial",error_code="Instagram metrics disabled by owner; publishing only")),("youtube",youtube),("pinterest",pinterest)]:
+    scope=os.environ.get("GOODWORLD_METRICS_CHANNEL","all")
+    if scope not in ("all","youtube"):raise ValueError("Invalid metrics scope")
+    collectors=[("bluesky",bluesky),("facebook",facebook),("threads",threads),("instagram",lambda:dict(channel="instagram",state="partial",error_code="Instagram metrics disabled by owner; publishing only")),("youtube",youtube),("pinterest",pinterest)]
+    for channel,fn in collectors:
+        if scope=="youtube" and channel!="youtube":continue
         try:result=fn()
         except Exception as exc:result=dict(channel=channel,state="error",error_code=safe_error(exc))
         if channel=="pinterest":
