@@ -60,6 +60,19 @@ def run(language):
         raise RuntimeError("Partial edition translation")
 
 def main():
+    if sys.argv[1:]==["--plan"]:
+        try:
+            data=call({"action":"plan"})
+            languages=data.get("languages")
+            if not isinstance(languages,list) or len(set(languages))!=len(languages) or any(x not in TARGETS for x in languages):
+                raise RuntimeError("Invalid language plan")
+            if data.get("ready") is not True or data.get("source_count")!=10:
+                raise RuntimeError("Edition is incomplete")
+            print(json.dumps(languages,separators=(",",":")))
+            return 0
+        except Exception as exc:
+            print("Edition plan failed: "+type(exc).__name__,file=sys.stderr)
+            return 1
     if len(sys.argv)!=3 or sys.argv[1] not in ("--needs-work","--translate") or sys.argv[2] not in TARGETS:
         return 2
     try:

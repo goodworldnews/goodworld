@@ -3,9 +3,8 @@ on:
   # Extra languages use an independent cadence so the high-priority news
   # locales continue to receive updates every hour.
   schedule:
-    - cron: '47 */3 * * *'
-    # 09:00 Bratislava publication is 07:00 UTC in summer, 08:00 in winter.
-    - cron: '10 7,8 * * *'
+    - cron: '47 10,17 * * *'
+      timezone: Europe/Bratislava
   workflow_dispatch:
   push:
     branches: [main]
@@ -18,14 +17,36 @@ concurrency:
   group: goodworld-translation-additional
   cancel-in-progress: false
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      languages: ${{ steps.pending.outputs.languages }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - id: pending
+        shell: bash
+        run: |
+          result=$(python goodworld-preview/translate_news.py --plan additional)
+          languages=$(printf '%s\n' "$result" | tail -n 1)
+          python -c 'import json,sys; x=json.loads(sys.argv[1]); assert isinstance(x,list)' "$languages"
+          echo "languages=$languages" >> "$GITHUB_OUTPUT"
   translate:
+    needs: plan
+    if: needs.plan.outputs.languages != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     strategy:
       fail-fast: false
       max-parallel: 5
       matrix:
-        language: [bg, cs, da, et, fi, el, hu, ga, lv, lt, sk, sl, sv, sq, nb, az, ca, eu, gl]
+        language: ${{ fromJSON(needs.plan.outputs.languages) }}
     steps:
       - name: Check out GoodWorld publishing branch
         uses: actions/checkout@v4
@@ -69,8 +90,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 1
   publish:
-    needs: translate
-    if: ${{ !cancelled() }}
+    needs: [plan, translate]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.languages != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

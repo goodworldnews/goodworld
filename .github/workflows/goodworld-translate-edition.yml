@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       proceed: ${{ steps.gate.outputs.proceed }}
+      languages: ${{ steps.pending.outputs.languages }}
     steps:
       - id: gate
         env:
@@ -30,16 +31,32 @@ jobs:
           else
             echo "proceed=false" >> "$GITHUB_OUTPUT"
           fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: steps.gate.outputs.proceed == 'true'
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.proceed == 'true'
+        with:
+          python-version: '3.11'
+      - name: Plan missing languages privately
+        id: pending
+        if: steps.gate.outputs.proceed == 'true'
+        run: |
+          languages=$(python goodworld-preview/translate_edition.py --plan)
+          echo "languages=$languages" >> "$GITHUB_OUTPUT"
+          echo "Missing languages: $(python -c 'import json,sys; print(len(json.loads(sys.argv[1])))' "$languages")"
   translate:
     needs: plan
-    if: needs.plan.outputs.proceed == 'true'
+    if: needs.plan.outputs.proceed == 'true' && needs.plan.outputs.languages != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 70
     strategy:
       fail-fast: false
       max-parallel: 12
       matrix:
-        language: [zh, hi, es, ar, fr, bn, pt, id, ur, ru, de, it, pl, nl, uk, ro, tr, ja, ko, bg, cs, da, et, fi, el, hu, ga, lv, lt, sk, sl, sv, sq, nb, az, ca, eu, gl, hr, mt, be, bs, is, mk, sr, ka, hy, cnr]
+        language: ${{ fromJSON(needs.plan.outputs.languages) }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

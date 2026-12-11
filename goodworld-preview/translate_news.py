@@ -206,6 +206,11 @@ def translate_language(language,feed):
 def main():
     feed=get_public_feed()
     if not feed:raise RuntimeError("Public feed is empty; refusing to erase translations")
+    if len(sys.argv)==3 and sys.argv[1]=="--plan":
+        groups={"core":TARGETS_CORE,"priority":TARGETS_PRIORITY,"additional":TARGETS_ADDITIONAL}
+        if sys.argv[2] not in groups:raise SystemExit("Unknown group")
+        print(json.dumps([lang for lang in groups[sys.argv[2]] if pending_for_language(lang,feed)],separators=(",",":")))
+        return
     if len(sys.argv)==3 and sys.argv[1]=="--needs-work" and sys.argv[2] in TARGETS:
         print("true" if pending_for_language(sys.argv[2],feed) else "false")
         return
