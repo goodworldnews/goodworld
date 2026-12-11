@@ -5,7 +5,7 @@ on:
     paths: ['promotion/promotion_metrics.py', '.github/workflows/goodworld-promotion-metrics.yml']
   workflow_dispatch:
   schedule:
-    - cron: '52 * * * *'
+    - cron: '52 8,20 * * *'
 permissions:
   contents: read
   actions: read
