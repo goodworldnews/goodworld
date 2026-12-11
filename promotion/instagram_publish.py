@@ -109,12 +109,8 @@ def prepare(s):
     data=out.getvalue()
     if len(data)>2000000:return None
     # Preserve the complete author/source/license information and URLs.
-    # Only compact known boilerplate; never truncate attribution.
-    compact=credit
-    compact=re.sub(r"^Representative photo, not a photograph of the reported event\.\s*", "Representative photo (not the reported event). ",compact,flags=re.I)
-    compact=re.sub(r"^Photo:\s*","",compact,flags=re.I)
-    compact=compact.replace("Representative photo (not the reported event). Photo: ","Representative photo (not the reported event). ")
-    compact=compact.replace("Resized/compressed for web where available; cropped to fit layout","Resized/compressed; cropped for layout")
+    # Keep credit and licence, but use a short editorial label.
+    compact=credit.replace("Representative photo, not a photograph of the reported event. Photo: ", "Illustrative photo: ").replace("Official source photo. Photo: ", "Photo: ").replace("Resized/compressed for web where available; cropped to fit layout", "cropped/reframed")
     topics={
         "Happy Endings":("#HappyEndings","#InspiringStories"),
         "Animal Rescues":("#AnimalRescue","#AnimalWelfare"),
@@ -128,7 +124,7 @@ def prepare(s):
         "Incredible Achievements":("#InspiringStories","#HumanAchievement"),
     }
     tags=" ".join(("#GoodWorld","#GoodNews","#PositiveNews")+topics.get(s["category"],("#HopefulNews","#InspiringStories")))
-    caption=card["title"]+"\n\n"+p.meta.get("og:description","").strip()+"\n\nRead the full story on goodworld.news (link in bio).\n\n"+compact+"\n"+rights+"\nImage resized/reframed for GoodWorld.\n\n"+tags
+    caption=card["title"]+"\n\n"+p.meta.get("og:description","").strip()+"\n\nRead the full story on goodworld.news (link in bio).\n\n"+tags+"\n\n"+compact+"\n"+rights
     if len(caption)>2150:return None
     return data,caption
 
