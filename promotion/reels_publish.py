@@ -249,17 +249,31 @@ def recent_feed():
                 seen.add(story["slug"]);stories.append(story)
     return stories
 
-def prepare_queue():
-    now=dt.datetime.now(TZ);q=bridge("queue-list")
-    if q.get("day")!=now.date().isoformat() or not isinstance(q.get("rows"),list):raise ValueError("Invalid daily queue")
+def preparation_slots(now,target_day,occupied):
+    if target_day==now.date()+dt.timedelta(days=1):
+        return [] if 4 in occupied else [4]
+    if target_day!=now.date():return []
+    minute=now.hour*60+now.minute
+    # Prepare in an open slot when there is still time to render, not only before its start.
+    # Before today's edition is live, reserve only the morning slot.
+    return [slot for hour,slot in QUEUE_SLOTS.items()
+            if slot not in occupied and (now.hour>=9 or slot==4)
+            and minute<min(hour*60+20+120,1440)-15]
+
+def prepare_queue(target_day=None):
+    now=dt.datetime.now(TZ)
+    target_day=target_day or now.date()
+    extra={"x-gw-queue-day":target_day.isoformat()}
+    q=bridge("queue-list",extra=extra)
+    if q.get("day")!=target_day.isoformat() or not isinstance(q.get("rows"),list):raise ValueError("Invalid daily queue")
     rows=q["rows"];occupied={r["slot"] for r in rows}|set(q["occupied"])
-    remaining=[n for hour,n in QUEUE_SLOTS.items() if (now.hour<hour or (now.hour==hour and now.minute<20)) and (now.hour>=8 or n==4)]
-    slots=[n for n in remaining if n not in occupied]
-    print("Previously ready:",len(rows),"remaining slots:",slots,flush=True)
+    slots=preparation_slots(now,target_day,occupied)
+    print("Queue day:",target_day,"previously ready:",len(rows),"remaining slots:",slots,flush=True)
     if not slots:return
     # Clean only old video objects, preserving the private publication history.
-    try:bridge("queue-clean")
-    except RuntimeError:print("Old queue cleanup unavailable; no current files removed",flush=True)
+    if target_day==now.date():
+        try:bridge("queue-clean")
+        except RuntimeError:print("Old queue cleanup unavailable; no current files removed",flush=True)
     used={r["slug"] for r in rows}|set(q["used"])
     feed=recent_feed()
     if not feed:raise ValueError("No current or recent published stories")
@@ -278,6 +292,7 @@ def prepare_queue():
     from reel_preview import voice_pipeline
     pipeline=voice_pipeline()
     for c in candidates:
+        slots=[slot for slot in slots if slot in preparation_slots(dt.datetime.now(TZ),target_day,occupied)]
         if not slots:break
         with tempfile.TemporaryDirectory(prefix="goodworld-video-") as tmp:
             out=Path(tmp)
@@ -291,14 +306,31 @@ def prepare_queue():
                 enc=base64.b64encode(json.dumps(payload,ensure_ascii=False,separators=(",",":")).encode()).decode("ascii")
                 if len(enc)>10000:raise ValueError("Queue metadata too large")
             except (ValueError,RuntimeError,subprocess.CalledProcessError) as e:
-                print("Skipped candidate:",c["story"]["slug"],type(e).__name__,flush=True);continue
-            res=bridge("queue-put",slug,raw,"video/mp4",{"x-gw-slot":str(slots[0]),"x-gw-meta":enc})
+                reason=str(e) if isinstance(e,ValueError) and str(e) in ("Not enough distinct verified facts for a compelling short","Invalid image","Unbreakable text","Rendered duration outside 20–40 seconds","Video validation failed","Caption too long","Queue metadata too large","Metadata too long","Invalid verified Reel manifest","Missing video credits") else type(e).__name__
+                print("Skipped candidate:",c["story"]["slug"],reason,flush=True);continue
+            # Re-evaluate the open slots after rendering; no late reservation or duplicate.
+            slots=[slot for slot in slots if slot in preparation_slots(dt.datetime.now(TZ),target_day,occupied)]
+            if not slots:break
+            res=bridge("queue-put",slug,raw,"video/mp4",{**extra,"x-gw-slot":str(slots[0]),"x-gw-meta":enc})
             if res.get("ok") is not True or res.get("slug")!=slug or res.get("slot")!=slots[0]:raise ValueError("Queue storage not confirmed")
             print("Ready video slot",slots.pop(0),slug,flush=True)
-    q=bridge("queue-list")
-    print("Verified ready queue:",len(q["rows"]),"/ 5",flush=True)
+    q=bridge("queue-list",extra=extra)
+    print("Verified ready queue:",target_day,len(q["rows"]),"/",1 if target_day!=now.date() else 5,flush=True)
     if not q["rows"]:raise ValueError("No videos ready")
     if slots:print("::warning::Partial queue: not enough eligible stories; retry at next preparation run",flush=True)
+
+def prepare_all():
+    now=dt.datetime.now(TZ)
+    errors=[]
+    # Today's remaining slots first. Once the live edition is verified, reserve
+    # tomorrow's morning video independently even if today's queue is already full.
+    days=[now.date()]+([now.date()+dt.timedelta(days=1)] if now.hour>=9 else [])
+    for target_day in days:
+        try:prepare_queue(target_day)
+        except (ValueError,RuntimeError,subprocess.CalledProcessError) as e:
+            errors.append(str(target_day))
+            print("::warning::Preparation incomplete:",target_day,type(e).__name__,flush=True)
+    if errors:raise ValueError("Incomplete preparation for "+", ".join(errors))
 
 def publication_slot(now):
     n=now.hour*60+now.minute
@@ -329,7 +361,7 @@ def load_queued(out,catchup=False):
 
 def main(mode,out):
     if mode=="prepare":
-        prepare_queue();return
+        prepare_all();return
     if mode=="check":
         q=bridge("queue-list")
         print("Verified queue rows:",len(q["rows"]),flush=True);return

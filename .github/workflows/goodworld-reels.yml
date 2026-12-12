@@ -55,7 +55,7 @@ jobs:
           EXPECTED_DAY: ${{ inputs.dispatch_day }}
           EXPECTED_SLOT: ${{ inputs.dispatch_slot }}
           DISPATCH_CHANNEL: ${{ inputs.dispatch_channel }}
-          REQUESTED: ${{ (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Rebuild three unpublished GoodWorld videos in approved clean format') && 'rebuild-queue' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Restore GoodWorld morning YouTube slot 2026-12-10') && 'morning-recovery' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Recover GoodWorld midday YouTube slot 2026-12-10') && 'midday-recovery' || github.event_name == 'push' && 'check' || (github.event_name == 'schedule' && (github.event.schedule == '20 8,12,16,20,23 * * *' || github.event.schedule == '40 8,12,16,20,23 * * *' || github.event.schedule == '10 9,13,17,21 * * *' || github.event.schedule == '50 9 * * *')) && 'publish' || (github.event_name == 'workflow_dispatch' && (inputs.dispatch_day != '' || inputs.dispatch_slot != '')) && 'server-youtube' || (github.event_name == 'workflow_dispatch' && inputs.publish) && 'publish' || 'prepare' }}
+          REQUESTED: ${{ (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Prepare GoodWorld private video reserve 2026-12-12') && 'reserve-bootstrap' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Rebuild three unpublished GoodWorld videos in approved clean format') && 'rebuild-queue' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Restore GoodWorld morning YouTube slot 2026-12-10') && 'morning-recovery' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Recover GoodWorld midday YouTube slot 2026-12-10') && 'midday-recovery' || github.event_name == 'push' && 'check' || (github.event_name == 'schedule' && (github.event.schedule == '20 8,12,16,20,23 * * *' || github.event.schedule == '40 8,12,16,20,23 * * *' || github.event.schedule == '10 9,13,17,21 * * *' || github.event.schedule == '50 9 * * *')) && 'publish' || (github.event_name == 'workflow_dispatch' && (inputs.dispatch_day != '' || inputs.dispatch_slot != '')) && 'server-youtube' || (github.event_name == 'workflow_dispatch' && inputs.publish) && 'publish' || 'prepare' }}
         run: |
           python3 - <<'PY'
           import datetime as dt, os
@@ -64,6 +64,7 @@ jobs:
           mode=os.environ["REQUESTED"]
           n=now.hour*60+now.minute
           slot=next((s for t,s in ((500,4),(740,1),(980,2),(1220,3),(1400,5)) if t<=n<min(t+120,1440)),None)
+          if mode=="reserve-bootstrap": mode="prepare" if now.date().isoformat()=="2026-12-12" else "check"
           if mode=="morning-recovery": mode="youtube-only" if now.date().isoformat()=="2026-12-10" and slot==4 else "skip"
           if mode=="midday-recovery": mode="youtube-only" if now.date().isoformat()=="2026-12-10" and slot==1 else "skip"
           if mode=="server-youtube":
@@ -104,6 +105,24 @@ jobs:
           python3 -m venv .venv
           .venv/bin/python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           .venv/bin/python -m pip install kokoro==0.9.4 soundfile==0.13.1 Pillow==12.1.1
+      - name: Test date and slot boundaries without external calls
+        if: env.MODE == 'prepare' || env.MODE == 'rebuild-queue'
+        run: |
+          cd promotion
+          ../.venv/bin/python - <<'PY'
+          import datetime as dt
+          from reels_publish import TZ, preparation_slots
+          day=dt.date(2026,12,12)
+          n=lambda h,m:dt.datetime.combine(day,dt.time(h,m),TZ)
+          assert preparation_slots(n(6,25),day,set())==[4]
+          assert preparation_slots(n(9,30),day,set())==[4,1,2,3,5]
+          assert preparation_slots(n(10,6),day,set())==[1,2,3,5]
+          assert preparation_slots(n(17,0),day,{2})==[3,5]
+          assert preparation_slots(n(18,30),day+dt.timedelta(days=1),set())==[4]
+          assert preparation_slots(n(18,30),day+dt.timedelta(days=1),{4})==[]
+          assert preparation_slots(n(18,30),day+dt.timedelta(days=2),set())==[]
+          print("Preparation slot tests passed")
+          PY
       - name: Prepare missing queue videos and verify storage
         if: env.MODE == 'prepare'
         run: .venv/bin/python promotion/reels_publish.py --mode prepare
