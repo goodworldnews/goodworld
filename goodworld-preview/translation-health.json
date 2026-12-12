@@ -1359,11 +1359,11 @@
       ]
     }
   },
-  "checked_at": "2026-12-12T11:09:54.280796+00:00",
+  "checked_at": "2026-12-12T17:39:11.250840+00:00",
   "published_stories": 204,
   "target_languages": 48,
-  "technically_complete_languages": 47,
-  "missing_or_stale_translations": 1,
+  "technically_complete_languages": 48,
+  "missing_or_stale_translations": 0,
   "quality_notice": "Machine-translated content; this audit does not certify native-language editorial quality.",
   "languages": {
     "zh": {
@@ -1743,12 +1743,12 @@
       "complete": true
     },
     "cnr": {
-      "translated": 203,
-      "missing": 1,
+      "translated": 204,
+      "missing": 0,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": false
+      "complete": true
     }
   }
 }
