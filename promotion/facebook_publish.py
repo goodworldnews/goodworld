@@ -6,6 +6,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse as u
 import urllib.error
 import urllib.request
@@ -40,12 +41,12 @@ def graph(path, token, params=None, post=False):
         raise RuntimeError("Meta returned an API error")
     return result
 
-def recent(token, since):
+def recent(token, since, edge="published_posts"):
     params = {"fields":"id,message,created_time,is_published,permalink_url",
               "since":int(since.timestamp()),"limit":100}
     records = []
     for _ in range(10):
-        result = graph(PAGE+"/published_posts", token, params)
+        result = graph(PAGE+"/"+edge, token, params)
         records.extend(result["data"])
         paging = result.get("paging", {})
         if not paging.get("next"):
@@ -55,6 +56,55 @@ def recent(token, since):
             raise ValueError("Incomplete pagination")
         params["after"] = cursor
     raise ValueError("Too many posts to check safely")
+
+def article_key(url):
+    try:
+        parts = u.urlsplit(url)
+        if parts.scheme not in ("http", "https") or parts.hostname not in ("goodworld.news", "www.goodworld.news"):
+            return None
+        return u.unquote(parts.path).rstrip("/")
+    except ValueError:
+        return None
+
+def same_article(post, url):
+    key = article_key(url)
+    return bool(key and any(
+        article_key(found.rstrip(".,;:!?)]}")) == key
+        for found in re.findall(r"https?://[^\s<>]+", post.get("message") or "")
+    ))
+
+def own_posts(token, since):
+    # Include unpublished Page-created records to avoid sending a second POST
+    # after Meta accepted an earlier request but did not confirm publication.
+    combined = {}
+    for edge in ("feed", "published_posts"):
+        for post in recent(token, since, edge):
+            if re.fullmatch(PAGE+r"_[0-9]+", str(post.get("id", ""))):
+                combined[post["id"]] = post
+    return list(combined.values())
+
+def confirm_post(token, post_id, link, now):
+    # Only retry GETs; never repeat the create request.
+    last = {}
+    for delay in (0, 2, 5):
+        if delay:
+            time.sleep(delay)
+        try:
+            last = graph(post_id, token, {"fields":"id,is_published,permalink_url,message"})
+        except RuntimeError as err:
+            print("Read-back unavailable:", str(err))
+            continue
+        if last.get("id") == post_id and last.get("is_published") is True and same_article(last, link):
+            return last
+    # Membership in published_posts is an independent publication check.
+    for post in recent(token, now-dt.timedelta(hours=2)):
+        if post.get("id") == post_id and post.get("is_published") is not False and same_article(post, link):
+            return post
+    print("Unconfirmed post ID:",post_id,
+          "is_published:",last.get("is_published"),
+          "article_match:",same_article(last,link),
+          "has_permalink:",bool(last.get("permalink_url")))
+    raise ValueError("Meta accepted post ID but publication is unconfirmed; do not retry create")
 
 def main(mode):
     token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN","").strip()
@@ -71,8 +121,10 @@ def main(mode):
     stories = stories_from_feed(request(SITE+"/feed.xml")[0],now.date())
     if not stories or len(stories)>10 or len({s["category"] for s in stories})!=len(stories):
         raise ValueError("Invalid daily edition")
-    posts = recent(token, now.replace(hour=0,minute=0,second=0,microsecond=0)-dt.timedelta(days=7))
-    todo = [s for s in stories if not any(s["url"] in p.get("message","") for p in posts)]
+    since = now.replace(hour=0,minute=0,second=0,microsecond=0)-dt.timedelta(days=7)
+    posts = own_posts(token, since)
+    todo = [s for s in stories if not any(same_article(p, s["url"]) for p in posts)]
+    print("Own recent records:",len(posts), "explicitly unpublished:",sum(p.get("is_published") is False for p in posts))
     print(f"Today's stories: {len(stories)}; remaining: {len(todo)}")
     if mode == "check":
         for s in stories:
@@ -81,7 +133,7 @@ def main(mode):
         print("DRY RUN: Page identity, published posts and articles verified. No post created.")
         return
     if not todo:
-        print("All articles already shared")
+        print("All articles already recorded by Meta; no duplicate create")
         return
     for p in posts:
         created = dt.datetime.fromisoformat(p["created_time"]).astimezone(TZ)
@@ -101,13 +153,12 @@ def main(mode):
     # Include source/credit text, including representative-image disclosure.
     message=card["title"]+"\n\n"+card["description"]+"\n\n"+link
     # Link-post preview comes from the article Open Graph metadata.
-    result=graph(PAGE+"/feed",token,{"message":message,"link":link,"published":"true"},post=True)
+    result=graph(PAGE+"/feed",token,{"message":message,"link":link,"published":"1"},post=True)
     post_id=result.get("id","")
     if not re.fullmatch(PAGE+r"_[0-9]+",post_id):
         raise ValueError("Unexpected post ID; do not retry blindly")
-    confirmed=graph(post_id,token,{"fields":"id,is_published,permalink_url,message"})
-    if confirmed.get("is_published") is not True or link not in confirmed.get("message",""):
-        raise ValueError("Post not confirmed as published")
+    print("Meta accepted post ID:",post_id)
+    confirmed=confirm_post(token,post_id,link,now)
     print("Published:",confirmed.get("permalink_url",post_id))
 
 if __name__=="__main__":
