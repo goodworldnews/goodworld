@@ -27,8 +27,24 @@ jobs:
           persist-credentials: false
       - name: Check syntax
         run: python3 -m py_compile promotion/facebook_publish.py
-      - name: Verify or publish
+      - name: Verify page and select one eligible story
+        id: plan
         env:
           FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
-          MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'publish' || 'check' }}
+          MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && 'plan' || 'check' }}
         run: python3 promotion/facebook_publish.py --mode "$MODE"
+      - name: Record the attempt before sending
+        if: steps.plan.outputs.marker != ''
+        id: reserve
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ steps.plan.outputs.marker }}
+          path: ${{ runner.temp }}/gw-fb-reservation.txt
+          retention-days: 8
+          if-no-files-found: error
+      - name: Send only the reserved story
+        if: steps.plan.outputs.marker != '' && steps.reserve.outputs.artifact-id != ''
+        env:
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          GW_FB_RECEIPT: ${{ steps.reserve.outputs.artifact-id }}
+        run: python3 promotion/facebook_publish.py --mode publish

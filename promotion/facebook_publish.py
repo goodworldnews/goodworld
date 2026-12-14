@@ -2,6 +2,7 @@
 """Distribute published GoodWorld articles to its Facebook Page."""
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -41,12 +42,12 @@ def graph(path, token, params=None, post=False):
         raise RuntimeError("Meta returned an API error")
     return result
 
-def recent(token, since, edge="published_posts"):
+def recent(token, since):
     params = {"fields":"id,message,created_time,is_published,permalink_url",
               "since":int(since.timestamp()),"limit":100}
     records = []
     for _ in range(10):
-        result = graph(PAGE+"/"+edge, token, params)
+        result = graph(PAGE+"/published_posts", token, params)
         records.extend(result["data"])
         paging = result.get("paging", {})
         if not paging.get("next"):
@@ -73,15 +74,68 @@ def same_article(post, url):
         for found in re.findall(r"https?://[^\s<>]+", post.get("message") or "")
     ))
 
-def own_posts(token, since):
-    # Include unpublished Page-created records to avoid sending a second POST
-    # after Meta accepted an earlier request but did not confirm publication.
-    combined = {}
-    for edge in ("feed", "published_posts"):
-        for post in recent(token, since, edge):
-            if re.fullmatch(PAGE+r"_[0-9]+", str(post.get("id", ""))):
-                combined[post["id"]] = post
-    return list(combined.values())
+# Reserve a story before a write. A timeout or an unconfirmed POST must
+# leave a durable record even when the Page cannot read visitor content.
+MARKER = re.compile(r"gw-fb-v1-(\d{10})-([a-f0-9]{32})")
+ARTIFACTS = "https://api.github.com/repos/goodworldnews/goodworld/actions/artifacts"
+
+def story_key(url):
+    path = article_key(url)
+    if not path or not re.fullmatch(r"/stories/news-[a-z0-9-]+\.html",path):
+        raise ValueError("Invalid story URL")
+    return hashlib.sha256(path.encode()).hexdigest()[:32]
+
+def reservations(now):
+    # This public repository exposes artifact metadata without credentials.
+    # Do not send a Page token to GitHub or download any artifact.
+    day = now.strftime("%Y%m%d")
+    records, seen = [], set()
+    for page in range(1,11):
+        data = request(ARTIFACTS + "?" + u.urlencode({"per_page":100,"page":page}))[0]
+        result = json.loads(data)
+        items = result["artifacts"]
+        for item in items:
+            seen.add(item["id"])
+            match = MARKER.fullmatch(item["name"])
+            if not match or not match[1].startswith(day):
+                continue
+            if item.get("expired"):
+                raise ValueError("Expired reservation for current edition")
+            records.append((match[1], match[2], str(item["id"]), str(item["workflow_run"]["id"])))
+        if len(seen) >= int(result["total_count"]):
+            return records
+        if not items:
+            break
+    raise ValueError("Incomplete reservation history")
+
+def permitted_stories(stories, posts, records, now, current=None):
+    held = set()
+    hour = now.strftime("%Y%m%d%H")
+    for slot, digest, artifact, run in records:
+        if current == (artifact, run):
+            continue
+        if slot == hour:
+            return []
+        held.add(digest)
+    return [s for s in stories if story_key(s["url"]) not in held and
+            not any(same_article(post, s["url"]) for post in posts)]
+
+def reserve(story, now):
+    marker = "gw-fb-v1-" + now.strftime("%Y%m%d%H") + "-" + story_key(story["url"])
+    with open(os.path.join(os.environ["RUNNER_TEMP"], "gw-fb-reservation.txt"), "x", encoding="ascii") as f:
+        f.write(marker + "\n")
+    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="ascii") as f:
+        f.write("marker=" + marker + "\n")
+    print("Selected one verified story for reservation. No post created.")
+
+def reserved_story(stories, posts, records, now):
+    current = (os.environ["GW_FB_RECEIPT"], os.environ["GITHUB_RUN_ID"])
+    own = [key for slot,key,artifact,run in records if current == (artifact,run)
+           and slot == now.strftime("%Y%m%d%H")]
+    if len(own) != 1:
+        raise ValueError("Reservation not confirmed for this hour and run")
+    return [s for s in permitted_stories(stories,posts,records,now,current)
+            if story_key(s["url"]) == own[0]]
 
 def confirm_post(token, post_id, link, now):
     # Only retry GETs; never repeat the create request.
@@ -111,7 +165,7 @@ def main(mode):
     if not token:
         raise ValueError("Missing Facebook Page secret")
     now = dt.datetime.now(TZ)
-    if mode == "publish" and not 10 <= now.hour <= 22:
+    if mode != "check" and not 10 <= now.hour <= 22:
         print("Outside distribution hours")
         return
     page = graph("me",token,{"fields":"id,name"})
@@ -122,8 +176,12 @@ def main(mode):
     if not stories or len(stories)>10 or len({s["category"] for s in stories})!=len(stories):
         raise ValueError("Invalid daily edition")
     since = now.replace(hour=0,minute=0,second=0,microsecond=0)-dt.timedelta(days=7)
-    posts = own_posts(token, since)
-    todo = [s for s in stories if not any(same_article(p, s["url"]) for p in posts)]
+    posts = recent(token, since)
+    print("Page identity and own published posts verified.")
+    records = reservations(now)
+    todo = permitted_stories(stories,posts,records,now)
+    if mode == "publish":
+        todo = reserved_story(stories,posts,records,now)
     print("Own recent records:",len(posts), "explicitly unpublished:",sum(p.get("is_published") is False for p in posts))
     print(f"Today's stories: {len(stories)}; remaining: {len(todo)}")
     if mode == "check":
@@ -132,8 +190,16 @@ def main(mode):
             print("Verified article:",s["slug"],"eligible preview:",bool(image))
         print("DRY RUN: Page identity, published posts and articles verified. No post created.")
         return
+    # Posts accepted under the old workflow on the migration date may be
+    # invisible in published_posts. Never replay that edition.
+    if now.date() <= dt.date(2026,12,14):
+        print("Skipping the pre-reservation edition")
+        return
+    if (os.getenv("GITHUB_REF")!="refs/heads/main" or os.getenv("GITHUB_RUN_ATTEMPT")!="1"
+            or os.getenv("GITHUB_EVENT_NAME") not in {"schedule","workflow_dispatch"}):
+        raise ValueError("Only a first run on main can send a post")
     if not todo:
-        print("All articles already recorded by Meta; no duplicate create")
+        print("No eligible unreserved story in this slot")
         return
     for p in posts:
         created = dt.datetime.fromisoformat(p["created_time"]).astimezone(TZ)
@@ -150,6 +216,12 @@ def main(mode):
     else:
         raise ValueError("No remaining article has an explicitly eligible preview")
     link=card["uri"].replace("utm_source=bluesky","utm_source=facebook")
+    if story_key(card["uri"]) != story_key(s["url"]):
+        raise ValueError("Preview does not match article")
+    if mode == "plan":
+        return reserve(s,now)
+    if mode != "publish" or now.strftime("%Y%m%d%H") != dt.datetime.now(TZ).strftime("%Y%m%d%H"):
+        raise ValueError("Publication slot changed")
     # Include source/credit text, including representative-image disclosure.
     message=card["title"]+"\n\n"+card["description"]+"\n\n"+link
     # Link-post preview comes from the article Open Graph metadata.
@@ -163,7 +235,7 @@ def main(mode):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("--mode",choices=["check","publish"],default="check")
+    p.add_argument("--mode",choices=["check","plan","publish"],default="check")
     try:
         main(p.parse_args().mode)
     except Exception as e:
