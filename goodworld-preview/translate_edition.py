@@ -2,7 +2,8 @@
 """Translate only the private, verified edition manifest using existing offline models.
 Never print source text, tokens or translations; never publish an artifact.
 """
-import json, os, re, sys, time, urllib.request, urllib.parse
+import json, os, re, sys, time, urllib.request, urllib.parse, unicodedata
+from collections import Counter
 from translate_news import TARGETS, TARGETS_PRIORITY, ensure_translation, trans
 from translate_priority_models import engine_for, validate, TranslationValidationError
 
@@ -102,15 +103,70 @@ def retry_segments(line):
     yield line[pos:].strip()
 
 
+_NUMERIC = re.compile(r"[0-9]+(?:[.,][0-9]+|[ '\u2019][0-9]{3}(?![0-9]))*")
+_SENTENCE = re.compile(r"(?:[.!?。！？।؟]+(?:\s+|$)|\n+)")
+
+
+def numeric_values(s, english=False):
+    """Compare digit scripts and localized grouping. Preserve repeated quantities."""
+    s = unicodedata.normalize("NFKC", _URL.sub(" ", s))
+    s = "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in s)
+    s = s.replace("٫", ".").replace("٬", ",")
+    result = Counter()
+    for v in _NUMERIC.findall(s):
+        v = re.sub("[ '\u2019]", "", v)
+        if re.fullmatch(r"[1-9][0-9]{0,2}(?:,[0-9]{3})+", v):
+            v = v.replace(",", "")
+        elif not english and re.fullmatch(r"[1-9][0-9]{0,2}(?:\.[0-9]{3})+", v):
+            v = v.replace(".", "")
+        result[v.replace(",", ".")] += 1
+    return result
+
+
+def duplicate_sentence(s):
+    parts = (" ".join(t.casefold().split()) for t in _SENTENCE.split(s))
+    counts = Counter(t for t in parts if len(t) >= 48)
+    return any(n > 1 for n in counts.values())
+
+
+def suspect(source, value):
+    """Heuristic to attempt a narrower draft, never an editorial decision."""
+    if numeric_values(source, english=True) - numeric_values(value):
+        return True
+    return duplicate_sentence(value) and not duplicate_sentence(source)
+
+
 def translate_field(language, model, source):
+    initial = None
     try:
-        return checked_output(language, source, trans(model, source))
+        initial = checked_output(language, source, trans(model, source))
     except RuntimeError as error:
         # trans wraps inference errors. Do not retry model/setup errors here.
         if not (isinstance(error, TranslationValidationError)
                 or isinstance(error.__cause__, TranslationValidationError)
                 or str(error) == "Invalid machine translation result"):
             raise
+    if initial is None:
+        return translate_segments(language, model, source)
+    if not suspect(source, initial):
+        return initial
+    # A local number written in words can also raise a warning. Keep the existing
+    # structurally valid draft unless a split retry resolves all detected problems.
+    lines = [line for line in source.splitlines() if line.strip()]
+    if not any(len(list(retry_segments(line))) > 1 or re.search(r"[,;:]\s+", line) for line in lines):
+        return initial
+    try:
+        candidate = translate_segments(language, model, source, check_parts=True)
+    except TranslationValidationError:
+        return initial
+    if (not suspect(source, candidate)
+            and numeric_values(candidate) == numeric_values(source, english=True)
+            and len(candidate) >= max(1, len(initial)*0.45)):
+        return candidate
+    return initial
+
+
+def translate_segments(language, model, source, check_parts=False):
     # A single bounded retry with finer context. A rejected fragment invalidates
     # the whole field. No partial checkpoint or English substitution is allowed.
     lines = []
@@ -132,7 +188,11 @@ def translate_field(language, model, source):
                 translated.append(part)
                 continue
             value = model.translate(part)
-            translated.append(checked_output(language, part, value))
+            value = checked_output(language, part, value)
+            if check_parts and (value.casefold() == part.strip().casefold() or suspect(part, value)
+                                or len(value) < max(1, len(part)*.18)):
+                raise TranslationValidationError("Unreliable segment in optional retry")
+            translated.append(value)
         lines.append(" ".join(translated))
     return checked_output(language, source, "\n".join(lines))
 

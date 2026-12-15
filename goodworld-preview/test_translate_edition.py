@@ -92,5 +92,36 @@ class TestEdition(unittest.TestCase):
         call.assert_not_called()
         self.assertNotIn(self.one, str(log.call_args_list))
 
+    def test_numeric_localization_and_counts(self):
+        self.assertFalse(ed.suspect("1,368 coins at 6.23 percent", "১ ৩৬৮ মুদ্রা ৬,২৩ শতাংশ"))
+        self.assertFalse(ed.suspect("More than 1,600", "Más de 1.600"))
+        self.assertTrue(ed.suspect("157 of 437, 85 of 467", "157 de 437"))
+        self.assertTrue(ed.suspect("78 rescued, all 78 survived", "78 rescapés"))
+        self.assertTrue(ed.suspect("6.23 percent", "6,2 Prozent"))
+        self.assertTrue(ed.suspect("6,893 metres", "6993 meetrit"))
+
+    def test_missing_number_recovered_locally(self):
+        a,b = "They rescued 78 fish in total.", "All 78 survived at the hatchery."
+        left,right = "En total rescataron 78 peces.", "Los 78 sobrevivieron en el criadero."
+        source = a+" "+b
+        model=Mock()
+        model.translate.side_effect={source:left+" Sobrevivieron en el criadero.",a:left,b:right}.__getitem__
+        self.assertEqual(ed.translate_field("es",model,source),left+" "+right)
+        self.assertEqual(model.translate.call_count,3)
+
+    def test_duplicate_sentence_recovered(self):
+        model=Mock()
+        model.translate.side_effect={self.source:self.left+" "+self.left+" "+self.right,
+                                     self.one:self.left,self.two:self.right}.__getitem__
+        self.assertEqual(ed.translate_field("es",model,self.source),self.left+" "+self.right)
+
+    def test_bad_optional_retry_never_replaces_original(self):
+        a,b = "There were 5 patients.", "The study is ongoing."
+        left,right = "Había cinco pacientes.", "El estudio continúa."
+        source = a+" "+b
+        model=Mock()
+        model.translate.side_effect={source:left+" "+right,a:a,b:right}.__getitem__
+        self.assertEqual(ed.translate_field("es",model,source),left+" "+right)
+
 if __name__ == "__main__":
     unittest.main()

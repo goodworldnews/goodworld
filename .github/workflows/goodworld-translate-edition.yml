@@ -36,10 +36,20 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/setup-python@v5
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            goodworld-preview/translate_edition.py
+            goodworld-preview/translate_news.py
+            goodworld-preview/translate_priority_models.py
+            goodworld-preview/test_translate_edition.py
+            goodworld-preview/translation-requirements.txt
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         if: steps.gate.outputs.proceed == 'true'
         with:
           python-version: '3.11'
+      - name: Verify translation recovery before loading the private edition
+        if: steps.gate.outputs.proceed == 'true'
+        run: python goodworld-preview/test_translate_edition.py
       - name: Plan missing languages privately
         id: pending
         if: steps.gate.outputs.proceed == 'true'
@@ -62,7 +72,14 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/setup-python@v5
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            goodworld-preview/translate_edition.py
+            goodworld-preview/translate_news.py
+            goodworld-preview/translate_priority_models.py
+            goodworld-preview/test_translate_edition.py
+            goodworld-preview/translation-requirements.txt
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.11'
       - name: Check private edition coverage
@@ -73,7 +90,7 @@ jobs:
           echo "needed=$needed" >> "$GITHUB_OUTPUT"
       - name: Cache Argos model
         if: steps.pending.outputs.needed == 'true' && !contains(fromJSON('["hr","mt","be","bs","is","mk","sr","ka","hy","cnr"]'), matrix.language)
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: ~/.local/share/argos-translate/packages
           key: goodworld-argos-model-${{ matrix.language }}-v1
