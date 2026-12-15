@@ -745,6 +745,28 @@ async function applyPublishedEditionTranslations(rows){
  console.log("GoodWorld published edition translation import: "+imported+" pairs; "+reviewed+" editorially reviewed.");
 }
 
+// Temporary copy desk holds for an edition with confirmed meaning errors.
+// Match the local publication day and never remove a current full edit.
+// This only filters the generated deploy copy. Source translations remain intact.
+const reviewHolds = new Map([
+ ["2026-12-16", {
+   languages: new Set(["bn","hy","ja","ko","ur","zh"]),
+   categories: new Set(["Happy Endings","Medical Miracles"])
+ }]
+]);
+const editionDay = new Intl.DateTimeFormat("en-CA", {
+ timeZone:"Europe/Bratislava", year:"numeric", month:"2-digit", day:"2-digit"
+});
+function withholdDraft(story,translation,language){
+ if(!translation || language==="en" || !Number.isFinite(Date.parse(story.published_at)))return false;
+ const policy=reviewHolds.get(editionDay.format(new Date(story.published_at)));
+ if(!policy || !(policy.languages.has(language)||policy.categories.has(story.category)))return false;
+ return !["title","summary","body"].every(field =>
+   translation["original_"+field]===story[field] &&
+   typeof translation[field]==="string" && translation[field].trim() &&
+   Array.isArray(translation.ai_postedited_fields) && translation.ai_postedited_fields.includes(field));
+}
+
 async function applyEditorialOverrides(rows){
  const bySlug=new Map(rows.map(s=>[s.slug,s]));
  let edits=0,stale=0;
@@ -793,6 +815,14 @@ async function applyEditorialOverrides(rows){
     edits+=editedFields.length;
    }
   }
+  const held=[];
+  for(const source of rows){
+   if(!withholdDraft(source,base.stories[source.id],language))continue;
+   held.push(source.id);
+   delete base.stories[source.id];
+  }
+  base.held_for_review=held;
+  if(held.length)console.log("GoodWorld pending editorial review",language,held.length);
   base.category_labels=CATEGORY_LABELS[language]||{};
   base.editorial_overrides_applied_at=new Date().toISOString();
   // Generated file only: do not change the bot-owned GitHub JSON.
@@ -850,7 +880,7 @@ async function writeTranslationHealth(rows){
   }
   archiveReviewed+=reviewed.size;flaggedPairs+=flagged.length;quality_queue[lang]=flagged;
   const done=missing+stale+invalid===0;if(done)complete++;missingOrStale+=missing+stale+invalid;
-  languages[lang]={translated,missing,stale,invalid,withdrawn_in_file:Object.keys(base.stories).filter(id=>!ids.has(id)).length,complete:done};
+  languages[lang]={translated,missing,stale,invalid,held_for_review:base.held_for_review?.length||0,withdrawn_in_file:Object.keys(base.stories).filter(id=>!ids.has(id)).length,complete:done};
   if(editorial.includes(lang)){
    const today_missing=fresh.filter(s=>!reviewed.has(s.slug)).map(s=>s.slug);
    const today_complete=fresh.length-today_missing.length;
