@@ -1,4 +1,4 @@
-name: GoodWorld copydesk checks on public samples
+name: GoodWorld copydesk checks on synthetic samples
 on:
   workflow_dispatch:
   push:
@@ -17,8 +17,8 @@ jobs:
       max-parallel: 6
       fail-fast: false
       matrix:
-        model: [qwen3-4b, qwen3-8b]
-        language: [de, uk, zh]
+        model: [qwen35-4b, qwen35-9b]
+        language: [it, uk]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -29,7 +29,7 @@ jobs:
       - run: python qa/edition_copydesk_fixture.py --test
       - run: |
           python -m pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu 'llama-cpp-python==0.3.38'
-      - name: Check seeded errors and published translations
+      - name: Check idiom and meaning on synthetic examples
         env:
           OMP_NUM_THREADS: 4
-        run: python qa/edition_copydesk_fixture.py '${{ matrix.model }}' '${{ matrix.language }}'
+        run: python qa/edition_copydesk_style.py '${{ matrix.model }}' '${{ matrix.language }}'
