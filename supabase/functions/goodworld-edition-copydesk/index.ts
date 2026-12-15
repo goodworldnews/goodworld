@@ -20,27 +20,15 @@ Deno.serve(async req=>{
      p.repository!=="goodworldnews/goodworld"||p.ref!=="refs/heads/main"||p.workflow_ref!==workflow||
      !["push","workflow_run","workflow_dispatch"].includes(String(p.event_name)))return out(403,{error:"Forbidden"});
   try {
-    if(Number(req.headers.get("content-length")||"0")>80000)return out(413,{error:"Size"});
+    if(Number(req.headers.get("content-length")||"0")>128)return out(413,{error:"Size"});
     const raw=await req.text();
-    if(raw.length>80000)return out(413,{error:"Size"});
+    if(raw.length>128)return out(413,{error:"Size"});
     const q=JSON.parse(raw);
-    if(!q||!["plan","take","finish"].includes(q.action)||!Number.isInteger(q.slot)||q.slot<0||q.slot>12||
-      (q.action==="plan")!==(q.slot===0))return out(400,{error:"Request"});
-    const run=String(p.run_id)+":"+String(p.run_attempt)+":"+String(q.slot);
-    if(!/^[0-9]{1,20}:[0-9]{1,6}:([0-9]|1[0-2])$/.test(run))return out(403,{error:"Worker"});
-    let payload:Record<string,unknown>={};
-    if(q.action==="take") {
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(q.day||""))return out(400,{error:"Day"});
-      payload={day:q.day};
-    } else if(q.action==="finish") {
-      if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(q.ticket||"")||
-        !["alternative","flagged","error"].includes(q.state))return out(400,{error:"Result"});
-      if(q.state==="alternative"&&(!Array.isArray(q.result)||q.result.length!==3||
-        !q.result.every((s:unknown)=>typeof s==="string")))return out(400,{error:"Fields"});
-      payload={ticket:q.ticket,state:q.state,details:q.details,result:q.state==="alternative"?q.result:null};
-    }
-    const {data,error}=await sb.rpc("goodworld_edition_copydesk",{p_action:q.action,p_run:run,p_payload:payload});
-    if(error)return out(503,{error:"Worker unavailable"});
-    return out(200,data);
+    if(!q||q.action!=="scan"||Object.keys(q).length!==1)return out(400,{error:"Request"});
+    const run=String(p.run_id)+":"+String(p.run_attempt)+":0";
+    if(!/^[0-9]{1,20}:[0-9]{1,6}:0$/.test(run))return out(403,{error:"Run"});
+    const {data,error}=await sb.rpc("goodworld_edition_copydesk",{p_action:"scan",p_run:run,p_payload:{}});
+    if(error||!data||!["stored","waiting"].includes(data.status))return out(503,{error:"Scan unavailable"});
+    return out(200,{status:data.status});
   }catch{return out(400,{error:"Request failed"});}
 });

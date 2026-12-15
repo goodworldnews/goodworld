@@ -1,5 +1,9 @@
-name: GoodWorld prepare separate translation alternatives
+name: GoodWorld private translation preflight
 on:
+  workflow_run:
+    workflows: ['GoodWorld prepublication edition translations']
+    branches: [main]
+    types: [completed]
   workflow_dispatch:
   push:
     branches: [main]
@@ -11,62 +15,21 @@ concurrency:
   group: goodworld-edition-copydesk
   cancel-in-progress: false
 jobs:
-  plan:
+  scan:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.head_branch == 'main' &&
+         contains(fromJSON('["schedule","workflow_dispatch","push"]'), github.event.workflow_run.event) &&
+         contains(fromJSON('["success","failure"]'), github.event.workflow_run.conclusion)))
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    outputs:
-      slots: ${{ steps.plan.outputs.slots }}
-      day: ${{ steps.plan.outputs.day }}
-      size: ${{ steps.plan.outputs.size }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          sparse-checkout: |
-            qa
-            goodworld-preview/translate_edition.py
-            goodworld-preview/translate_news.py
-            goodworld-preview/translate_priority_models.py
+          sparse-checkout: qa/edition_copydesk_worker.py
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: '3.11'
-      - run: |
-          python qa/edition_copydesk_fixture.py --test
-          python qa/edition_copydesk_worker.py --test
-      - id: plan
-        run: python qa/edition_copydesk_worker.py --plan
-  prepare:
-    needs: plan
-    if: needs.plan.outputs.size != '0'
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy:
-      max-parallel: 12
-      fail-fast: false
-      matrix:
-        slot: ${{ fromJSON(needs.plan.outputs.slots) }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            qa
-            goodworld-preview/translate_edition.py
-            goodworld-preview/translate_news.py
-            goodworld-preview/translate_priority_models.py
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: '3.11'
-      - name: Install local CPU inference package
-        run: |
-          python -m pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu 'llama-cpp-python==0.3.38'
-      - name: Prepare suggestions without publication or approval access
-        env:
-          DAY: ${{ needs.plan.outputs.day }}
-          SLOT: ${{ matrix.slot }}
-          LIMIT: ${{ needs.plan.outputs.size }}
-          OMP_NUM_THREADS: '4'
-          PYTHONUNBUFFERED: '1'
-        run: python qa/edition_copydesk_worker.py --work
+      - name: Record private checks for the current edition
+        run: python3 qa/edition_copydesk_worker.py
