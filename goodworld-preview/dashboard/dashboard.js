@@ -170,7 +170,7 @@ function renderResults(m,stamp){
  if(o.social.pending_claims>0)alerts.push(["Не подтверждены внешние публикации: "+fmt(o.social.pending_claims)+". Не отправлять повторно.","error"]);
  if(o.contact_pending>0)alerts.push(["Контактные сообщения ожидают подтверждения доставки: "+fmt(o.contact_pending)+".","warn"]);
  if(w.critical>0)alerts.push(["Watchdog: "+fmt(w.critical)+" предупреждений в снимке "+date(w.checked_at)+". Не текущая проверка; см. журнал.","warn"]);
- if(!freshStamp(stamp,1))alerts.push(["Снимок редакции старше часа. Для актуального состояния пересчитайте редакцию.","warn"]);if(!alerts.length)alerts.push(["В последнем снимке проблем не обнаружено.","ok"]);
+ if(!freshStamp(stamp,3.5))alerts.push(["Снимок редакции старше 3,5 часов. Для актуального состояния пересчитайте редакцию.","warn"]);if(!alerts.length)alerts.push(["В последнем снимке проблем не обнаружено.","ok"]);
  for(const [t,cls] of alerts)issues.append(node("p",t,cls));
  root.append(issues);
  const details=node("div",null,"result-detail"),ed=node("section",null,"panel"),ph=node("section",null,"panel");
@@ -184,7 +184,7 @@ function renderResults(m,stamp){
 
 function render(row){const m=row.metrics||{},core=m.reserve||[],expansion=m.expansion_reserve||[],transition=m.edition_transition||{},r=[...core,...expansion],sum=r.reduce((s,x)=>s+Number(x.ready||0),0),balanced=r.reduce((s,x)=>s+Math.min(Number(x.ready||0),Number(x.target||0)),0),target=r.reduce((s,x)=>s+Number(x.target||0),0);
 dispatcherSnapshot=m.dispatcher||null;dispatcherReport=null;dispatcherExpected={today:Number(m.published_today),total:Number(m.published_total)};renderDispatcher(dispatcherSnapshot);
-renderResults(m,row.updated_at);$("updated").textContent="Редакция: "+date(row.updated_at)+" · Вена"+(freshStamp(row.updated_at,1)?"":" · снимок старше часа")+" · у каждого источника своё время обновления";$("status").hidden=true;$("status").textContent="";
+renderResults(m,row.updated_at);$("updated").textContent="Редакция: "+date(row.updated_at)+" · Вена"+(freshStamp(row.updated_at,3.5)?"":" · снимок старше 3,5 часов")+" · у каждого источника своё время обновления";$("status").hidden=true;$("status").textContent="";
 growthOverview();
 overview("reserve",[["Готово по квотам",fmt(balanced)+" / "+fmt(target),balanced>=target&&target>0?"ok":"warn"],["Дней в резерве",fmt(m.full_days)],["Все 10 категорий · дней",fmt(transition.full_days_all_topics)]]);
 let e=$("reserve");e.replaceChildren();e.append(node("h2","Основные категории"));for(const x of core){line(e,labels[x.category]||x.category,fmt(x.ready)+" / "+fmt(x.target),x.ready>=x.target?"ok":"warn");bar(e,x.ready,x.target)}if(expansion.length){e.append(node("h2","Дополнительные категории"));for(const x of expansion){line(e,labels[x.category]||x.category,fmt(x.ready)+" / "+fmt(x.target),x.ready>=x.target?"ok":"warn");bar(e,x.ready,x.target)}line(e,"До целевого резерва",fmt(transition.remaining_slots));line(e,"Полных дней по 10 категориям",fmt(transition.full_days_all_topics));e.append(node("p",transition.active_daily_target===10?(transition.remaining_slots===0?"Выпуск 10 новостей активирован, резерв полностью заполнен.":"Выпуск 10 новостей активирован, продолжается пополнение резерва."): "Подготовка к расширению выпуска.","muted"));}
@@ -343,8 +343,8 @@ async function promotion(g){
  const dateAgo=n=>new Date(Date.parse(today+"T12:00:00Z")-n*86400000).toISOString().slice(0,10);
  const traffic=data.find(x=>x.channel==="ga4");
  const socialSources=["facebook","bluesky","threads","instagram","youtube","pinterest","x","tiktok"];const sessions=socialSources.map(key=>traffic?.metrics?.last30?.[key]?.sessions);const validTraffic=traffic?.day===today&&sessions.every(Number.isFinite);ownerKpi("social","Сессии из соцсетей · 30 д.",validTraffic?fmt(sessions.reduce((a,b)=>a+b,0)):"—",kpiStamp(traffic?.updated_at,3,"GA4 · только UTM social"),!validTraffic||!freshStamp(traffic?.updated_at,3)?"warn":"");
- const ytSnapshot=data.find(x=>x.channel==="youtube"&&x.metrics?.state!=="error");ownerKpi("youtube","Просмотры Shorts",fmt(ytSnapshot?.metrics?.views_30d),kpiStamp(ytSnapshot?.updated_at,26,"Ролики за 30 дней"),!freshStamp(ytSnapshot?.updated_at,26)?"warn":"");$("promotionsetup").hidden=Boolean(traffic&&traffic.metrics?.today?.threads&&traffic.metrics?.today?.instagram&&traffic.metrics?.today?.youtube&&traffic.metrics?.today?.pinterest&&traffic.metrics?.today?.x&&traffic.metrics?.today?.tiktok&&Date.now()-Date.parse(traffic.updated_at)<3*3600000);
- overview("promotion",[["Сегодня","Посты / сессии UTM"],...["facebook","bluesky","threads","instagram","youtube","pinterest"].map(key=>{const r=data.find(x=>x.channel===key);return [({facebook:"Facebook",bluesky:"Bluesky",threads:"Threads",instagram:"Instagram",youtube:"YouTube",pinterest:"Pinterest"})[key],key==="pinterest"?(r?.day===today?fmt(r.metrics?.boards_total)+" досок · Trial":"Trial"):((r?.day===today?fmt(r.metrics?.posts_today):"—")+" / "+(traffic?.day===today?fmt(traffic.metrics?.today?.[key]?.sessions):"—")),!r||r.metrics?.state!=="ok"||Date.now()-Date.parse(r.updated_at)>26*3600000?"warn":""]})]);
+ const ytSnapshot=data.find(x=>x.channel==="youtube"&&x.metrics?.state!=="error");ownerKpi("youtube","Просмотры Shorts",fmt(ytSnapshot?.metrics?.views_30d),kpiStamp(ytSnapshot?.updated_at,4,"Ролики за 30 дней"),!freshStamp(ytSnapshot?.updated_at,4)?"warn":"");$("promotionsetup").hidden=Boolean(traffic&&traffic.metrics?.today?.threads&&traffic.metrics?.today?.instagram&&traffic.metrics?.today?.youtube&&traffic.metrics?.today?.pinterest&&traffic.metrics?.today?.x&&traffic.metrics?.today?.tiktok&&Date.now()-Date.parse(traffic.updated_at)<3*3600000);
+ overview("promotion",[["Сегодня","Посты / сессии UTM"],...["facebook","bluesky","threads","instagram","youtube","pinterest"].map(key=>{const r=data.find(x=>x.channel===key);return [({facebook:"Facebook",bluesky:"Bluesky",threads:"Threads",instagram:"Instagram",youtube:"YouTube",pinterest:"Pinterest"})[key],key==="pinterest"?(r?.day===today?fmt(r.metrics?.boards_total)+" досок · Trial":"Trial"):((r?.day===today?fmt(r.metrics?.posts_today):"—")+" / "+(traffic?.day===today?fmt(traffic.metrics?.today?.[key]?.sessions):"—")),!r||r.metrics?.state!=="ok"||Date.now()-Date.parse(r.updated_at)>4*3600000?"warn":""]})]);
  const queuePanel=node("div",null,"metric promo-card");
  queuePanel.append(node("h2","Очередь видео · Reels / Shorts"));
  try{
@@ -390,7 +390,7 @@ async function promotion(g){
  for(const [key,title,profile] of [["bluesky","Bluesky","https://bsky.app/profile/goodworldnews.bsky.social"],["facebook","Facebook","https://www.facebook.com/1511722615351347"],["threads","Threads","https://www.threads.com/@goodworld.news.official"],["instagram","Instagram","https://www.instagram.com/goodworld.news.official/"],["youtube","YouTube","https://www.youtube.com/@GoodWorldNewsDaily"],["pinterest","Pinterest","https://www.pinterest.com/goodworldnews/"]]){
  const rows=data.filter(x=>x.channel===key),latest=rows[0],lastGood=rows.find(x=>x.metrics.state!=="error"),m=lastGood?.metrics||{},latestM=latest?.metrics||{};
  const panel=node("div",null,"metric promo-card"),h=node("h2"),a=node("a",title);a.href=profile;a.target="_blank";a.rel="noopener noreferrer";h.append(a);panel.append(h);
- const stale=!latest||Date.now()-Date.parse(latest.updated_at)>26*3600000;
+ const stale=!latest||Date.now()-Date.parse(latest.updated_at)>4*3600000;
  if(key==="pinterest"){
   line(panel,"Доступ API","Trial · Standard не получен","warn");
   line(panel,"Авторизация",!latest?"Ожидается синхронизация":latestM.state==="error"?"Ошибка API":"Подтверждена",latest&&latestM.state!=="error"&&!stale?"ok":"warn");
@@ -408,7 +408,7 @@ async function promotion(g){
  const state=!latest?"Ожидается синхронизация":latestM.state==="error"?"Ошибка API":latestM.state==="partial"?"Часть метрик недоступна":"Данные получены";
  line(panel,"Сбор данных",state,latestM.state==="ok"&&!stale?"ok":"warn");
  if(latestM.error_code)panel.append(node("p",latestM.error_code==="Engagement unavailable"?"Реакции и комментарии пока недоступны через API":latestM.error_code==="Follower count unavailable"?"Число подписчиков недоступно":latestM.error_code==="Insights permission unavailable"?"Охват и репосты требуют разрешения Instagram Insights":latestM.error_code==="Shares unavailable"?"Репосты недоступны через YouTube Data API":latestM.error_code,"warn"));
- if(stale&&latest)panel.append(node("p","Последнее обновление старше 26 часов.","warn"));
+ if(stale&&latest)panel.append(node("p","Последнее обновление старше 4 часов.","warn"));
  if(lastGood&&latest!==lastGood)panel.append(node("p","Ниже последние доступные данные, не текущие.","muted"));
  const kpis=node("div",null,"promo-kpis");kpis.append(metric("Подписчики",fmt(m.followers),"Всего"),metric(key==="youtube"?"Shorts сегодня":"Посты сегодня",lastGood?.day===today?fmt(m.posts_today):"—","За сегодня"),key==="youtube"?metric("Просмотры Shorts",fmt(m.views_30d),"Ролики за 30 дней"):metric("Сессии сегодня",traffic?.day===today?fmt(traffic.metrics?.today?.[key]?.sessions):"—","GA4 · UTM"));panel.append(kpis);
  for(const n of [7,30]){
@@ -548,24 +548,43 @@ async function languageAudience(g){
  }catch{if(g===generation){unavailable("languages");e.textContent="Статистика по языкам недоступна.";languageSetup(false)}}
 }
 
-async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;await Promise.allSettled([translations(g),ga4(g),languageAudience(g),gsc(g),paypal(g),promotion(g),inspection(g),browserAudit(g)]);if(g===generation&&!$("dashboard").hidden)finishGrowthOverview();return g===generation&&!$("dashboard").hidden;/* No automatic dashboard polling. */}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
+async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;await Promise.allSettled([translations(g),ga4(g),languageAudience(g),gsc(g),paypal(g),promotion(g),inspection(g),browserAudit(g)]);if(g===generation&&!$("dashboard").hidden){finishGrowthOverview();if(!timer)timer=setInterval(()=>{if(!$("dashboard").hidden&&!$("refresh").disabled)refresh()},3*3600000)}return g===generation&&!$("dashboard").hidden;}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
 if(!client){hide("Не удалось загрузить авторизацию.");return}
-const reloadButton=$("reloadSnapshots");if(reloadButton)reloadButton.addEventListener("click",async()=>{reloadButton.disabled=true;try{await refresh()}finally{reloadButton.disabled=false}});
-const editorialButton=$("refreshEditorial");if(editorialButton)editorialButton.addEventListener("click",async()=>{editorialButton.disabled=true;const status=$("status");status.hidden=false;status.textContent="Пересчёт редакции…";try{const {data,error}=await client.rpc("goodworld_refresh_my_dashboard");if(error||!data)throw Error();if(await refresh()){status.hidden=false;status.textContent="Снимок редакции пересчитан. Внешние источники показаны по их последним синхронизациям."}}catch{if(!$("dashboard").hidden){status.hidden=false;status.textContent="Не удалось подтвердить пересчёт редакции."}}finally{editorialButton.disabled=false}});
 $("form").addEventListener("submit",async e=>{e.preventDefault();$("loginStatus").textContent="Вход...";const b=$("form").querySelector("button");b.disabled=true;try{const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("password").value="";if(error){hide("Не удалось войти. Проверьте данные.");return}await refresh()}catch{hide("Ошибка соединения.")}finally{b.disabled=false}});
 const isFresh=(time,since)=>Boolean(time&&since&&Date.parse(time)>=Date.parse(since));
+const refreshChannels={youtube:"YouTube",facebook:"Facebook",bluesky:"Bluesky",threads:"Threads",pinterest:"Pinterest"};
+const externalRefreshSources={ga4:"Google Analytics",languages:"Аудитория по языкам",gsc:"Search Console",paypal:"PayPal",inspection:"Проверка URL Google"};
+function refreshReportState(m){
+ const social=Object.keys(refreshChannels).every(key=>isFresh(m.social?.[key]?.updated_at,m.created_at));
+ const bridge=Boolean(m.google_seen_at)&&freshStamp(m.google_seen_at,0.17);
+ const googleDone=["complete","partial"].includes(m.google_state);
+ return {social,bridge,googleDone,dispatchFailed:["failed","unknown"].includes(m.state)};
+}
 function showManualResult(m,stamp,finished){
- const status=$("status");if($("dashboard").hidden)return;
- status.hidden=false;status.replaceChildren(node("p",(finished?"Результат ручного обновления":"Обновляем YouTube…")+" · внутренние данные: "+date(stamp)));
- const v=m.social?.youtube,fresh=isFresh(v?.updated_at,m.created_at);
- const state=fresh?(v.state==="ok"?"Получено":v.state==="partial"?"Частично":v.state==="error"?"Ошибка источника":"Получен отчёт"):["failed","unknown"].includes(m.state)?"Не удалось запустить":finished?"Не подтверждено":"Ожидаем";
- line(status,"YouTube",state+" · "+date(v?.updated_at)+(fresh&&v?.error?" · "+v.error:""),fresh&&v.state==="ok"?"ok":"warn");
- status.append(node("p","Остальные источники: последние доступные данные по прежнему расписанию.","muted"));
+ if(!m||$("dashboard").hidden)return;
+ const status=$("status"),state=refreshReportState(m);
+ status.hidden=false;status.replaceChildren(node("p",(finished?"Результат запроса обновления":"Обновление источников…")+" · редакция: "+date(stamp)));
+ for(const [key,label] of Object.entries(refreshChannels)){
+  const v=m.social?.[key],fresh=isFresh(v?.updated_at,m.created_at);
+  const msg=fresh?(v.state==="error"?"Ошибка источника":v.state==="partial"?"Частично":"Отчёт получен"):state.dispatchFailed?"Запуск не подтверждён":finished?"Ожидает подтверждения":"Ожидаем";
+  line(status,label,msg+" · "+date(v?.updated_at),fresh&&v.state==="ok"?"ok":"warn");
+ }
+ const googleMsg=state.googleDone?(m.google_state==="complete"?"Запрос обработан":"Частично обработан"):!state.bridge?"Связка Apps Script не подтверждена":m.google_state==="running"?"Выполняется":"В очереди";
+ line(status,"Google / PayPal",googleMsg,state.googleDone&&m.google_state==="complete"?"ok":"warn");
+ for(const [key,label] of Object.entries(externalRefreshSources)){
+  const stamp=m.external?.[key],fresh=isFresh(stamp,m.created_at);line(status,label,(fresh?"Отчёт обновлён":"Последний отчёт")+" · "+date(stamp),fresh?"ok":"muted");
+ }
+ const traffic=m.social?.ga4;line(status,"Переходы из соцсетей · GA4",date(traffic?.updated_at),isFresh(traffic?.updated_at,m.created_at)?"ok":"muted");
+ line(status,"Instagram Insights","Отключено по настройке владельца","muted");
+ line(status,"Cloudflare","Не подключено к кабинету","muted");
+ line(status,"Браузерный аудит","Последний отчёт · "+date(m.external?.browser),"muted");
+ if(!state.bridge&&!state.googleDone)status.append(node("p","Внешние отчёты продолжают обновляться по собственному расписанию. Для принудительной синхронизации Google / PayPal нужно активировать существующий Apps Script bridge.","warn"));
+ if(finished&&!state.social&&!state.dispatchFailed)status.append(node("p","Серверный запрос продолжает обрабатываться независимо от открытой страницы; неподтверждённые отчёты не считаются обновлёнными.","muted"));
 }
 $("refresh").addEventListener("click",async()=>{
  const button=$("refresh"),status=$("status");if(button.disabled)return;
  button.disabled=true;button.textContent="Обновление…";
- status.hidden=false;status.textContent="Пересчитываем внутренние данные и запрашиваем свежую статистику YouTube…";
+ status.hidden=false;status.textContent="Пересчитываем редакцию и запрашиваем обновление статистики…";
  try{
   const {data:stamp,error}=await client.rpc("goodworld_refresh_my_dashboard");if(error)throw error;if(!stamp)throw {code:"NO_SNAPSHOT"};
   const {data:job,error:requestError}=await client.rpc("goodworld_start_manual_metrics_refresh");if(requestError)throw requestError;if(!job?.id)throw {code:"NO_REQUEST"};
@@ -575,7 +594,8 @@ $("refresh").addEventListener("click",async()=>{
    if($("dashboard").hidden)return;
    const {data,error}=await client.rpc("goodworld_manual_metrics_refresh_status",{p_id:job.id});if(error)throw error;if(!data)throw {code:"NO_STATUS"};
    m=data;showManualResult(m,stamp,false);
-   if(["failed","unknown"].includes(m.state)||isFresh(m.social?.youtube?.updated_at,m.created_at))break;
+   const s=refreshReportState(m);
+   if((s.social||s.dispatchFailed)&&(s.googleDone||!s.bridge))break;
    if(i<59)await new Promise(resolve=>setTimeout(resolve,4000));
   }
   if(!await refresh())return;
@@ -585,8 +605,8 @@ $("refresh").addEventListener("click",async()=>{
  }catch(e){
   const code=String(e?.code||"").replace(/[^A-Z0-9_]/gi,"").slice(0,30);
   const known={"42501":"Нет доступа владельца. Войдите заново.","57014":"Сервер не успел завершить пересчёт.","55P03":"Обновление уже выполняется.","NO_SNAPSHOT":"Сервер не подтвердил пересчёт."};
-  if(!$("dashboard").hidden){status.hidden=false;status.textContent=(known[code]||"Не удалось подтвердить обновление YouTube.")+(code?" Код: "+code:"")+" Попробуйте ещё раз.";}
- }finally{button.disabled=false;button.textContent="Редакция + YouTube";}
+  if(!$("dashboard").hidden){status.hidden=false;status.textContent=(known[code]||"Не удалось подтвердить обновление.")+(code?" Код: "+code:"")+" Попробуйте ещё раз.";}
+ }finally{button.disabled=false;button.textContent="Обновить всё";}
 });
 $("logout").addEventListener("click",async()=>{hide("Вы вышли.");await client.auth.signOut({scope:"local"})});client.auth.onAuthStateChange((event,session)=>{if(!session)hide("");else setTimeout(refresh,0)});client.auth.getSession().then(({data})=>{if(data.session)refresh()});
 /* Owner-only photo review: uses existing RLS-protected dashboard snapshot.
