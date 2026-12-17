@@ -85,14 +85,41 @@ def story_key(url):
         raise ValueError("Invalid story URL")
     return hashlib.sha256(path.encode()).hexdigest()[:32]
 
+def github_artifact_metadata(url):
+    # GitHub's anonymous artifact listing can lag behind a successful upload.
+    # Use the workflow's read-only token, exclusively for this fixed API path.
+    if not (url.startswith(ARTIFACTS + "?") or
+            re.fullmatch(re.escape(ARTIFACTS) + r"/[0-9]+", url)):
+        raise ValueError("Invalid GitHub artifact metadata URL")
+    token = os.environ.get("GW_FB_GITHUB_TOKEN", "").strip()
+    if not token:
+        raise ValueError("Missing read-only GitHub token")
+    from bluesky_publish import OPENER
+    req = urllib.request.Request(url, headers={
+        "Authorization": "Bearer " + token,
+        "User-Agent": "GoodWorldEditorial/1.0",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Cache-Control": "no-cache, no-store",
+        "Pragma": "no-cache",
+    })
+    try:
+        with OPENER.open(req, timeout=15) as response:
+            data = response.read(4000001)
+    except urllib.error.HTTPError as error:
+        raise RuntimeError(f"GitHub artifact metadata HTTP {error.code}") from None
+    if len(data) > 4000000:
+        raise ValueError("Artifact metadata exceeds safe limit")
+    return json.loads(data)
+
+
 def reservations(now):
-    # This public repository exposes artifact metadata without credentials.
-    # Do not send a Page token to GitHub or download any artifact.
+    # Read the complete current-edition reservation history; never bypass it.
     day = now.strftime("%Y%m%d")
     records, seen = [], set()
     for page in range(1,11):
-        data = request(ARTIFACTS + "?" + u.urlencode({"per_page":100,"page":page}))[0]
-        result = json.loads(data)
+        result = github_artifact_metadata(ARTIFACTS + "?" + u.urlencode({
+            "per_page":100,"page":page}))
         items = result["artifacts"]
         for item in items:
             seen.add(item["id"])
@@ -137,6 +164,39 @@ def reserved_story(stories, posts, records, now):
     return [s for s in permitted_stories(stories,posts,records,now,current)
             if story_key(s["url"]) == own[0]]
 
+def verified_reservations(now):
+    receipt = os.environ.get("GW_FB_RECEIPT", "")
+    run = os.environ.get("GITHUB_RUN_ID", "")
+    if not receipt.isdecimal() or not run.isdecimal():
+        raise ValueError("Invalid reservation receipt or run")
+    hour = now.strftime("%Y%m%d%H")
+    # Upload success and the REST listing may become visible at different times.
+    # Wait only for metadata reads; the create request is never retried.
+    for delay in (0, 2, 5, 10, 20):
+        if delay:
+            time.sleep(delay)
+        if dt.datetime.now(TZ).strftime("%Y%m%d%H") != hour:
+            raise ValueError("Publication slot changed during verification")
+        try:
+            item = github_artifact_metadata(ARTIFACTS + "/" + receipt)
+            match = MARKER.fullmatch(item.get("name", ""))
+            if (str(item.get("id")) != receipt or item.get("expired") is not False
+                    or str((item.get("workflow_run") or {}).get("id")) != run
+                    or not match or match[1] != hour):
+                raise ValueError("Reservation receipt identity mismatch")
+            records = reservations(now)
+        except RuntimeError as err:
+            print("Reservation metadata temporarily unavailable:", str(err))
+            continue
+        own = [(slot, digest, artifact, owner) for slot, digest, artifact, owner in records
+               if artifact == receipt and owner == run]
+        if own == [(hour, match[2], receipt, run)]:
+            print("Confirmed uploaded reservation and complete reservation history.")
+            return records
+        print("Reservation not yet visible in complete history; waiting for metadata.")
+    raise ValueError("Reservation not confirmed for this hour and run after verification retries")
+
+
 def confirm_post(token, post_id, link, now):
     # Only retry GETs; never repeat the create request.
     last = {}
@@ -178,7 +238,7 @@ def main(mode):
     since = now.replace(hour=0,minute=0,second=0,microsecond=0)-dt.timedelta(days=7)
     posts = recent(token, since)
     print("Page identity and own published posts verified.")
-    records = reservations(now)
+    records = verified_reservations(now) if mode == "publish" else reservations(now)
     todo = permitted_stories(stories,posts,records,now)
     if mode == "publish":
         todo = reserved_story(stories,posts,records,now)
