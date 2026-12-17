@@ -485,7 +485,7 @@ function sitemapXml(stories,locales,latestPublication,localizedPaths=[]){
   const entries=[{url:SITE+"/",lastmod},{url:SITE+"/stories/",lastmod},
     {url:SITE+"/about.html",lastmod:null},
     {url:SITE+"/editorial-policy.html",lastmod:null},
-    {url:SITE+"/contact.html",lastmod:null}].concat(
+    {url:SITE+"/contact.html",lastmod:null},{url:SITE+"/share-good-news/",lastmod:null}].concat(
     locales.map(lang=>({url:SITE+"/"+lang+"/",lastmod})),
     stories.map(s=>({url:seoUrl(s),lastmod:dateOnly(s.published_at)})),localizedPaths.map(x=>({url:SITE+x.path,lastmod:x.lastmod})));
   const urls=[...new Map(entries.map(x=>[x.url,x])).values()];
