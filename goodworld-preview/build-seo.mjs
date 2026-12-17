@@ -893,6 +893,47 @@ async function writeTranslationHealth(rows){
  console.log("GoodWorld archive editorial audit: "+JSON.stringify({reviewed:archiveReviewed,expected:rows.length*editorial.length,flagged:flaggedPairs,today_reviewed:todayComplete,today_expected:fresh.length*editorial.length,by_language:Object.fromEntries(Object.entries(quality_queue).map(([l,q])=>[l,q.length]))}));
 }
 
+
+/** Install the public Cloudflare Web Analytics beacon in generated reader pages.
+ * Run after SEO generation, including language landing pages and social previews.
+ * Leave editorial/admin pages untouched. The public site token is not an API key.
+ */
+async function installWebAnalytics(sitemapUrls){
+ const snippet=`<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a5bec41728a84bd5bbe75eff6676c02f"}'></script><!-- End Cloudflare Web Analytics -->`;
+ const files=new Set();
+ async function addTree(dir){
+  let entries;try{entries=await fs.readdir(dir,{withFileTypes:true})}catch(e){if(e.code==="ENOENT")return;throw e}
+  for(const entry of entries){
+   if(entry.name.startsWith("."))continue;
+   const file=path.join(dir,entry.name);
+   if(entry.isDirectory())await addTree(file);
+   else if(entry.isFile()&&entry.name.endsWith(".html"))files.add(file);
+  }
+ }
+ for(const name of ["index.html","about.html","editorial-policy.html","contact.html","privacy.html"])files.add(path.join(OUT,name));
+ for(const name of ["stories","news","topics",...Object.keys(LOCALIZED)])await addTree(path.join(OUT,name));
+ for(const value of sitemapUrls){
+  const u=new URL(value);
+  if(u.origin!==SITE)continue;
+  const relative=decodeURIComponent(u.pathname).replace(/^\/+/, "");
+  const file=path.resolve(OUT,relative.endsWith("/")||!relative?relative+"index.html":relative);
+  if(file.startsWith(OUT+path.sep)&&file.endsWith(".html"))files.add(file);
+ }
+ let installed=0;
+ for(const file of files){
+  let html;try{html=await fs.readFile(file,"utf8")}catch(e){if(e.code==="ENOENT")continue;throw e}
+  if(!/<\/body\s*>/i.test(html))continue;
+  if(!html.includes("https://static.cloudflareinsights.com/beacon.min.js")){
+   html=html.replace(/<\/body\s*>/i,()=>snippet+"\n</body>");
+  }
+  // Invalidate older cached consent copy, without changing GA4's consent logic.
+  html=html.replace(/(src=["'](?:\.\/|\/)?analytics\.js)(?:\?[^"']*)?(["'])/gi,(_,base,quote)=>base+"?v=gw-cloudflare-20261217"+quote);
+  await fs.writeFile(file,html,"utf8");
+  installed++;
+ }
+ console.log("GoodWorld Cloudflare Web Analytics: "+installed+" public HTML pages");
+}
+
 async function main(){
   const rows=await fetchPublished();
   await applyPublishedEditionTranslations(rows);
@@ -974,6 +1015,7 @@ async function main(){
   await fs.writeFile(path.join(OUT,"news-sitemap.xml"),googleNewsSitemapXml(stories),"utf8");
   await fs.writeFile(path.join(OUT,"feed.xml"),buildRssFeed(visibleRows),"utf8");
   const socialPages=await writeSocialPreviews(rows,photos);
+   await installWebAnalytics(sitemapUrls);
   await fs.writeFile(manifestPath,JSON.stringify(stories.map(s=>s.slug),null,2)+"\n","utf8");
   console.log("GoodWorld SEO built: "+stories.length+" editorial pages, "+locales.length+" localized homepages, source-linked RSS and sitemap ("+(stories.length+5+locales.length+localized.paths.length+topics.paths.length)+" URLs)");
   console.log("GoodWorld social preview pages created: "+socialPages+" (noindex, unique article Open Graph metadata).");
