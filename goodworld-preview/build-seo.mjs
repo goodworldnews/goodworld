@@ -440,7 +440,7 @@ async function writeSearchLandingPages(rows,photos){
   '<meta name="robots" content="index,follow,max-image-preview:large">'+
   '<link rel="alternate" type="application/rss+xml" title="GoodWorld positive news RSS" href="/feed.xml">'+
   "</head>");
- await fs.writeFile(primary,base.replace('<a href="/feed.xml">RSS</a>','<a href="/good-news/today/">Today’s good news</a><a href="/good-news/this-week/">This week</a><a href="/good-news/this-month/">This month</a><a href="/feed.xml">RSS</a>'),"utf8");
+ await fs.writeFile(primary,base.replace('<a href="/feed.xml">RSS</a>','<a href="/good-news/today/">Today’s good news</a><a href="/good-news/this-week/">This week</a><a href="/good-news/this-month/">This month</a><a href="/newsletter/">Newsletter</a><a href="/feed.xml">RSS</a>'),"utf8");
  for(const language of langs){
   const meta=LOCALIZED[language];
   let html=relativeStaticPathToRoot(base);
@@ -936,7 +936,7 @@ async function installWebAnalytics(sitemapUrls){
 
 
 const GW_DIGESTS=[["today","Good News Today",1],["this-week","Good News This Week",7],["this-month","Good News This Month",30]];
-const gwDigestNav=()=>'<nav aria-label="Good news by date" style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0">'+GW_DIGESTS.map(([slug,label])=>'<a href="/good-news/'+slug+'/">'+label+'</a>').join("")+' <a href="/feed.xml">RSS</a></nav>';
+const gwDigestNav=()=>'<nav aria-label="Good news by date" style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0">'+GW_DIGESTS.map(([slug,label])=>'<a href="/good-news/'+slug+'/">'+label+'</a>').join("")+' <a href="/newsletter/">Daily newsletter</a> <a href="/feed.xml">RSS</a></nav>';
 function gwDigestDay(value){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Vienna",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));}
 async function gwBuildDigests(stories){
  const now=Date.now(),today=gwDigestDay(now),eligibleRows=stories.filter(s=>Date.parse(s.published_at)<=now),paths=[],counts={};
@@ -954,6 +954,10 @@ async function gwBuildDigests(stories){
   const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="'+(indexable?"index,follow,max-image-preview:large":"noindex,follow")+'"><title>'+label+' | GoodWorld</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+url+'"><meta property="og:type" content="website"><meta property="og:title" content="'+label+' | GoodWorld"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+url+'"><link rel="icon" href="/favicon-globe.svg"><link rel="stylesheet" href="/article.css"><link rel="stylesheet" href="/analytics.css"><script src="/analytics.js" defer></script><script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,"\\u003c")+'</script></head><body><header class="site-head"><a class="brand" href="/">goodworld</a><a class="head-link" href="/stories/">All stories ↗</a></header><main class="article-wrap"><p class="eyebrow">GOODWORLD · EDITORIAL DIGEST</p><h1 class="archive-title">'+label+'</h1><p class="archive-intro">'+esc(desc)+'</p>'+gwDigestNav()+'<p class="archive-intro">'+(days===1?'Latest published edition: '+esc(end)+(end!==today?' · Today’s edition has not been published yet.':''):'Publication dates: '+esc(start)+' to '+esc(end))+' · '+rows.length+' '+(rows.length===1?"story":"stories")+' · Europe/Vienna editorial calendar.</p>'+ (cards||'<p>No eligible stories in this period yet. Browse the <a href="/stories/">archive</a>.</p>')+'</main><footer class="site-footer">GoodWorld · <a href="/editorial-policy.html">Editorial standards</a> · <a href="/privacy.html">Privacy</a></footer></body></html>';
   const dir=path.join(OUT,"good-news",slug);await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,"index.html"),html,"utf8");
   if(indexable)paths.push({path:"/good-news/"+slug+"/",lastmod:dateOnly(rows[0].published_at)});
+  if(days===1){
+   const ready=end===today&&rows.length===10&&new Set(rows.map(s=>s.category)).size===10&&rows.every(s=>/^news-[a-z0-9-]{1,100}$/.test(s.slug));
+   await fs.writeFile(path.join(OUT,"newsletter-edition.json"),JSON.stringify({day:today,ready,stories:ready?rows.map(s=>({slug:s.slug,title:s.title,summary:s.summary,category:s.category})):[]})+"\n","utf8");
+  }
   counts[slug]=rows.length;
  }
  console.log("GoodWorld editorial digest pages: "+JSON.stringify(counts));return paths;
