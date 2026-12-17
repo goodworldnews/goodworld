@@ -31,7 +31,7 @@ function growthOverview(){
  ownerKpi("social","Сессии из соцсетей · 30 д.","—","GA4 · UTM social");
  ownerKpi("youtube","Просмотры Shorts","—","Видео за 30 дней");
  ownerKpi("donations","Пожертвования","—","PayPal · загрузка");
- const cf=ownerKpi("cloudflare","Cloudflare Web Analytics","—","Не подключено к кабинету");
+ const cf=ownerKpi("cloudflare","Cloudflare · визиты за 30 д.","—","Загрузка отчёта");
  const a=node("a","Открыть аналитику");a.href="https://dash.cloudflare.com/";a.target="_blank";a.rel="noopener noreferrer";cf.append(a);
 }
 function bar(parent,n,total){let e=node("div",null,"progress"),s=node("span");s.style.width=Math.max(0,Math.min(100,total?n/total*100:0))+"%";e.append(s);parent.append(e)}
@@ -548,7 +548,19 @@ async function languageAudience(g){
  }catch{if(g===generation){unavailable("languages");e.textContent="Статистика по языкам недоступна.";languageSetup(false)}}
 }
 
-async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;await Promise.allSettled([translations(g),ga4(g),languageAudience(g),gsc(g),paypal(g),promotion(g),inspection(g),browserAudit(g)]);if(g===generation&&!$("dashboard").hidden){finishGrowthOverview();if(!timer)timer=setInterval(()=>{if(!$("dashboard").hidden&&!$("refresh").disabled)refresh()},3*3600000)}return g===generation&&!$("dashboard").hidden;}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
+async function cloudflare(g){
+ try{
+ const {data,error}=await client.from("goodworld_cloudflare_dashboard").select("updated_at,attempted_at,metrics,state,error_code").maybeSingle();
+ if(g!==generation)return;if(error||!data)throw Error();
+ const m=data.metrics||{},valid=Number.isFinite(m.last30?.visits)&&Number.isFinite(m.last30?.pageviews)&&m.host==="www.goodworld.news";
+ const fresh=valid&&freshStamp(data.updated_at,4)&&data.state==="ok";
+ const cf=ownerKpi("cloudflare","Cloudflare · визиты за 30 д.",valid?fmt(Math.round(m.last30.visits)):"—",valid?kpiStamp(data.updated_at,4,"UTC · включая сегодня"):"API: "+(data.state==="not_configured"?"ожидает подключения":"отчёт недоступен"),fresh?"":"warn");
+ if(valid){cf.append(node("small",fmt(Math.round(m.last30.pageviews))+" просмотров · 30 д."),node("small","Сегодня: "+fmt(Math.round(m.today.visits))+" визитов · за 7 д.: "+fmt(Math.round(m.last7.visits))));}
+ if(data.state==="error")cf.append(node("small","Последняя попытка: "+date(data.attempted_at)+" · "+(data.error_code||"ошибка"),"warn"));
+ const a=node("a","Открыть Cloudflare");a.href="https://dash.cloudflare.com/";a.target="_blank";a.rel="noopener noreferrer";cf.append(a,node("small","Визиты не равны уникальным людям. Оценочные данные; не суммировать с GA4."));
+ }catch{if(g===generation)ownerKpi("cloudflare","Cloudflare · визиты за 30 д.","—","Отчёт недоступен","warn")}
+}
+async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;await Promise.allSettled([translations(g),ga4(g),languageAudience(g),gsc(g),paypal(g),promotion(g),inspection(g),browserAudit(g),cloudflare(g)]);if(g===generation&&!$("dashboard").hidden){finishGrowthOverview();if(!timer)timer=setInterval(()=>{if(!$("dashboard").hidden&&!$("refresh").disabled)refresh()},3*3600000)}return g===generation&&!$("dashboard").hidden;}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
 if(!client){hide("Не удалось загрузить авторизацию.");return}
 $("form").addEventListener("submit",async e=>{e.preventDefault();$("loginStatus").textContent="Вход...";const b=$("form").querySelector("button");b.disabled=true;try{const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("password").value="";if(error){hide("Не удалось войти. Проверьте данные.");return}await refresh()}catch{hide("Ошибка соединения.")}finally{b.disabled=false}});
 const isFresh=(time,since)=>Boolean(time&&since&&Date.parse(time)>=Date.parse(since));
@@ -576,7 +588,7 @@ function showManualResult(m,stamp,finished){
  }
  const traffic=m.social?.ga4;line(status,"Переходы из соцсетей · GA4",date(traffic?.updated_at),isFresh(traffic?.updated_at,m.created_at)?"ok":"muted");
  line(status,"Instagram Insights","Отключено по настройке владельца","muted");
- line(status,"Cloudflare","Не подключено к кабинету","muted");
+ const cfReason=String(m.reason||"");line(status,"Cloudflare",cfReason.includes("cloudflare_ok")?"Отчёт обновлён":cfReason.includes("cloudflare_not_configured")?"Ожидает API-ключ":cfReason.includes("cloudflare_")?"Отчёт не получен":"Ожидает подтверждения",cfReason.includes("cloudflare_ok")?"ok":"warn");
  const browserFresh=isFresh(m.external?.browser,m.created_at);const browserReason=String(m.reason||"");line(status,"Браузерный аудит",(browserFresh?"Отчёт получен":browserReason.includes("browser_dispatch_accepted")?"Запущен, отчёт ожидается":browserReason.includes("browser_rejected")?"Запуск отклонён":"Последний отчёт")+" · "+date(m.external?.browser),browserFresh?"ok":"muted");
  if(!state.bridge&&!state.googleDone)status.append(node("p","Внешние отчёты продолжают обновляться по собственному расписанию. Для принудительной синхронизации Google / PayPal нужно активировать существующий Apps Script bridge.","warn"));
  if(finished&&!state.social&&!state.dispatchFailed)status.append(node("p","Серверный запрос продолжает обрабатываться независимо от открытой страницы; неподтверждённые отчёты не считаются обновлёнными.","muted"));
