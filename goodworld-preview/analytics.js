@@ -111,7 +111,7 @@
   if(settingsButton)settingsButton.hidden=true;
   banner.querySelector(".gw-consent-accept")?.focus();
  }
- const privacyIntro="We use optional Google Analytics to understand which stories readers enjoy. No analytics is sent unless you agree. You can change your choice anytime. ";
+ const privacyIntro="We use cookieless Cloudflare Web Analytics. Google Analytics is optional and is not activated unless you agree. You can change your Google Analytics choice anytime. ";
  function translatePrivacyControls(){
   const root=document.getElementById("gw-privacy-controls");
   if(!root)return;
@@ -145,7 +145,7 @@
   root.innerHTML=
    '<section class="gw-consent" role="region" aria-label="Analytics privacy choice" hidden>'+
    '<div class="gw-consent-copy"><strong>Good news, your choice.</strong>'+
-   '<p>We use optional Google Analytics to understand which stories readers enjoy. No analytics is sent unless you agree. You can change your choice anytime. <a href="/privacy.html">Privacy details</a></p></div>'+
+   '<p>We use cookieless Cloudflare Web Analytics. Google Analytics is optional and is not activated unless you agree. You can change your Google Analytics choice anytime. <a href="/privacy.html">Privacy details</a></p></div>'+
    '<div class="gw-consent-actions">'+
    '<button type="button" class="gw-consent-decline">Decline</button>'+
    '<button type="button" class="gw-consent-accept">Accept analytics</button>'+
