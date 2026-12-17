@@ -1,0 +1,118 @@
+name: GoodWorld IndexNow
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: goodworld-indexnow
+  cancel-in-progress: false
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Notify IndexNow of new live articles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, time, urllib.parse, urllib.request, urllib.error, xml.etree.ElementTree as ET
+          SITE = "https://www.goodworld.news"
+          KEY = "4f094f6cde004ef2b3ef8a7495aa1731"
+          KEY_URL = SITE + "/" + KEY + ".txt"
+          API = "https://api.indexnow.org/indexnow"
+          STATE = "https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"] + "/contents/.indexnow-state.json"
+          BRANCH = "indexnow-state"
+          HEADERS = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+          def get(url, headers=None, method="GET", data=None):
+              req = urllib.request.Request(url, data=data, headers=headers or {"User-Agent":"GoodWorld-IndexNow/1.0"}, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as r:
+                      return r.status, r.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read(1024)
+          def require(condition, message):
+              if not condition: raise RuntimeError(message)
+          def sitemap():
+              status, data = get(SITE + "/sitemap.xml")
+              require(status == 200, "Sitemap unavailable")
+              root = ET.fromstring(data)
+              require(root.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset", "Unexpected sitemap format")
+              result = {}
+              for entry in root.findall("{*}url"):
+                  url = entry.findtext("{*}loc", "").strip()
+                  modified = entry.findtext("{*}lastmod", "")
+                  p = urllib.parse.urlsplit(url)
+                  if p.scheme == "https" and p.netloc == "www.goodworld.news" and not p.query and not p.fragment:
+                      if re.fullmatch(r"/(?:[a-zA-Z0-9-]+/)?stories/[^/]+\.html",p.path):
+                          result[url] = modified
+              require(bool(result), "No published article URLs; state preserved")
+              return result
+          def load():
+              status, data = get(STATE + "?ref=" + BRANCH, HEADERS)
+              if status == 404:
+                  # Distinguish a missing state file from an inaccessible or missing branch.
+                  branch_status, _ = get("https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"] + "/branches/" + BRANCH, HEADERS)
+                  require(branch_status == 200, "State branch unavailable")
+                  return None, None
+              require(status == 200, "Cannot read durable state")
+              obj = json.loads(data)
+              state = json.loads(base64.b64decode(obj["content"]))
+              require(state.get("version") == 1 and isinstance(state.get("known"),list) and isinstance(state.get("pending"),list), "Invalid durable state")
+              return state, obj["sha"]
+          def save(state, sha):
+              payload = {"message":"Checkpoint IndexNow URL state", "branch":BRANCH, "content":base64.b64encode(json.dumps(state,separators=(",",":"),sort_keys=True).encode()).decode()}
+              if sha: payload["sha"] = sha
+              status, data = get(STATE, {**HEADERS, "Content-Type":"application/json"}, "PUT", json.dumps(payload).encode())
+              require(status in (200,201), "Cannot save state: HTTP "+str(status))
+              return json.loads(data)["content"]["sha"]
+          def main():
+              status, data = get(KEY_URL)
+              require(status == 200 and data.decode().strip() == KEY, "Public key not live; no URLs submitted")
+              current = sitemap()
+              state, sha = load()
+              if state is None:
+                  # Baseline the existing archive; test just one recent English URL.
+                  en = [url for url in current if urllib.parse.urlsplit(url).path.startswith("/stories/")]
+                  test = max(en,key=lambda url:(current[url],url)) if en else None
+                  state = {"version":1,"known":sorted(current),"pending":[test] if test else []}
+                  sha = save(state,sha)
+                  print("Initialized baseline:",len(current),"article URLs; only one initial test queued")
+              known = set(state["known"])
+              pending = set(state["pending"])
+              new = set(current) - known
+              pending |= new
+              pending &= set(current)
+              next_state = {"version":1,"known":sorted(known|set(current)),"pending":sorted(pending)}
+              if next_state != state:
+                  sha = save(next_state,sha)
+              state = next_state
+              accepted = 0
+              failed = False
+              # Single URL requests, paced; preserve the queue on error or throttling.
+              ordered = sorted(pending,key=lambda u:(not urllib.parse.urlsplit(u).path.startswith("/stories/"), current[u],u))
+              for url in ordered[:60]:
+                  args = urllib.parse.urlencode({"url":url,"key":KEY,"keyLocation":KEY_URL})
+                  try:
+                      status, _ = get(API+"?"+args)
+                  except (OSError, TimeoutError) as e:
+                      print("Network failure; queued URLs retained:",type(e).__name__)
+                      failed=True
+                      break
+                  if status in (200,202):
+                      state["pending"].remove(url)
+                      accepted += 1
+                      if accepted % 10 == 0: sha = save(state,sha)
+                      print("Accepted",status,url)
+                  else:
+                      print("IndexNow HTTP",status,"; stopping and retaining pending URLs")
+                      failed=True
+                      break
+                  time.sleep(2)
+              if accepted % 10: sha = save(state,sha)
+              print("New URLs:",len(new),"accepted:",accepted,"remaining:",len(state["pending"]))
+              if failed: raise RuntimeError("IndexNow submission interrupted; durable queue preserved")
+          if __name__ == "__main__": main()
+          PY
