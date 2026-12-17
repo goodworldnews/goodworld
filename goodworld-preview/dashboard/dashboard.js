@@ -548,6 +548,52 @@ async function languageAudience(g){
  }catch{if(g===generation){unavailable("languages");e.textContent="Статистика по языкам недоступна.";languageSetup(false)}}
 }
 
+let cfChartDays=30;
+async function renderCloudflareDetails(m,g){
+ const root=$("cfDetails");if(!root||g!==generation)return;
+ root.replaceChildren();
+ const text=(tag,value,cls)=>node(tag,value,cls);
+ const fmtN=n=>Number.isFinite(n)?fmt(Math.round(n)):"—";
+ const start="2026-12-17"; // Cloudflare beacon installed on this date; earlier traffic was not measured.
+ const section=(title)=>{const e=node("div",null,"panel cf-panel");e.append(node("h2",title));root.append(e);return e;};
+ const trend=section("Посещаемость Cloudflare");
+ const controls=node("div",null,"toolbar");const graph=node("div");trend.append(controls,graph);
+ function renderTrend(){
+  controls.replaceChildren();for(const n of [7,30]){const b=node("button",n+" дней",cfChartDays===n?"primary":"");b.type="button";b.setAttribute("aria-pressed",String(cfChartDays===n));b.onclick=()=>{cfChartDays=n;renderTrend();};controls.append(b);}
+  graph.replaceChildren();
+  if(m.daily?.state!=="ok"){graph.append(node("p","Динамика недоступна: "+(m.daily?.error||"нет отчёта"),"warn"));return;}
+  const rows=(m.daily.rows||[]).slice(-cfChartDays).filter(x=>x.key>=start),max=Math.max(1,...rows.map(x=>Math.max(x.visits,x.pageviews)));
+  const summary=node("div",null,"toolbar");summary.append(node("small","Визиты: "+fmtN(cfChartDays===7?m.last7?.visits:m.last30?.visits)),node("small","Просмотры: "+fmtN(cfChartDays===7?m.last7?.pageviews:m.last30?.pageviews)));graph.append(summary);
+  const chart=node("div",null,"cf-chart");chart.setAttribute("aria-label","Визиты и просмотры по дням, UTC");
+  for(const x of rows){const col=node("div",null,"cf-day"),bars=node("div",null,"cf-bars");
+    for(const [key,cls] of [["visits","cf-visits"],["pageviews","cf-views"]]){const b=node("div",null,cls);b.style.height=(x[key]/max*100)+"%";b.title=x.key+" · "+(key==="visits"?"визиты":"просмотры")+": "+fmtN(x[key]);bars.append(b);}
+    col.title=x.key+": "+fmtN(x.visits)+" визитов / "+fmtN(x.pageviews)+" просмотров";col.append(bars,node("small",x.key.slice(8)+"."+x.key.slice(5,7)));chart.append(col);
+  }
+  graph.append(chart,node("p","Зелёный: визиты · синий: просмотры. Измерение началось 17.12.2026; предыдущие дни не означают нулевой трафик. Сегодняшний день неполный (UTC).","muted"));
+ }
+ renderTrend();
+ function ranked(title,report,kind){const panel=section(title);
+  if(report?.state!=="ok"){panel.append(node("p","Отчёт недоступен: "+(report?.error||"нет данных"),"warn"));return;}
+  const rows=report.rows||[];
+  if(!rows.length){panel.append(node("p","Нет зарегистрированных данных за период.","muted"));return;}
+  const max=Math.max(1,...rows.map(x=>kind==="article"?x.pageviews:x.visits));
+  for(const x of rows.slice(0,10)){const value=kind==="article"?x.pageviews:x.visits;const row=node("div",null,"cf-rank");
+   let label=x.key;
+   if(kind==="referrer"&&x.key==="(direct or unknown)")label="Прямой / источник неизвестен";
+   if(kind==="country"&&/^[A-Z]{2}$/.test(x.key)){try{label=new Intl.DisplayNames(["ru"],{type:"region"}).of(x.key)||x.key}catch{}}
+   const l=node("div",null,"line");
+   if(kind==="article"){const link=node("a",x.key);link.href="/stories/"+encodeURIComponent(x.key)+".html";link.dataset.cfSlug=x.key;l.append(link);}else l.append(node("span",label));
+   l.append(node("span",fmtN(value), "ok"));row.append(l);
+   const track=node("div",null,"cf-track"),fill=node("div");fill.style.width=(value/max*100)+"%";track.append(fill);row.append(track);panel.append(row);
+  }
+  panel.append(node("small",(kind==="article"?"Просмотры статей, включая языковые версии. Только статические URL.":kind==="referrer"?"Визиты по внешнему источнику; внутренние переходы исключены.":"Визиты по стране, определённой Cloudflare.")+" · последние 30 дней UTC"+(report.truncated?" · неполная выборка":"")+".","muted"));
+ }
+ ranked("Источники переходов",m.referrers,"referrer");
+ ranked("Популярные статьи",m.articles,"article");
+ ranked("Страны аудитории",m.countries,"country");
+ const slugs=(m.articles?.rows||[]).slice(0,10).map(x=>x.key).filter(x=>/^news-[a-z0-9-]{1,100}$/.test(x));
+ if(slugs.length){try{const {data}=await client.from("goodworld_stories").select("slug,title").in("slug",slugs).eq("status","published");if(g!==generation)return;const titles=new Map((data||[]).map(x=>[x.slug,x.title]));root.querySelectorAll("[data-cf-slug]").forEach(a=>{if(titles.get(a.dataset.cfSlug))a.textContent=titles.get(a.dataset.cfSlug);});}catch{}}
+}
 async function cloudflare(g){
  try{
  const {data,error}=await client.from("goodworld_cloudflare_dashboard").select("updated_at,attempted_at,metrics,state,error_code").maybeSingle();
@@ -556,9 +602,10 @@ async function cloudflare(g){
  const fresh=valid&&freshStamp(data.updated_at,4)&&data.state==="ok";
  const cf=ownerKpi("cloudflare","Cloudflare · визиты за 30 д.",valid?fmt(Math.round(m.last30.visits)):"—",valid?kpiStamp(data.updated_at,4,"UTC · включая сегодня"):"API: "+(data.state==="not_configured"?"ожидает подключения":"отчёт недоступен"),fresh?"":"warn");
  if(valid){cf.append(node("small",fmt(Math.round(m.last30.pageviews))+" просмотров · 30 д."),node("small","Сегодня: "+fmt(Math.round(m.today.visits))+" визитов · за 7 д.: "+fmt(Math.round(m.last7.visits))));}
+ if(valid)await renderCloudflareDetails(m,g);else if($("cfDetails"))$("cfDetails").replaceChildren(node("p","Ожидает статистику Cloudflare","muted"));
  if(data.state==="error")cf.append(node("small","Последняя попытка: "+date(data.attempted_at)+" · "+(data.error_code||"ошибка"),"warn"));
  const a=node("a","Открыть Cloudflare");a.href="https://dash.cloudflare.com/";a.target="_blank";a.rel="noopener noreferrer";cf.append(a,node("small","Визиты не равны уникальным людям. Оценочные данные; не суммировать с GA4."));
- }catch{if(g===generation)ownerKpi("cloudflare","Cloudflare · визиты за 30 д.","—","Отчёт недоступен","warn")}
+ }catch{if(g===generation){ownerKpi("cloudflare","Cloudflare · визиты за 30 д.","—","Отчёт недоступен","warn");$("cfDetails")?.replaceChildren(node("p","Отчёт Cloudflare недоступен","warn"));}}
 }
 async function refresh(){const g=++generation;try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;await Promise.allSettled([translations(g),ga4(g),languageAudience(g),gsc(g),paypal(g),promotion(g),inspection(g),browserAudit(g),cloudflare(g)]);if(g===generation&&!$("dashboard").hidden){finishGrowthOverview();if(!timer)timer=setInterval(()=>{if(!$("dashboard").hidden&&!$("refresh").disabled)refresh()},3*3600000)}return g===generation&&!$("dashboard").hidden;}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
 if(!client){hide("Не удалось загрузить авторизацию.");return}
