@@ -577,7 +577,7 @@ function showManualResult(m,stamp,finished){
  const traffic=m.social?.ga4;line(status,"Переходы из соцсетей · GA4",date(traffic?.updated_at),isFresh(traffic?.updated_at,m.created_at)?"ok":"muted");
  line(status,"Instagram Insights","Отключено по настройке владельца","muted");
  line(status,"Cloudflare","Не подключено к кабинету","muted");
- line(status,"Браузерный аудит","Последний отчёт · "+date(m.external?.browser),"muted");
+ const browserFresh=isFresh(m.external?.browser,m.created_at);const browserReason=String(m.reason||"");line(status,"Браузерный аудит",(browserFresh?"Отчёт получен":browserReason.includes("browser_dispatch_accepted")?"Запущен, отчёт ожидается":browserReason.includes("browser_rejected")?"Запуск отклонён":"Последний отчёт")+" · "+date(m.external?.browser),browserFresh?"ok":"muted");
  if(!state.bridge&&!state.googleDone)status.append(node("p","Внешние отчёты продолжают обновляться по собственному расписанию. Для принудительной синхронизации Google / PayPal нужно активировать существующий Apps Script bridge.","warn"));
  if(finished&&!state.social&&!state.dispatchFailed)status.append(node("p","Серверный запрос продолжает обрабатываться независимо от открытой страницы; неподтверждённые отчёты не считаются обновлёнными.","muted"));
 }
