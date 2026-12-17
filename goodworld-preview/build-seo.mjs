@@ -258,7 +258,7 @@ function articleHtml(s,other){
     '<article class="article"><h1>'+esc(s.title)+'</h1>'+
     '<p class="article-byline"><a href="/about.html" rel="author">GoodWorld Editorial</a> · <a href="/editorial-policy.html">Editorial summary</a> · <a href="/contact.html">Corrections</a></p>'+
     '<p class="intro">'+esc(s.summary)+'</p>'+
-    (photo?'<figure class="article-hero"><img '+photoAttrs(s.image_url)+' alt="'+esc(s.image_alt_text)+'" loading="eager" decoding="async" referrerpolicy="no-referrer">'+
+    (photo?'<figure class="article-hero"><img '+photoAttrs(s.image_url)+' alt="'+esc(s.image_alt_text)+'" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">'+
      '<figcaption>'+(s.image_kind==="illustration"?(/^AI-generated /i.test(s.image_alt_text||'')?'AI-generated editorial illustration, not a photograph of the reported event. ':'Editorial illustration, not a photograph of the reported event. '):s.image_kind==="representative"?
       'Representative photo, not a photograph of the reported event. ':'Official source photo. ')+
      '<a href="'+esc(s.image_credit_url)+
@@ -274,7 +274,7 @@ function articleHtml(s,other){
     '<a href="'+esc(s.source_url)+'" target="_blank" rel="noopener noreferrer">Read original reporting ↗</a>'+
     '</div></article>'+languageLinks(s.slug,languages,"en")+'<script src="/article-engagement.js?v=20261118-2" defer></script><nav class="story-navigation" aria-label="More positive news">'+
     '<h2>More good news</h2><div class="related">'+related+'</div></nav>'+
-    '<p class="bottom-home"><a href="/stories/">← Browse more positive stories</a></p></main>'+
+    gwDigestNav()+'<p class="bottom-home"><a href="/stories/">← Browse more positive stories</a></p></main>'+
     '<footer class="site-footer">GoodWorld · Real positive news, free for everyone. · <a href="/">Live news</a> · <a href="/privacy.html">Privacy &amp; analytics</a></footer>'+
     '</body></html>\n';
 }
@@ -305,7 +305,7 @@ function archiveHtml(stories){
     '<p class="archive-intro">'+(stories.length
       ? 'Original, source-linked positive news briefs from around the world. For the latest hourly updates, visit our <a href="/">live news feed</a>.'
       : 'Our editorial library is being reviewed for source permissions and publishing rights. We will add independently reported or properly licensed positive stories when they are ready.')+'</p>'+
-    navHtml(topicNavigation.en)+archiveLanguageLinks(archiveLangs,"en",l=>l==="en"?"/stories/":"/"+l+"/stories/")+'<section class="archive-grid" aria-label="Browse GoodWorld news stories">'+cards+'</section>'+
+    gwDigestNav()+navHtml(topicNavigation.en)+archiveLanguageLinks(archiveLangs,"en",l=>l==="en"?"/stories/":"/"+l+"/stories/")+'<section class="archive-grid" aria-label="Browse GoodWorld news stories">'+cards+'</section>'+
     '<p class="bottom-home"><a href="/">← Back to the live GoodWorld feed</a></p></main>'+
     '<footer class="site-footer">GoodWorld · Free positive news for everyone. · <a href="/privacy.html">Privacy &amp; analytics</a></footer>'+
     '<script src="/archive.js" defer></script></body></html>\n';
@@ -440,7 +440,7 @@ async function writeSearchLandingPages(rows,photos){
   '<meta name="robots" content="index,follow,max-image-preview:large">'+
   '<link rel="alternate" type="application/rss+xml" title="GoodWorld positive news RSS" href="/feed.xml">'+
   "</head>");
- await fs.writeFile(primary,base,"utf8");
+ await fs.writeFile(primary,base.replace('<a href="/feed.xml">RSS</a>','<a href="/good-news/today/">Today’s good news</a><a href="/good-news/this-week/">This week</a><a href="/good-news/this-month/">This month</a><a href="/feed.xml">RSS</a>'),"utf8");
  for(const language of langs){
   const meta=LOCALIZED[language];
   let html=relativeStaticPathToRoot(base);
@@ -934,6 +934,38 @@ async function installWebAnalytics(sitemapUrls){
  console.log("GoodWorld Cloudflare Web Analytics: "+installed+" public HTML pages");
 }
 
+
+const GW_DIGESTS=[["today","Good News Today",1],["this-week","Good News This Week",7],["this-month","Good News This Month",30]];
+const gwDigestNav=()=>'<nav aria-label="Good news by date" style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0">'+GW_DIGESTS.map(([slug,label])=>'<a href="/good-news/'+slug+'/">'+label+'</a>').join("")+' <a href="/feed.xml">RSS</a></nav>';
+function gwDigestDay(value){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Vienna",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));}
+async function gwBuildDigests(stories){
+ const now=Date.now(),today=gwDigestDay(now),eligibleRows=stories.filter(s=>Date.parse(s.published_at)<=now),paths=[],counts={};
+ for(const [slug,label,days] of GW_DIGESTS){
+  const end=days===1?(eligibleRows[0]?gwDigestDay(eligibleRows[0].published_at):today):today;
+  const start=new Date(Date.parse(end+"T12:00:00Z")-(days-1)*86400000).toISOString().slice(0,10);
+  const rows=eligibleRows.filter(s=>{const d=gwDigestDay(s.published_at);return d>=start&&d<=end;});
+  const dates=[...new Set(rows.map(s=>gwDigestDay(s.published_at)))],url=SITE+"/good-news/"+slug+"/";
+  const desc=days===1?"Read the latest daily edition of GoodWorld: source-linked positive news about people, animals, science, nature and progress.":days===7?"Catch up on a week of source-linked good news, grouped by publication date.":"Explore the past 30 calendar days of positive news and real-world progress, grouped by date.";
+  const cards=dates.map(d=>'<section aria-label="Edition '+d+'"><h2><time datetime="'+d+'">'+esc(d)+'</time></h2><div class="archive-grid">'+rows.filter(s=>gwDigestDay(s.published_at)===d).map(s=>'<a class="archive-card" href="/stories/'+encodeURIComponent(s.slug)+'.html">'+
+   (s.image_url&&s.image_credit&&s.image_kind!=="illustration"?'<img class="archive-thumb" '+photoAttrs(s.image_url,"thumb")+' alt="'+esc(s.image_alt_text)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">'+(s.image_kind==="representative"?'<span class="archive-photo-note">Representative photo</span>':''):'')+
+   '<span class="category">'+esc(s.category)+'</span><strong>'+esc(s.title)+'</strong><span>'+esc(s.summary)+'</span><span class="category">Source: '+esc(s.source_name)+'</span></a>').join("")+'</div></section>').join("");
+  const indexable=rows.length>0&&(days===1||dates.length>=2);
+  const ld={"@context":"https://schema.org","@type":"CollectionPage",name:label,url,description:desc,mainEntity:{"@type":"ItemList",itemListElement:rows.map((s,i)=>({"@type":"ListItem",position:i+1,url:seoUrl(s),name:s.title}))}};
+  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="'+(indexable?"index,follow,max-image-preview:large":"noindex,follow")+'"><title>'+label+' | GoodWorld</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+url+'"><meta property="og:type" content="website"><meta property="og:title" content="'+label+' | GoodWorld"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+url+'"><link rel="icon" href="/favicon-globe.svg"><link rel="stylesheet" href="/article.css"><link rel="stylesheet" href="/analytics.css"><script src="/analytics.js" defer></script><script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,"\\u003c")+'</script></head><body><header class="site-head"><a class="brand" href="/">goodworld</a><a class="head-link" href="/stories/">All stories ↗</a></header><main class="article-wrap"><p class="eyebrow">GOODWORLD · EDITORIAL DIGEST</p><h1 class="archive-title">'+label+'</h1><p class="archive-intro">'+esc(desc)+'</p>'+gwDigestNav()+'<p class="archive-intro">'+(days===1?'Latest published edition: '+esc(end)+(end!==today?' · Today’s edition has not been published yet.':''):'Publication dates: '+esc(start)+' to '+esc(end))+' · '+rows.length+' '+(rows.length===1?"story":"stories")+' · Europe/Vienna editorial calendar.</p>'+ (cards||'<p>No eligible stories in this period yet. Browse the <a href="/stories/">archive</a>.</p>')+'</main><footer class="site-footer">GoodWorld · <a href="/editorial-policy.html">Editorial standards</a> · <a href="/privacy.html">Privacy</a></footer></body></html>';
+  const dir=path.join(OUT,"good-news",slug);await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,"index.html"),html,"utf8");
+  if(indexable)paths.push({path:"/good-news/"+slug+"/",lastmod:dateOnly(rows[0].published_at)});
+  counts[slug]=rows.length;
+ }
+ console.log("GoodWorld editorial digest pages: "+JSON.stringify(counts));return paths;
+}
+async function gwDiscoverAudit(stories){
+ const rows=stories.map(s=>{const preview=s.image_url&&s.image_kind!=="illustration"?editorialPreview(s.image_url):null;return {slug:s.slug,published_at:s.published_at,preview_width:preview?.width||null,large_image:!!(preview?.width>=1200)};});
+ const fresh=rows.filter(s=>Date.now()-Date.parse(s.published_at)>=0&&Date.now()-Date.parse(s.published_at)<=48*3600000);
+ const report={checked_at:new Date().toISOString(),editorial_articles:rows.length,large_preview:rows.filter(x=>x.large_image).length,last48h_articles:fresh.length,last48h_large_preview:fresh.filter(x=>x.large_image).length,missing_large_preview:fresh.filter(x=>!x.large_image).map(x=>x.slug),note:"Technical readiness only; Google Discover appearance is not guaranteed. Unverified image dimensions are not counted."};
+ await fs.writeFile(path.join(OUT,"discover-readiness.json"),JSON.stringify(report,null,2)+"\n","utf8");
+ console.log("GoodWorld Discover readiness: "+JSON.stringify(report));
+}
+
 async function main(){
   const rows=await fetchPublished();
   await applyPublishedEditionTranslations(rows);
@@ -996,7 +1028,9 @@ async function main(){
   const locales=await writeSearchLandingPages(visibleRows,photos);
   const latest=visibleRows.filter(s=>s.status==="published"&&s.published_at)
     .sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at))[0];
-  const sitemap=sitemapXml(stories,locales,latest?.published_at,[...localized.paths,...topics.paths]);
+  const periodPaths=await gwBuildDigests(stories);
+  await gwDiscoverAudit(stories);
+  const sitemap=sitemapXml(stories,locales,latest?.published_at,[...localized.paths,...topics.paths,...periodPaths]);
   // Fail the deployment instead of publishing inconsistent or dangling sitemap entries.
   const sitemapUrls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
   const sitemapSet=new Set(sitemapUrls);
