@@ -440,10 +440,10 @@ async function writeSearchLandingPages(rows,photos){
   '<meta name="robots" content="index,follow,max-image-preview:large">'+
   '<link rel="alternate" type="application/rss+xml" title="GoodWorld positive news RSS" href="/feed.xml">'+
   "</head>");
- await fs.writeFile(primary,base.replace('<a href="/feed.xml">RSS</a>','<a href="/good-news/today/">Today’s good news</a><a href="/good-news/this-week/">This week</a><a href="/good-news/this-month/">This month</a><a href="/newsletter/">Newsletter</a><a href="/feed.xml">RSS</a>'),"utf8");
+ await fs.writeFile(primary,base.replace('<a href="/feed.xml">RSS</a>','<a href="/good-news/today/">Today’s good news</a><a href="/good-news/this-week/">This week</a><a href="/good-news/this-month/">This month</a><a href="/newsletter/">Newsletter</a><a href="/rss/">RSS</a>'),"utf8");
  for(const language of langs){
   const meta=LOCALIZED[language];
-  let html=relativeStaticPathToRoot(base);
+  let html=relativeStaticPathToRoot(base).replace('<a href="/feed.xml">RSS</a>','<a href="/rss/">RSS</a>');
   html=html.replace('<html lang="en">','<html lang="'+language+'"'+
     (language==="ar"||language==="ur"?' dir="rtl"':'')+'>');
   html=html.replace(/<title>[^<]+<\/title>/,'<title>'+esc(meta.title)+'</title>');
@@ -635,6 +635,24 @@ function buildRssFeed(rows){
   '  <language>en</language>\n'+
   '  <lastBuildDate>'+(recent[0]?new Date(recent[0].published_at).toUTCString():new Date().toUTCString())+'</lastBuildDate>\n'+
   xmlItems+'\n</channel></rss>\n';
+}
+
+
+async function writeRssReader(rows){
+ const recent=(rows||[]).filter(s=>s.status==="published"&&s.title&&s.summary&&s.published_at&&Number.isFinite(Date.parse(s.published_at))).sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at)).slice(0,40);
+ const cards=recent.map(s=>{
+  const target=eligible(s)?seoUrl(s):SITE+"/read.html?story="+encodeURIComponent(s.slug)+"&lang=en";
+  const link=new URL(target);
+  link.searchParams.set("utm_source","rss_page");
+  link.searchParams.set("utm_medium","referral");
+  const source=String(s.source_name||"Original publisher");
+  return '<article class="rss-card"><div class="rss-meta"><span>'+esc(s.category||"Good news")+'</span><time datetime="'+esc(iso(s.published_at))+'">'+esc(formatDate(s.published_at))+'</time></div><h3><a href="'+esc(link.href)+'">'+esc(s.title)+'</a></h3><p>'+esc(s.summary)+'</p><div class="rss-source">Source: '+esc(source)+'</div></article>';
+ }).join("");
+ const url=SITE+"/rss/";
+ const feed=SITE+"/feed.xml";
+ const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Subscribe to GoodWorld via RSS</title><meta name="description" content="Follow GoodWorld in your favourite RSS reader. Free, positive news, updated automatically."><link rel="canonical" href="'+url+'"><link rel="alternate" type="application/rss+xml" title="GoodWorld positive news RSS" href="/feed.xml"><link rel="icon" href="/favicon-globe.svg"><link rel="stylesheet" href="/article.css"><link rel="stylesheet" href="/analytics.css"><link rel="stylesheet" href="/rss/rss.css"><script src="/analytics.js" defer></script><script src="/rss/rss.js" defer></script></head><body><header class="site-head"><a class="brand" href="/">goodworld<span class="brand-stop">.</span></a><a class="head-link" href="/">Back to GoodWorld ↗</a></header><main class="article-wrap rss-wrap"><p class="eyebrow">GOODWORLD · RSS</p><h1 class="archive-title">Good news, your way.</h1><p class="archive-intro">Follow GoodWorld in your favourite RSS reader. No account, no email address, no algorithm. Just good news.</p><section class="rss-subscribe" aria-labelledby="rss-subscribe-title"><h2 id="rss-subscribe-title">Subscribe via RSS</h2><p>Copy our feed address and paste it into your RSS reader, such as Feedly, Inoreader or NewsBlur. New stories will appear there automatically.</p><label for="rss-url">RSS feed address</label><div class="rss-copy-row"><input id="rss-url" type="url" readonly value="'+esc(feed)+'"><button id="rss-copy" type="button" hidden>Copy link</button></div><p id="rss-status" class="rss-status" role="status" aria-live="polite"></p><div class="rss-actions"><a class="head-link" href="https://feedly.com/i/subscription/feed/'+encodeURIComponent(feed)+'" target="_blank" rel="noopener noreferrer">Open in Feedly ↗</a><a href="/feed.xml" type="application/rss+xml">View raw XML</a></div></section><p class="rss-alternative">Prefer email? <a href="/newsletter/">Subscribe to GoodWorld Daily</a> for ten good news stories a day.</p><section aria-labelledby="rss-latest-title"><div class="rss-list-head"><h2 id="rss-latest-title">Latest stories in the feed</h2><span>'+recent.length+' stories</span></div><div class="rss-list">'+(cards||'<p>No stories available yet. <a href="/">Browse GoodWorld</a>.</p>')+'</div></section></main><footer class="site-footer">GoodWorld · <a href="/editorial-policy.html">Editorial standards</a> · <a href="/privacy.html">Privacy</a></footer></body></html>';
+ const dir=path.join(OUT,"rss");await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,"index.html"),html,"utf8");
+ console.log("GoodWorld RSS reader: "+recent.length+" stories");
 }
 
 async function fetchPublished(){
@@ -911,7 +929,7 @@ async function installWebAnalytics(sitemapUrls){
   }
  }
  for(const name of ["index.html","about.html","editorial-policy.html","contact.html","privacy.html"])files.add(path.join(OUT,name));
- for(const name of ["stories","news","topics",...Object.keys(LOCALIZED)])await addTree(path.join(OUT,name));
+ for(const name of ["stories","news","topics","rss",...Object.keys(LOCALIZED)])await addTree(path.join(OUT,name));
  for(const value of sitemapUrls){
   const u=new URL(value);
   if(u.origin!==SITE)continue;
@@ -936,7 +954,7 @@ async function installWebAnalytics(sitemapUrls){
 
 
 const GW_DIGESTS=[["today","Good News Today",1],["this-week","Good News This Week",7],["this-month","Good News This Month",30]];
-const gwDigestNav=()=>'<nav aria-label="Good news by date" style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0">'+GW_DIGESTS.map(([slug,label])=>'<a href="/good-news/'+slug+'/">'+label+'</a>').join("")+' <a href="/newsletter/">Daily newsletter</a> <a href="/feed.xml">RSS</a></nav>';
+const gwDigestNav=()=>'<nav aria-label="Good news by date" style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0">'+GW_DIGESTS.map(([slug,label])=>'<a href="/good-news/'+slug+'/">'+label+'</a>').join("")+' <a href="/newsletter/">Daily newsletter</a> <a href="/rss/">RSS</a></nav>';
 function gwDigestDay(value){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Vienna",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));}
 async function gwBuildDigests(stories){
  const now=Date.now(),today=gwDigestDay(now),eligibleRows=stories.filter(s=>Date.parse(s.published_at)<=now),paths=[],counts={};
@@ -1052,6 +1070,7 @@ async function main(){
   await fs.writeFile(path.join(OUT,"sitemap.xml"),sitemap,"utf8");
   await fs.writeFile(path.join(OUT,"news-sitemap.xml"),googleNewsSitemapXml(stories),"utf8");
   await fs.writeFile(path.join(OUT,"feed.xml"),buildRssFeed(visibleRows),"utf8");
+  await writeRssReader(visibleRows);
   const socialPages=await writeSocialPreviews(rows,photos);
    await installWebAnalytics(sitemapUrls);
   await fs.writeFile(manifestPath,JSON.stringify(stories.map(s=>s.slug),null,2)+"\n","utf8");
