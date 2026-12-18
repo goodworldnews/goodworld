@@ -643,8 +643,6 @@ async function writeRssReader(rows){
  const cards=recent.map(s=>{
   const target=eligible(s)?seoUrl(s):SITE+"/read.html?story="+encodeURIComponent(s.slug)+"&lang=en";
   const link=new URL(target);
-  link.searchParams.set("utm_source","rss_page");
-  link.searchParams.set("utm_medium","referral");
   const source=String(s.source_name||"Original publisher");
   return '<article class="rss-card"><div class="rss-meta"><span>'+esc(s.category||"Good news")+'</span><time datetime="'+esc(iso(s.published_at))+'">'+esc(formatDate(s.published_at))+'</time></div><h3><a href="'+esc(link.href)+'">'+esc(s.title)+'</a></h3><p>'+esc(s.summary)+'</p><div class="rss-source">Source: '+esc(source)+'</div></article>';
  }).join("");
