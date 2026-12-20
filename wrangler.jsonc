@@ -1,0 +1,11 @@
+{
+  "name": "goodworld-news",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./cloudflare-dist",
+    "html_handling": "none",
+    "not_found_handling": "404-page"
+  }
+}
