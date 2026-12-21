@@ -42,8 +42,10 @@ def graph(path, token, params=None, post=False):
         raise RuntimeError("Meta returned an API error")
     return result
 
+POST_FIELDS = "id,message,created_time,is_published,permalink_url,attachments{unshimmed_url,url,target}"
+
 def recent(token, since):
-    params = {"fields":"id,message,created_time,is_published,permalink_url",
+    params = {"fields":POST_FIELDS,
               "since":int(since.timestamp()),"limit":100}
     records = []
     for _ in range(10):
@@ -67,17 +69,41 @@ def article_key(url):
     except ValueError:
         return None
 
+def unshim_url(url):
+    # Meta may return a link shim rather than the original article URL.
+    # Decode only known Facebook link wrappers, without fetching them.
+    try:
+        parts = u.urlsplit(url)
+        if (parts.scheme in ("https", "http") and
+                parts.hostname in ("l.facebook.com", "lm.facebook.com", "www.facebook.com", "facebook.com") and
+                parts.path == "/l.php"):
+            values = u.parse_qs(parts.query).get("u", [])
+            return values[0] if len(values) == 1 else ""
+    except (ValueError, TypeError):
+        return ""
+    return url
+
+def attachment_urls(post):
+    attachments = post.get("attachments") or {}
+    for item in attachments.get("data", []):
+        for url in (item.get("unshimmed_url"), item.get("url"),
+                    (item.get("target") or {}).get("url")):
+            if isinstance(url, str):
+                yield unshim_url(url)
+
 def same_article(post, url):
     key = article_key(url)
-    return bool(key and any(
-        article_key(found.rstrip(".,;:!?)]}")) == key
-        for found in re.findall(r"https?://[^\s<>]+", post.get("message") or "")
-    ))
+    links = [unshim_url(found.rstrip(".,;:!?)]}")) for found in
+             re.findall(r"https?://[^\s<>]+", post.get("message") or "")]
+    links.extend(attachment_urls(post))
+    return bool(key and any(article_key(found) == key for found in links))
 
 # Reserve a story before a write. A timeout or an unconfirmed POST must
 # leave a durable record even when the Page cannot read visitor content.
 MARKER = re.compile(r"gw-fb-v1-(\d{10})-([a-f0-9]{32})")
-ARTIFACTS = "https://api.github.com/repos/goodworldnews/goodworld/actions/artifacts"
+ACTIONS = "https://api.github.com/repos/goodworldnews/goodworld/actions"
+ARTIFACTS = ACTIONS + "/artifacts"
+WORKFLOW_RUNS = ACTIONS + "/workflows/goodworld-facebook.yml/runs"
 
 def story_key(url):
     path = article_key(url)
@@ -88,8 +114,9 @@ def story_key(url):
 def github_artifact_metadata(url):
     # GitHub's anonymous artifact listing can lag behind a successful upload.
     # Use the workflow's read-only token, exclusively for this fixed API path.
-    if not (url.startswith(ARTIFACTS + "?") or
-            re.fullmatch(re.escape(ARTIFACTS) + r"/[0-9]+", url)):
+    if not (url.startswith(WORKFLOW_RUNS + "?") or
+            re.fullmatch(re.escape(ARTIFACTS) + r"/[0-9]+", url) or
+            re.fullmatch(re.escape(ACTIONS) + r"/runs/[0-9]+/artifacts\?[^#]+", url)):
         raise ValueError("Invalid GitHub artifact metadata URL")
     token = os.environ.get("GW_FB_GITHUB_TOKEN", "").strip()
     if not token:
@@ -113,27 +140,62 @@ def github_artifact_metadata(url):
     return json.loads(data)
 
 
-def reservations(now):
-    # Read the complete current-edition reservation history; never bypass it.
-    day = now.strftime("%Y%m%d")
+def complete_list(url, key, params, maximum_pages=3):
+    """Bounded, paginated read. Inconsistent or truncated history is an error."""
     records, seen = [], set()
-    for page in range(1,11):
-        result = github_artifact_metadata(ARTIFACTS + "?" + u.urlencode({
-            "per_page":100,"page":page}))
-        items = result["artifacts"]
+    for page in range(1, maximum_pages + 1):
+        query = dict(params, per_page=100, page=page)
+        result = github_artifact_metadata(url + "?" + u.urlencode(query))
+        items = result[key]
+        total = int(result["total_count"])
         for item in items:
-            seen.add(item["id"])
+            identity = str(item["id"])
+            if identity in seen:
+                raise ValueError("Duplicate item in reservation history pagination")
+            seen.add(identity)
+            records.append(item)
+        if len(records) == total:
+            return records
+        if not items or len(records) > total:
+            break
+    raise ValueError("Incomplete Facebook reservation history")
+
+def reservations(now):
+    # Only this workflow creates gw-fb-v1 reservation receipts. Query its
+    # runs for the local edition day, not the entire repository artifact
+    # archive (which also contains thousands of unrelated translation files).
+    day = now.strftime("%Y%m%d")
+    midnight = now.replace(hour=0,minute=0,second=0,microsecond=0)
+    # Include the preceding UTC day to cover queued jobs near midnight.
+    first = midnight.astimezone(dt.timezone.utc).date() - dt.timedelta(days=1)
+    last = now.astimezone(dt.timezone.utc).date()
+    runs = complete_list(WORKFLOW_RUNS, "workflow_runs",
+                         {"created":first.isoformat()+".."+last.isoformat()})
+    current = os.environ.get("GITHUB_RUN_ID","")
+    if current and current not in {str(run["id"]) for run in runs}:
+        raise ValueError("Current workflow run missing from history")
+    records, seen = [], set()
+    for run in runs:
+        owner = str(run["id"])
+        if not owner.isdecimal():
+            raise ValueError("Invalid workflow run ID")
+        # No successful reservation is discarded because a workflow failed.
+        items = complete_list(ACTIONS+"/runs/"+owner+"/artifacts", "artifacts", {})
+        for item in items:
             match = MARKER.fullmatch(item["name"])
             if not match or not match[1].startswith(day):
                 continue
-            if item.get("expired"):
-                raise ValueError("Expired reservation for current edition")
-            records.append((match[1], match[2], str(item["id"]), str(item["workflow_run"]["id"])))
-        if len(seen) >= int(result["total_count"]):
-            return records
-        if not items:
-            break
-    raise ValueError("Incomplete reservation history")
+            identity = str(item["id"])
+            if (not identity.isdecimal() or identity in seen or
+                    item.get("expired") is not False):
+                raise ValueError("Invalid or expired reservation")
+            metadata_owner = (item.get("workflow_run") or {}).get("id")
+            if metadata_owner is not None and str(metadata_owner) != owner:
+                raise ValueError("Reservation owner mismatch")
+            seen.add(identity)
+            records.append((match[1],match[2],identity,owner))
+    print("Verified Facebook reservation history:",len(runs),"runs,",len(records),"current-edition receipts.")
+    return records
 
 def permitted_stories(stories, posts, records, now, current=None):
     held = set()
@@ -185,8 +247,8 @@ def verified_reservations(now):
                     or not match or match[1] != hour):
                 raise ValueError("Reservation receipt identity mismatch")
             records = reservations(now)
-        except RuntimeError as err:
-            print("Reservation metadata temporarily unavailable:", str(err))
+        except (RuntimeError, ValueError) as err:
+            print("Reservation metadata verification pending:", str(err))
             continue
         own = [(slot, digest, artifact, owner) for slot, digest, artifact, owner in records
                if artifact == receipt and owner == run]
@@ -204,20 +266,21 @@ def confirm_post(token, post_id, link, now):
         if delay:
             time.sleep(delay)
         try:
-            last = graph(post_id, token, {"fields":"id,is_published,permalink_url,message"})
+            last = graph(post_id, token, {"fields":POST_FIELDS})
         except RuntimeError as err:
             print("Read-back unavailable:", str(err))
             continue
-        if last.get("id") == post_id and last.get("is_published") is True and same_article(last, link):
+        if last.get("id") == post_id and last.get("is_published") is True and last.get("permalink_url") and same_article(last, link):
             return last
     # Membership in published_posts is an independent publication check.
     for post in recent(token, now-dt.timedelta(hours=2)):
-        if post.get("id") == post_id and post.get("is_published") is not False and same_article(post, link):
+        if post.get("id") == post_id and post.get("is_published") is not False and post.get("permalink_url") and same_article(post, link):
             return post
     print("Unconfirmed post ID:",post_id,
           "is_published:",last.get("is_published"),
           "article_match:",same_article(last,link),
-          "has_permalink:",bool(last.get("permalink_url")))
+          "has_permalink:",bool(last.get("permalink_url")),
+          "attachment_links:",sum(1 for _ in attachment_urls(last)))
     raise ValueError("Meta accepted post ID but publication is unconfirmed; do not retry create")
 
 def main(mode):
