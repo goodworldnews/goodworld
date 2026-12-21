@@ -10,8 +10,6 @@ on:
         type: choice
         options: [all, youtube]
         default: all
-  schedule:
-    - cron: '52 8,20 * * *'
 permissions:
   contents: read
   actions: read
