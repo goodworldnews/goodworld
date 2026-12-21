@@ -1,11 +1,14 @@
 """Read-only production browser smoke tests. No real accounts, likes or feedback."""
+import datetime as dt
 import json
+import re
 import os
 import pathlib
 import time
 import urllib.parse
 import urllib.request
-from playwright.sync_api import sync_playwright, expect
+import urllib.error
+from playwright.sync_api import sync_playwright, expect, Error as PlaywrightError
 
 SITE = "https://www.goodworld.news"
 OUT = pathlib.Path("qa-results")
@@ -14,21 +17,108 @@ REPORT = {"checks": [], "profiles": [], "deployment": None}
 BACKEND = "jdmpmrhyjitmjyjuhtds.supabase.co"
 READ_RPC = {"get_goodworld_feed", "get_goodworld_original_publication_date", "is_goodworld_editor"}
 
-def deployed():
-    expected = os.environ.get("EXPECTED_COMMIT", "")
-    for _ in range(24):
-        try:
-            url = SITE + "/build-info.json?qa=" + str(time.time_ns())
-            with urllib.request.urlopen(url, timeout=12) as res:
-                info = json.load(res)
-            if info.get("commit") and (not expected or info["commit"] == expected):
-                REPORT["deployment"] = info
-                print("Verified deployed commit", info["commit"], flush=True)
-                return
-        except (OSError, ValueError):
-            pass
-        time.sleep(10)
-    raise AssertionError("Expected deployment not confirmed; refusing to label an older build as tested")
+def is_commit(value):
+    return isinstance(value, str) and re.fullmatch(r"[a-f0-9]{40}", value) is not None
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+def commit_relation(expected, actual):
+    if expected == actual:
+        return "exact"
+    if not is_commit(expected) or not is_commit(actual):
+        return "invalid"
+    # A subsequent build may supersede the requested commit. Only accept it
+    # after GitHub confirms the requested commit is in its ancestry.
+    url = ("https://api.github.com/repos/goodworldnews/goodworld/compare/"
+           + expected + "..." + actual + "?per_page=1")
+    headers = {"Accept":"application/vnd.github+json",
+               "User-Agent":"GoodWorldProductionAudit/1.0",
+               "X-GitHub-Api-Version":"2022-11-28"}
+    token = os.environ.get("GW_AUDIT_GITHUB_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    req = urllib.request.Request(url, headers=headers)
+    opener = urllib.request.build_opener(NoRedirect())
+    with opener.open(req, timeout=15) as response:
+        comparison = json.load(response)
+    if (comparison.get("status") == "ahead"
+            and comparison.get("merge_base_commit", {}).get("sha") == expected):
+        return "descendant"
+    return "not_confirmed"
+
+def read_build_info(page):
+    # Use the same real browser engine as the production smoke tests.
+    # No challenge bypass or relaxed TLS verification.
+    url = SITE + "/build-info.json?qa=" + str(time.time_ns())
+    response = page.goto(url, wait_until="domcontentloaded", timeout=20000)
+    if not response:
+        raise ValueError("No build-info HTTP response")
+    if response.status != 200:
+        raise ValueError(f"build-info HTTP {response.status}")
+    parsed = urllib.parse.urlsplit(response.url)
+    if parsed.scheme != "https" or parsed.netloc != "www.goodworld.news" or parsed.path != "/build-info.json":
+        raise ValueError("Unexpected build-info redirect")
+    content_type = response.headers.get("content-type", "").lower()
+    if "json" not in content_type:
+        raise ValueError("build-info did not return JSON")
+    raw = response.body()
+    if len(raw) > 16384:
+        raise ValueError("Oversized build-info response")
+    info = json.loads(raw)
+    if not isinstance(info, dict) or not is_commit(info.get("commit")):
+        raise ValueError("Missing or invalid deployed commit SHA")
+    built_at = info.get("built_at")
+    if not isinstance(built_at, str):
+        raise ValueError("Missing build timestamp")
+    parsed_date = dt.datetime.fromisoformat(built_at.replace("Z", "+00:00"))
+    if parsed_date.tzinfo is None or parsed_date > dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=5):
+        raise ValueError("Invalid build timestamp")
+    return {"commit":info["commit"],"built_at":built_at}
+
+def deployed(browser):
+    expected = os.environ.get("EXPECTED_COMMIT", "").strip()
+    if expected and not is_commit(expected):
+        raise ValueError("Invalid expected commit SHA")
+    # Workers Builds routinely takes longer than the old four-minute poll.
+    deadline = time.monotonic() + (720 if expected else 120)
+    context = browser.new_context(extra_http_headers={"Cache-Control":"no-cache","Pragma":"no-cache"})
+    init(context)
+    page = context.new_page()
+    last_error = "No build-info response"
+    relations = {}
+    try:
+        while True:
+            try:
+                info = read_build_info(page)
+                actual = info["commit"]
+                relation = "current_production"
+                if expected:
+                    if actual not in relations:
+                        relations[actual] = commit_relation(expected, actual)
+                    relation = relations[actual]
+                if not expected or relation in ("exact","descendant"):
+                    REPORT["deployment"] = {**info, "expected_commit":expected or None,
+                                            "verification":relation}
+                    print("Verified deployed commit",actual,"relation",relation,
+                          "built at",info["built_at"],flush=True)
+                    return
+                last_error = "Expected commit "+expected[:12]+"; live "+actual[:12]+" ("+relation+")"
+            except urllib.error.HTTPError as error:
+                last_error = "GitHub compare HTTP "+str(error.code)
+            except ValueError as error:
+                last_error = str(error)[:200] if not isinstance(error,json.JSONDecodeError) else "Invalid build-info JSON"
+            except (OSError, PlaywrightError) as error:
+                last_error = type(error).__name__+": production metadata request failed"
+            print("Deployment verification pending:",last_error,flush=True)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                REPORT["deployment_error"] = last_error
+                raise AssertionError("Expected deployment not confirmed: "+last_error)
+            time.sleep(min(15,remaining))
+    finally:
+        context.close()
 
 def check(label, fn):
     try:
@@ -152,10 +242,10 @@ def profile(browser, name, viewport, locale, path, mobile=False, touch=False, in
     context.close()
 
 def main():
-    deployed()
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         try:
+            deployed(browser)
             profile(browser,"desktop-chromium",{"width":1366,"height":768},"en-US","/?lang=en",interactions=True)
             profile(browser,"mobile-chromium-320",{"width":320,"height":700},"en-US","/?lang=en",mobile=True,touch=True)
         finally: browser.close()
