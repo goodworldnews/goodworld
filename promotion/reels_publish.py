@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Create and distribute a maximum of three rights-checked GoodWorld Reels per local day."""
-import argparse, base64, datetime as dt, hashlib, io, json, os, re, subprocess, tempfile, time, warnings
+import argparse, base64, datetime as dt, hashlib, io, json, math, os, re, subprocess, tempfile, time, warnings
 from pathlib import Path
 import urllib.parse as u
 from PIL import Image, ImageOps, ImageDraw, ImageFont
@@ -159,8 +159,8 @@ def encode_scene(png,wav,clip,seconds,frame_offset):
     with Image.open(png.with_name(png.stem+"-photo.png")) as source:
         photo=source.convert("RGB")
     if photo.size!=(1080,900):raise ValueError("Invalid photo layer")
-    count=max(1,round(seconds*30))
-    cmd=["ffmpeg","-v","error","-y","-filter_complex_threads","1","-loop","1","-framerate","30","-i",str(png),"-f","rawvideo","-pix_fmt","rgb24","-s","1080x900","-framerate","30","-i","pipe:0","-i",str(wav),"-filter_complex","[0:v][1:v]overlay=0:620:shortest=1[v]","-map","[v]","-map","2:a","-af","apad","-t",f"{count/30:.6f}","-c:v","libx264","-preset","fast","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-ar","48000","-ac","1","-movflags","+faststart",str(clip)]
+    count=max(1,math.ceil(seconds*30-1e-8))
+    cmd=["ffmpeg","-v","error","-y","-filter_complex_threads","1","-loop","1","-framerate","30","-i",str(png),"-f","rawvideo","-pix_fmt","rgb24","-s","1080x900","-framerate","30","-i","pipe:0","-i",str(wav),"-filter_complex","[0:v][1:v]overlay=0:620:shortest=1[v]","-map","[v]","-map","2:a","-af","apad","-t",f"{count/30:.6f}","-c:v","libx264","-preset","fast","-crf","20","-maxrate","3000k","-bufsize","3000k","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-ar","48000","-ac","1","-movflags","+faststart",str(clip)]
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as process:
         try:
             for n in range(count):
@@ -169,6 +169,46 @@ def encode_scene(png,wav,clip,seconds,frame_offset):
             process.stdin.close()
         if process.wait()!=0:raise RuntimeError("Smooth scene encoding failed")
     return count
+
+MAX_VIDEO_BYTES=20_000_000
+
+def video_validation_errors(probe, size):
+    streams=probe.get("streams",[])
+    errors=[]
+    if not any(x.get("codec_name")=="h264" and x.get("width")==1080 and x.get("height")==1920 and x.get("pix_fmt")=="yuv420p" for x in streams):
+        errors.append("expected H.264 1080x1920 yuv420p")
+    if not any(x.get("codec_name")=="aac" for x in streams):
+        errors.append("missing AAC audio")
+    try:
+        duration=float(probe.get("format",{}).get("duration",0))
+    except (TypeError,ValueError):
+        duration=0
+    if not 19.9<=duration<=40.5:
+        errors.append(f"container duration {duration:.3f}s outside 19.9–40.5s")
+    if not 10000<=size<=MAX_VIDEO_BYTES:
+        errors.append(f"file size {size} bytes outside 10000–{MAX_VIDEO_BYTES}")
+    return errors
+
+def inspect_video(video):
+    probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_entries","stream=codec_name,width,height,pix_fmt:format=duration","-of","json",str(video)]))
+    size=video.stat().st_size
+    errors=video_validation_errors(probe,size)
+    print("Video probe:",json.dumps({"bytes":size,"duration":probe.get("format",{}).get("duration"),"streams":probe.get("streams",[]),"errors":errors},ensure_ascii=False),flush=True)
+    return errors
+
+def finalize_video(video):
+    errors=inspect_video(video)
+    # A detailed scene can exceed the private storage/bridge limit even at
+    # the approved CRF. Re-encode once, without trimming or changing speech.
+    # Never mark an invalid video ready, and never retry any social upload.
+    if video.stat().st_size>MAX_VIDEO_BYTES and len(errors)==1 and errors[0].startswith("file size "):
+        smaller=video.with_name("size-controlled.mp4")
+        subprocess.run(["ffmpeg","-v","error","-y","-i",str(video),"-map","0:v:0","-map","0:a:0","-c:v","libx264","-preset","slow","-crf","20","-maxrate","2600k","-bufsize","2600k","-pix_fmt","yuv420p","-c:a","copy","-movflags","+faststart",str(smaller)],check=True)
+        errors=inspect_video(smaller)
+        if not errors:
+            smaller.replace(video)
+    if errors:
+        raise ValueError("Video validation failed: "+"; ".join(errors))
 
 def build(c,out,pipeline=None):
     out.mkdir(parents=True,exist_ok=True)
@@ -212,8 +252,7 @@ def build(c,out,pipeline=None):
     concat=out/"concat.txt";concat.write_text("".join(f"file '{p}'\n" for p in clips),encoding="utf-8")
     final=out/"GoodWorld_Reel.mp4"
     subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","1","-i",str(concat),"-c","copy","-movflags","+faststart",str(final)],check=True)
-    probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_entries","stream=codec_name,width,height:format=duration","-of","json",str(final)]))
-    if not any(x.get("codec_name")=="h264" and x.get("width")==1080 and x.get("height")==1920 for x in probe["streams"]) or not any(x.get("codec_name")=="aac" for x in probe["streams"]) or not 19.9<=float(probe["format"]["duration"])<=40.5 or final.stat().st_size>20000000:raise ValueError("Video validation failed")
+    finalize_video(final)
     tags={"Happy Endings":"#HappyEndings #InspiringStories","Animal Rescues":"#AnimalRescue #AnimalWelfare","Human Kindness":"#KindnessMatters #InspiringStories","Nature Returns":"#NatureNews #Conservation","Medical Miracles":"#MedicalNews #ScienceNews"}
     caption=c["title"]+"\n\n"+c["summary"]+"\n\nRead more at goodworld.news (link in bio).\n\n#GoodWorld #GoodNews #PositiveNews "+tags.get(c["story"]["category"],"#InspiringStories #HopefulNews")+"\n\n"+c["credit"]+"\nPhoto credits: "+c["story"]["url"]
     if len(caption)>2150:raise ValueError("Caption too long")
@@ -307,6 +346,8 @@ def prepare_queue(target_day=None):
                 if len(enc)>10000:raise ValueError("Queue metadata too large")
             except (ValueError,RuntimeError,subprocess.CalledProcessError) as e:
                 reason=str(e) if isinstance(e,ValueError) and str(e) in ("Not enough distinct verified facts for a compelling short","Invalid image","Unbreakable text","Rendered duration outside 20–40 seconds","Video validation failed","Caption too long","Queue metadata too large","Metadata too long","Invalid verified Reel manifest","Missing video credits") else type(e).__name__
+                if isinstance(e,ValueError) and str(e).startswith("Video validation failed: "):
+                    reason=str(e)
                 print("Skipped candidate:",c["story"]["slug"],reason,flush=True);continue
             # Re-evaluate the open slots after rendering; no late reservation or duplicate.
             slots=[slot for slot in slots if slot in preparation_slots(dt.datetime.now(TZ),target_day,occupied)]
