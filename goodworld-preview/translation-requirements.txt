@@ -1,2 +1,5 @@
 argostranslate==1.9.6
 requests==2.32.3
+# Keep the Argos/Stanza tokenizer on the last verified edition runtime.
+torch==2.15.0
+ctranslate2==4.9.3
