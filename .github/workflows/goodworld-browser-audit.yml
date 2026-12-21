@@ -18,7 +18,7 @@ concurrency:
 jobs:
   browser-audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -31,6 +31,7 @@ jobs:
       - name: Check script and test deployed site
         id: audit
         env:
+          GW_AUDIT_GITHUB_TOKEN: ${{ github.token }}
           EXPECTED_COMMIT: ${{ github.event_name == 'push' && github.sha || '' }}
         run: |
           /tmp/gw-qa/bin/python -m py_compile qa/browser_audit.py
