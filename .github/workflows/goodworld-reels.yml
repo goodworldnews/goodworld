@@ -55,7 +55,7 @@ jobs:
           EXPECTED_DAY: ${{ inputs.dispatch_day }}
           EXPECTED_SLOT: ${{ inputs.dispatch_slot }}
           DISPATCH_CHANNEL: ${{ inputs.dispatch_channel }}
-          REQUESTED: ${{ (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Prepare GoodWorld private video reserve 2026-12-12') && 'reserve-bootstrap' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Rebuild three unpublished GoodWorld videos in approved clean format') && 'rebuild-queue' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Restore GoodWorld morning YouTube slot 2026-12-10') && 'morning-recovery' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Recover GoodWorld midday YouTube slot 2026-12-10') && 'midday-recovery' || github.event_name == 'push' && 'check' || (github.event_name == 'schedule' && (github.event.schedule == '20 8,12,16,20,23 * * *' || github.event.schedule == '40 8,12,16,20,23 * * *' || github.event.schedule == '10 9,13,17,21 * * *' || github.event.schedule == '50 9 * * *')) && 'publish' || (github.event_name == 'workflow_dispatch' && (inputs.dispatch_day != '' || inputs.dispatch_slot != '')) && 'server-youtube' || (github.event_name == 'workflow_dispatch' && inputs.publish) && 'publish' || 'prepare' }}
+          REQUESTED: ${{ (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Prepare GoodWorld private video reserve 2026-12-12') && 'reserve-bootstrap' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Rebuild three unpublished GoodWorld videos in approved clean format') && 'rebuild-queue' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Restore GoodWorld morning YouTube slot 2026-12-10') && 'morning-recovery' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Recover GoodWorld midday YouTube slot 2026-12-10') && 'midday-recovery' || (github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Prepare GoodWorld video queue after encoder fix') && 'prepare' || github.event_name == 'push' && 'check' || (github.event_name == 'schedule' && (github.event.schedule == '20 8,12,16,20,23 * * *' || github.event.schedule == '40 8,12,16,20,23 * * *' || github.event.schedule == '10 9,13,17,21 * * *' || github.event.schedule == '50 9 * * *')) && 'publish' || (github.event_name == 'workflow_dispatch' && (inputs.dispatch_day != '' || inputs.dispatch_slot != '')) && 'server-youtube' || (github.event_name == 'workflow_dispatch' && inputs.publish) && 'publish' || 'prepare' }}
         run: |
           python3 - <<'PY'
           import datetime as dt, os
@@ -121,7 +121,14 @@ jobs:
           assert preparation_slots(n(18,30),day+dt.timedelta(days=1),set())==[4]
           assert preparation_slots(n(18,30),day+dt.timedelta(days=1),{4})==[]
           assert preparation_slots(n(18,30),day+dt.timedelta(days=2),set())==[]
-          print("Preparation slot tests passed")
+          from reels_publish import video_validation_errors
+          good={"streams":[{"codec_name":"h264","width":1080,"height":1920,"pix_fmt":"yuv420p"},{"codec_name":"aac"}],"format":{"duration":"30.0"}}
+          assert video_validation_errors(good,12000000)==[]
+          assert len(video_validation_errors(good,21000000))==1
+          assert "file size" in video_validation_errors(good,21000000)[0]
+          bad={"streams":[],"format":{"duration":"41.0"}}
+          assert len(video_validation_errors(bad,12000000))==3
+          print("Preparation slot and MP4 validation tests passed")
           PY
       - name: Prepare missing queue videos and verify storage
         if: env.MODE == 'prepare'
