@@ -4,6 +4,7 @@
 // The hourly automatic RSS feed stays separate: short auto-briefs are not SEO articles.
 import fs from "node:fs/promises";
 import path from "node:path";
+import {execFileSync} from "node:child_process";
 import {buildPhotoVariants,photoAttrs,editorialPreview} from "./optimize-photos.mjs";
 import {buildLocalized,localizedPath,alternates,languageLinks} from "./localized-seo.mjs";
 import {relatedStories,archiveLanguageLinks} from "./seo-links.mjs";
@@ -1079,7 +1080,13 @@ async function main(){
   const largePreview=s=>s.image_url&&s.image_kind!=="illustration"&&editorialPreview(s.image_url).width>=1200;
   console.log("GoodWorld news readiness: "+JSON.stringify({editorialArticles:stories.length,newsSitemapArticles:newsReady.length,verifiedLargePreviews:stories.filter(largePreview).length,freshLargePreviews:newsReady.filter(largePreview).length,localizedArticles:localized.paths.length}));
   // Public non-secret deployment marker: match browser tests to the deployed commit.
-  const revision=String(process.env.RENDER_GIT_COMMIT||"");
+  // Prefer the checked-out Git revision; tolerate direct Workers/Pages builds.
+  const validRevision=value=>/^[a-f0-9]{40}$/.test(String(value||"").trim().toLowerCase());
+  let checkedOut="";
+  try{checkedOut=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8",stdio:["ignore","pipe","ignore"]}).trim().toLowerCase()}catch{}
+  const revision=[checkedOut,process.env.WORKERS_CI_COMMIT_SHA,process.env.CF_PAGES_COMMIT_SHA,process.env.RENDER_GIT_COMMIT,process.env.GITHUB_SHA]
+    .find(validRevision)?.trim().toLowerCase()||"";
+  if(!revision)console.warn("GoodWorld build: no valid deployment revision found");
   await fs.writeFile(path.join(OUT,"build-info.json"),JSON.stringify({commit:/^[a-f0-9]{40}$/.test(revision)?revision:null,built_at:new Date().toISOString()})+"\n","utf8");
   console.log("Google News sitemap contains only editorially eligible articles dated within the last 48 hours.");
 }
