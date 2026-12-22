@@ -9,3 +9,11 @@ description = "Known GoodWorld public browser key, not service-role or secret ke
 targetRules = ["generic-api-key"]
 regexTarget = "secret"
 regexes = ['''^sb_publishable_Mi4xc0jwt_MFKhjKWZ1Vpw_bG6VPp3_$''']
+
+# These exact identifiers are intentionally public in the live site.
+# Limit the exceptions to the generic-key rule and these precise values.
+[[allowlists]]
+description = "Public IndexNow domain verification key and Cloudflare Web Analytics beacon ID"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^4f094f6cde004ef2b3ef8a7495aa1731$''', '''^a5bec41728a84bd5bbe75eff6676c02f$''']
