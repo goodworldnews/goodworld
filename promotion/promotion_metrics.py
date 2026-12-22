@@ -6,7 +6,7 @@ import os
 import re
 import urllib.parse as u
 from bluesky_publish import request, rpc, HTTPFailure, TZ, DID
-from facebook_publish import graph, PAGE
+from facebook_publish import graph, PAGE, POST_FIELDS, attachment_urls, unshim_url, article_key
 from threads_publish import graph as threads_graph, recent as threads_recent, HANDLE as THREADS_HANDLE, managed_token
 
 NOW = dt.datetime.now(TZ)
@@ -75,7 +75,7 @@ def facebook():
     except (RuntimeError, ValueError):
         partial="Follower count unavailable"
     def posts(detailed):
-        fields="id,message,created_time,is_published,permalink_url"
+        fields=POST_FIELDS
         if detailed:fields+=",reactions.limit(0).summary(true),comments.limit(0).summary(true),shares"
         q={"fields":fields,"since":int(START.timestamp()),"limit":100}
         result=[]
@@ -96,9 +96,18 @@ def facebook():
     for p in records:
         if p.get("id") in seen:continue
         seen.add(p.get("id"))
-        slug=story_slug(p.get("message",""))
-        if not slug or p.get("is_published") is False:continue
-        rows.append(dict(day=local_day(p["created_time"]),slug=slug,title=p.get("message","").split("\n",1)[0][:250],
+        # Facebook may store the article URL only in a link attachment or shim.
+        # Count only confirmed published posts linking to a GoodWorld article.
+        links=[unshim_url(url.rstrip(".,;:!?)]}")) for url in re.findall(r"https?://[^\s<>]+",p.get("message") or "")]
+        links.extend(attachment_urls(p))
+        slugs=set()
+        for link in links:
+            key=article_key(link)
+            match=re.fullmatch(r"/stories/([a-z0-9][a-z0-9-]+)\.html",key or "")
+            if match:slugs.add(match.group(1))
+        if len(slugs)!=1 or p.get("is_published") is False:continue
+        slug=next(iter(slugs))
+        rows.append(dict(day=local_day(p["created_time"]),slug=slug,title=(p.get("message") or "").split("\n",1)[0][:250],
             likes=num(p.get("reactions",{}).get("summary",{}).get("total_count")) if detailed else None,
             comments=num(p.get("comments",{}).get("summary",{}).get("total_count")) if detailed else None,
             shares=num(p.get("shares",{}).get("count")) if detailed else None))
