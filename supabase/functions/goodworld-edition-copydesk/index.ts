@@ -20,15 +20,27 @@ Deno.serve(async req=>{
      p.repository!=="goodworldnews/goodworld"||p.ref!=="refs/heads/main"||p.workflow_ref!==workflow||
      !["push","workflow_run","workflow_dispatch"].includes(String(p.event_name)))return out(403,{error:"Forbidden"});
   try {
-    if(Number(req.headers.get("content-length")||"0")>128)return out(413,{error:"Size"});
+    if(Number(req.headers.get("content-length")||"0")>640)return out(413,{error:"Size"});
     const raw=await req.text();
-    if(raw.length>128)return out(413,{error:"Size"});
+    if(raw.length>640)return out(413,{error:"Size"});
     const q=JSON.parse(raw);
-    if(!q||q.action!=="scan"||Object.keys(q).length!==1)return out(400,{error:"Request"});
-    const run=String(p.run_id)+":"+String(p.run_attempt)+":0";
-    if(!/^[0-9]{1,20}:[0-9]{1,6}:0$/.test(run))return out(403,{error:"Run"});
-    const {data,error}=await sb.rpc("goodworld_edition_copydesk",{p_action:"scan",p_run:run,p_payload:{}});
-    if(error||!data||!["stored","waiting"].includes(data.status))return out(503,{error:"Scan unavailable"});
-    return out(200,{status:data.status});
+    if(!q||!["scan","plan","take","finish"].includes(q.action))return out(400,{error:"Request"});
+    const coordinator=q.action==="scan"||q.action==="plan";
+    const slot=coordinator?0:q.slot;
+    if(!Number.isInteger(slot)||(!coordinator&&(slot<1||slot>8)))return out(400,{error:"Slot"});
+    const {action,slot:provided,...payload}=q;
+    if(coordinator && Object.keys(q).length!==1)return out(400,{error:"Shape"});
+    if(action==="take" && (Object.keys(payload).length!==1||!/^\d{4}-\d{2}-\d{2}$/.test(payload.day)))return out(400,{error:"Day"});
+    if(action==="finish" && (Object.keys(payload).length!==4||!["ticket","state","reason","field"].every(
+      k=>typeof payload[k]==="string" && /^[a-z0-9-]{1,36}$/.test(payload[k]))))return out(400,{error:"Result"});
+    const run=String(p.run_id)+":"+String(p.run_attempt)+":"+slot;
+    if(!/^[0-9]{1,20}:[0-9]{1,6}:[0-8]$/.test(run))return out(403,{error:"Run"});
+    const {data,error}=await sb.rpc("goodworld_edition_copydesk",{p_action:action,p_run:run,p_payload:payload});
+    if(error||!data)return out(503,{error:"Screen unavailable"});
+    if(action==="scan")return ["stored","waiting"].includes(data.status)?out(200,{status:data.status}):out(503,{error:"Scan unavailable"});
+    if(action==="plan")return out(200,{day:data.day,workers:data.workers});
+    if(action==="finish")return out(200,{saved:data.saved===true});
+    if(data.available!==true)return out(200,{available:false});
+    return out(200,{available:true,ticket:data.ticket,lang:data.lang,original:data.original,draft:data.draft});
   }catch{return out(400,{error:"Request failed"});}
 });

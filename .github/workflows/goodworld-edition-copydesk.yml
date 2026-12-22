@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/goodworld-edition-copydesk.yml']
+    paths: ['.github/workflows/goodworld-edition-copydesk.yml','qa/semantic_screen.py']
 permissions:
   contents: read
   id-token: write
@@ -25,11 +25,66 @@ jobs:
          contains(fromJSON('["success","failure"]'), github.event.workflow_run.conclusion)))
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      needed: ${{ steps.plan.outputs.needed }}
+      day: ${{ steps.plan.outputs.day }}
+      slots: ${{ steps.plan.outputs.slots }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          sparse-checkout: qa/edition_copydesk_worker.py
+          sparse-checkout: |
+            qa/edition_copydesk_worker.py
+            qa/semantic_screen.py
           sparse-checkout-cone-mode: false
       - name: Record private checks for the current edition
         run: python3 qa/edition_copydesk_worker.py
+      - name: Plan private semantic checks
+        id: plan
+        if: github.event.repository.private == false
+        run: |
+          python3 qa/semantic_screen.py test
+          python3 qa/semantic_screen.py plan
+  screen:
+    needs: scan
+    if: needs.scan.outputs.needed == 'true' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        slot: ${{ fromJSON(needs.scan.outputs.slots) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/edition_copydesk_worker.py
+            qa/semantic_screen.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install pinned local CPU inference package
+        run: |
+          python -m pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu 'llama-cpp-python==0.3.38'
+      - name: Download and verify official public model
+        run: |
+          dir="$RUNNER_TEMP/qa-model"
+          model="$dir/Qwen3-4B-Q4_K_M.gguf"
+          mkdir -p "$dir"
+          if ! test -f "$model"; then
+            curl --fail --silent --show-error --location --retry 2 --max-time 240 \
+              'https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf' \
+              --output "$model.tmp"
+            mv "$model.tmp" "$model"
+          fi
+          echo "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5  $model" | sha256sum --check
+      - name: Check draft pairs offline and return only categorical results
+        env:
+          DAY: ${{ needs.scan.outputs.day }}
+          SLOT: ${{ matrix.slot }}
+          MODEL: ${{ runner.temp }}/qa-model/Qwen3-4B-Q4_K_M.gguf
+          OMP_NUM_THREADS: "4"
+        run: python qa/semantic_screen.py work
