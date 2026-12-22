@@ -2271,11 +2271,11 @@
       ]
     }
   },
-  "checked_at": "2026-12-22T17:08:12.483752+00:00",
+  "checked_at": "2026-12-22T17:30:54.224807+00:00",
   "published_stories": 304,
   "target_languages": 48,
-  "technically_complete_languages": 46,
-  "missing_or_stale_translations": 2,
+  "technically_complete_languages": 47,
+  "missing_or_stale_translations": 1,
   "quality_notice": "Machine-translated content; this audit does not certify native-language editorial quality.",
   "languages": {
     "zh": {
@@ -2551,12 +2551,12 @@
       "complete": true
     },
     "az": {
-      "translated": 303,
-      "missing": 1,
+      "translated": 304,
+      "missing": 0,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": false
+      "complete": true
     },
     "ca": {
       "translated": 304,
