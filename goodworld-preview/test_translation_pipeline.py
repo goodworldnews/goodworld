@@ -29,6 +29,17 @@ class PipelineTests(unittest.TestCase):
     def save(self, entries):
         (self.out/"es.json").write_text(json.dumps({"stories":entries}),encoding="utf-8")
 
+    def test_held_translation_is_not_regenerated(self):
+        held={**self.source,"_held":["es"]}
+        self.assertEqual(t.pending_for_language("es",[held]),0)
+        self.assertEqual(t.pending_for_language("de",[held]),1)
+        self.save({"fixture":self.valid})
+        self.assertEqual(t.pending_for_language("es",[held]),1)
+        with patch.object(t,"ensure_translation",side_effect=AssertionError("unexpected generation")):
+            t.translate_language("es",[held])
+        self.assertEqual(json.loads((self.out/"es.json").read_text())["stories"],{})
+        self.assertEqual(t.pending_for_language("es",[self.source]),1)
+
     def test_complete_archive_needs_no_model(self):
         self.save({"fixture":self.valid})
         with patch.object(t,"ensure_translation",side_effect=AssertionError("model loaded unnecessarily")):

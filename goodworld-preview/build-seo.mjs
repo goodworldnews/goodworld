@@ -784,7 +784,29 @@ function withholdDraft(story,translation,language){
    Array.isArray(translation.ai_postedited_fields) && translation.ai_postedited_fields.includes(field));
 }
 
+// Fetch only public IDs of quarantined pairs, never unpublished text.
+// Apply after import AND Git overrides, including when a machine bundle was cached.
+async function translationHolds(){
+ const held=new Set();
+ if(process.env.GOODWORLD_SEO_FIXTURE)return held;
+ for(let offset=0;;offset+=200){
+  const u=new URL(API.replace(/\/goodworld_stories(?:\?.*)?$/,"/goodworld_translation_holds"));
+  u.searchParams.set("select","story_id,language");
+  u.searchParams.set("order","story_id.asc,language.asc");
+  u.searchParams.set("offset",String(offset));u.searchParams.set("limit","200");
+  const res=await fetch(u,{headers:{apikey:PUBLIC_KEY,Accept:"application/json"},signal:AbortSignal.timeout(20000)});
+  if(!res.ok)throw Error("Translation holds unavailable, retaining previous build");
+  const entries=await res.json();
+  if(!Array.isArray(entries))throw Error("Invalid translation holds response");
+  for(const entry of entries){
+   if(typeof entry.story_id!=="string"||typeof entry.language!=="string")throw Error("Invalid hold");
+   held.add(entry.story_id+":"+entry.language);
+  }
+  if(entries.length<200)return held;
+ }
+}
 async function applyEditorialOverrides(rows){
+ const activeHolds=await translationHolds();
  const bySlug=new Map(rows.map(s=>[s.slug,s]));
  let edits=0,stale=0;
  for(const language of Object.keys(LOCALIZED)){
@@ -834,7 +856,7 @@ async function applyEditorialOverrides(rows){
   }
   const held=[];
   for(const source of rows){
-   if(!withholdDraft(source,base.stories[source.id],language))continue;
+   if(!activeHolds.has(source.id+":"+language)&&!withholdDraft(source,base.stories[source.id],language))continue;
    held.push(source.id);
    delete base.stories[source.id];
   }

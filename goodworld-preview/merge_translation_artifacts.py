@@ -4,7 +4,7 @@ Never replace current valid entries with stale runner snapshots.
 """
 import json, pathlib, sys, os
 from datetime import datetime, timezone
-from translate_news import OUT, TARGETS, get_public_feed, valid_translation as valid
+from translate_news import OUT, TARGETS, get_public_feed, released_for, valid_translation as valid
 
 def read(path):
     if not path.exists(): return {}
@@ -16,10 +16,10 @@ def read(path):
 def main():
     feed=get_public_feed()
     if not feed: raise RuntimeError("Empty feed, refusing to change archive")
-    originals={s["id"]:s for s in feed}
     for path in sorted(pathlib.Path(sys.argv[1]).glob("*.json")):
         lang=path.stem
         if lang not in TARGETS: continue
+        originals={s["id"]:s for s in released_for(lang,feed)}
         incoming=read(path)
         if incoming.get("language")!=lang: raise ValueError("Language mismatch")
         target=OUT/path.name

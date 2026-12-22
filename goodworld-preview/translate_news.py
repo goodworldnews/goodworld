@@ -59,7 +59,22 @@ def get_public_feed():
         offset+=PAGE_SIZE
         if offset>100000:
             raise RuntimeError("Archive pagination exceeded safety limit")
-    return stories
+    # A missing edition row may be intentional. Never regenerate a held draft.
+    by_id={s["id"]:s for s in stories}
+    for offset in range(0,100001,PAGE_SIZE):
+        endpoint=(url.group(1)+"/rest/v1/goodworld_translation_holds"
+                  "?select=story_id,language&order=story_id.asc,language.asc"
+                  +"&limit="+str(PAGE_SIZE)+"&offset="+str(offset))
+        with urllib.request.urlopen(urllib.request.Request(endpoint,headers=headers),timeout=30) as resp:
+            held=json.load(resp)
+        if not isinstance(held,list):
+            raise RuntimeError("Translation holds unavailable")
+        for entry in held:
+            if entry["story_id"] in by_id:
+                by_id[entry["story_id"]].setdefault("_held",[]).append(entry["language"])
+        if len(held)<PAGE_SIZE:
+            return stories
+    raise RuntimeError("Translation hold pagination limit")
 
 def ensure_translation(language):
     if language in TARGETS_PRIORITY:
@@ -123,8 +138,13 @@ def valid_translation(entry, source):
     ) and entry["body"].strip().casefold()!=source["body"].strip().casefold()
 
 
+def released_for(language,feed):
+    return [s for s in feed if language not in s.get("_held",())]
+
+
 def pending_for_language(language, feed):
     """Read-only preflight: avoid installing a model when nothing needs work."""
+    feed=released_for(language,feed)
     target=OUT/(language+".json")
     try:
         doc=json.loads(target.read_text("utf-8"))
@@ -137,6 +157,7 @@ def pending_for_language(language, feed):
 
 
 def translate_language(language,feed):
+    feed=released_for(language,feed)
     OUT.mkdir(parents=True,exist_ok=True)
     target=OUT/(language+".json")
     if target.is_file():
