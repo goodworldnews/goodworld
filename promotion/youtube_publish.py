@@ -54,7 +54,9 @@ def manifest(out):
     if len(title)>92:
         title=title[:89].rsplit(" ",1)[0]+"…"
     caption=caption.replace("\nPhoto credits: "+source, "") if "full_rights" in m else caption.replace("\n"+m["rights"], "")
-    description=caption.replace("Read more at goodworld.news (link in bio).","Full story and photo credits: "+source+"?utm_source=youtube&utm_medium=social&utm_campaign=daily_news")+"\n\n#Shorts"
+    # Shorts descriptions do not have clickable external links. Keep the
+    # tracked article URL for provenance and give viewers the memorable domain.
+    description="Read ten positive stories every day at goodworld.news.\n\n"+caption.replace("Read more at goodworld.news (link in bio).","Full story and photo credits: "+source+"?utm_source=youtube&utm_medium=social&utm_campaign=daily_news")+"\n\n#Shorts"
     if len(title+" #Shorts")>100 or len(description.encode("utf-8"))>4900:raise ValueError("Metadata too long")
     video=(out/"GoodWorld_Reel.mp4").read_bytes()
     if not 10000<=len(video)<=20000000 or video[4:8]!=b"ftyp":raise ValueError("Invalid shared MP4")
