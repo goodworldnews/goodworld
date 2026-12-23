@@ -115,7 +115,7 @@ def script(c):
     parts.extend(v for _,v in sorted(chosen))
     if len(parts)<3 or sum(len(x.split()) for x in parts)<35:
         raise ValueError("Not enough distinct verified facts for a compelling short")
-    parts.append("Read ten positive stories daily at GoodWorld dot news.")
+    parts.append("More good news at GoodWorld dot news.")
     return parts
 
 def fit(d,text,width,height,large=58,small=32,bold=False):
@@ -132,32 +132,9 @@ def render(c,photo,text,i,total,png):
     d.text((80,170),"goodworld",font=font(62,True),fill="white")
     d.text((80,256),c["story"]["category"].upper(),font=font(27,True),fill="#a9c5b7")
     d.rectangle((80,311,865,315),fill="#777777")
-    closing=i==total-1
-    if closing:
-        # Keep the domain and headline above the player overlays. No photo is
-        # used on the closing card; source attribution remains in the caption.
-        im=Image.new("RGB",(1080,1920),"#123D31")
-        d=ImageDraw.Draw(im)
-        d.text((80,170),"goodworld",font=font(62,True),fill="white")
-        d.rectangle((80,311,865,315),fill="#91C7AC")
-        d.text((80,365),"GOOD NEWS EVERY DAY",font=font(42,True),fill="#C1E8CC")
-        canvas=Image.new("RGB",(1080,900),"#123D31")
-        cd=ImageDraw.Draw(canvas)
-        for label,y,size,color in [
-            ("The world is better",95,56,"white"),
-            ("than you think.",166,56,"white"),
-            ("10 positive stories",320,44,"#C1E8CC"),
-            ("every day",380,44,"#C1E8CC"),
-            ("goodworld.news",540,70,"white"),
-        ]:
-            f=font(size,True)
-            if cd.textlength(label,font=f)>785:raise ValueError("Closing card text outside safe area")
-            cd.text((80,y),label,font=f,fill=color)
-        cd.rectangle((80,510,865,514),fill="#91C7AC")
-        canvas.save(png.with_name(png.stem+"-photo.png"))
-        im.save(png)
-        return
     display=text.replace("GoodWorld dot news","goodworld.news")
+    if i==total-1 and display=="More good news at goodworld.news.":
+        display=display[:-1]
     f,ls,step=fit(d,display,785,252,58 if i==0 else 52,30,True)
     y=342
     for line in ls:d.text((80,y),line,font=f,fill="white");y+=step
@@ -178,7 +155,7 @@ def smooth_photo_frame(photo,frame_index):
     y=(h-h/z)/2
     return photo.resize((w,h),Image.Resampling.BICUBIC,box=(x,y,w-x,h-y))
 
-def encode_scene(png,wav,clip,seconds,frame_offset,static=False):
+def encode_scene(png,wav,clip,seconds,frame_offset):
     with Image.open(png.with_name(png.stem+"-photo.png")) as source:
         photo=source.convert("RGB")
     if photo.size!=(1080,900):raise ValueError("Invalid photo layer")
@@ -187,7 +164,7 @@ def encode_scene(png,wav,clip,seconds,frame_offset,static=False):
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as process:
         try:
             for n in range(count):
-                process.stdin.write(photo.tobytes() if static else smooth_photo_frame(photo,frame_offset+n).tobytes())
+                process.stdin.write(smooth_photo_frame(photo,frame_offset+n).tobytes())
         finally:
             process.stdin.close()
         if process.wait()!=0:raise RuntimeError("Smooth scene encoding failed")
@@ -265,11 +242,11 @@ def build(c,out,pipeline=None):
     clips=[];duration=0;frame_offset=0
     for i,(part,wav,seconds) in enumerate(scenes):
         png=out/f"{i:02}.png";clip=out/f"{i:02}.mp4"
-        if i==len(scenes)-1:
-            seconds=max(seconds,3.0,20.1-duration)
+        if i==len(scenes)-1 and duration+seconds<20:
+            seconds=20.1-duration
         duration+=seconds
         render(c,photo,part,i,len(scenes),png)
-        frame_offset+=encode_scene(png,wav,clip,seconds,frame_offset,static=i==len(scenes)-1)
+        frame_offset+=encode_scene(png,wav,clip,seconds,frame_offset)
         clips.append(clip.name)
     if not 20<=duration<=40:raise ValueError("Rendered duration outside 20–40 seconds")
     concat=out/"concat.txt";concat.write_text("".join(f"file '{p}'\n" for p in clips),encoding="utf-8")
