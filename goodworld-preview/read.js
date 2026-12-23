@@ -157,8 +157,26 @@
    if(result.error){alert("Could not save like.");return}
    article.liked_by_me=!liked;article.likes_total=Math.max(0,Number(article.likes_total||0)+(liked?-1:1));render();
   });
+  const shareTarget=method=>{
+   const url=new URL("/news/"+encodeURIComponent(article.slug)+".html",location.origin);
+   url.searchParams.set("lang",selected);
+   url.searchParams.set("utm_source",method);
+   url.searchParams.set("utm_medium","share");
+   url.searchParams.set("utm_campaign","reader_share");
+   return url.href;
+  };
+  const actions=out.querySelector(".reader-actions");
+  for(const [method,label] of [["whatsapp","WhatsApp"],["telegram","Telegram"]]){
+   const url=shareTarget(method);
+   const link=document.createElement("a");
+   link.className="reader-action";link.style.textDecoration="none";
+   link.textContent=label;link.target="_blank";link.rel="noopener noreferrer";
+   link.href=method==="whatsapp"?"https://wa.me/?text="+encodeURIComponent(title+"\n"+url):"https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(title);
+   link.addEventListener("click",()=>window.GWAnalytics?.track("share",{method,content_type:"article",content_id:article.slug,language:selected}));
+   actions?.append(link);
+  }
   out.querySelector("#readerShare")?.addEventListener("click",async()=>{
-   const url=location.origin+"/news/"+encodeURIComponent(article.slug)+".html";
+   const url=shareTarget("goodworld");
    try{if(navigator.share)await navigator.share({title:article.title,url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert("Story link copied");}else prompt("Copy story link",url)}
    catch(e){if(e.name!=="AbortError")console.warn(e)}
   });
