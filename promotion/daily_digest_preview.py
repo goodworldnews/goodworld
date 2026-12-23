@@ -3,8 +3,8 @@
 import argparse, datetime as dt, json, re, subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
-from bluesky_publish import SITE, TZ, request
-from promotion_prepare import verified_live_edition
+from bluesky_publish import SITE, TZ, ORDER, request, stories_from_feed
+from xml.etree import ElementTree as ET
 from reels_publish import ArticlePage, candidate, photo_of, font, fit, similar
 from reel_preview import voice_pipeline, narrate
 
@@ -80,8 +80,21 @@ def slide(path,day,index=None,s=None,narration="",c=None):
         d.text((56,673),"Read the full story at goodworld.news",font=font(21,True),fill=MINT)
     im.save(path)
 
+def verified_digest_edition(day):
+    # The multilingual sitemap has grown beyond the legacy 12 MB cap.
+    # Keep a hard bound and check all ten canonical article URLs.
+    stories=stories_from_feed(request(SITE+"/feed.xml",limit=4_000_000)[0],day)
+    if len(stories)!=10 or {s["category"] for s in stories}!=set(ORDER):
+        raise ValueError("Current live edition incomplete")
+    sitemap=ET.fromstring(request(SITE+"/sitemap.xml",limit=52_428_800)[0])
+    urls={x.text for x in sitemap.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
+    if any(s["url"] not in urls for s in stories):
+        raise ValueError("Current edition missing from live sitemap")
+    print("Verified ten canonical digest articles",flush=True)
+    return stories
+
 def build(day,out):
-    stories=verified_live_edition(day)
+    stories=verified_digest_edition(day)
     out.mkdir(parents=True,exist_ok=True)
     pipeline=voice_pipeline()
     intro="Welcome to GoodWorld. Here are ten positive stories from around the world, in today's edition."
@@ -89,7 +102,10 @@ def build(day,out):
     scenes=[(0,None,intro,None)]
     for i,s in enumerate(stories,1):
         narration=story_content(s)
-        c=candidate(s)
+        try:
+            c=candidate(s)
+        except (ValueError,RuntimeError,OSError):
+            c=None
         scenes.append((i,s,narration,c))
     scenes.append((11,None,outro,None))
     clips=[];total=0
