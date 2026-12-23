@@ -189,3 +189,18 @@ a:hover{color:#174B88}
 .article-byline{font-size:13px;line-height:1.55;color:#555;margin:12px 0 20px}.article-byline a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 
 .editorial-contact{overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate}
+
+/* Quiet article end matter */
+.article-clean{display:flex;flex-direction:column;min-width:0}
+/* Keep the original semantic figure and complete visible attribution. The
+   caption is a flex item after the article and source; the image stays inline. */
+.article-clean>.article-hero{display:contents}
+.article-clean>.article-hero>img{margin:0}
+.article-clean>.article-hero>.article-photo-note{font-size:11px;line-height:1.45;color:#666;margin:7px 0 0}
+.article-clean>.article-hero>figcaption{order:1;font-size:11px;line-height:1.55;color:#555;margin:0 0 26px;padding:0;overflow-wrap:anywhere}
+.article-clean>.article-hero>figcaption a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.article-end-meta{margin-top:42px;border-top:1px solid #ddd;padding-top:12px;color:#666;font-size:12px;line-height:1.6}
+.article-end-meta .article-byline{margin:0 0 10px;font-size:12px;color:inherit}
+.article-end-meta .story-navigation{border:0;padding:0}
+.article-end-meta .language-versions{font-size:12px;line-height:1.7;color:inherit;overflow-wrap:anywhere}
+.article-end-meta .language-versions a{color:inherit;text-decoration-color:#aaa;text-underline-offset:2px}
