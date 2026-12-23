@@ -1,0 +1,35 @@
+name: GoodWorld name and place model comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/goodworld-entity-benchmark.yml']
+permissions:
+  contents: read
+concurrency:
+  group: goodworld-entity-benchmark
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      max-parallel: 3
+      fail-fast: false
+      matrix:
+        model: [qwen3-4b, qwen3-8b, qwen35-9b]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - run: python qa/entity_benchmark.py --test
+      - run: |
+          python -m pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu 'llama-cpp-python==0.3.38'
+      - name: Classify matching clean and altered translations
+        env:
+          OMP_NUM_THREADS: 4
+        run: python qa/entity_benchmark.py '${{ matrix.model }}'
