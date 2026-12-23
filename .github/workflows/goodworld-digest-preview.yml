@@ -29,22 +29,6 @@ jobs:
           python3 -m venv .venv
           .venv/bin/python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           .venv/bin/python -m pip install kokoro==0.9.4 soundfile==0.13.1 Pillow==12.1.1
-      - name: Validate and render private closing card
-        run: |
-          PYTHONPATH=promotion .venv/bin/python - <<'PY'
-          from pathlib import Path
-          from PIL import Image
-          from reels_publish import render
-          out=Path("short-cta-preview")
-          out.mkdir(exist_ok=True)
-          png=out/"closing.png"
-          render({"story":{"category":"Happy Endings"}},Image.new("RGB",(1080,900)),"Read ten positive stories daily at GoodWorld dot news.",3,4,png)
-          im=Image.open(png).convert("RGB")
-          layer=Image.open(out/"closing-photo.png").convert("RGB")
-          assert im.size==(1080,1920) and layer.size==(1080,900)
-          im.paste(layer,(0,620))
-          im.save(out/"GoodWorld-Short-closing.png")
-          PY
       - name: Render previous complete live edition without publishing
         run: .venv/bin/python promotion/daily_digest_preview.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -52,7 +36,6 @@ jobs:
         with:
           name: GoodWorld-private-digest-preview
           path: |
-            short-cta-preview/GoodWorld-Short-closing.png
             daily-digest-preview/GoodWorld_Daily_Digest.mp4
             daily-digest-preview/manifest.json
             daily-digest-preview/description.txt
