@@ -79,15 +79,21 @@ def mixed_prose(language, source, value):
     return False
 
 
+def decimal_digits(text):
+    """Keep punctuation and normalize decimal scripts, including Bengali dates."""
+    return "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in text)
+
+
 def checked_output(language, source, value):
     result = validate(language, source, value)
     if english_passage(source, result) or mixed_prose(language, source, result):
         raise TranslationValidationError("Copied English passage")
     # Years in a machine draft must have a basis in the same source field.
-    years = set(_YEAR.findall(_URL.sub(" ", result)))
+    years = set(_YEAR.findall(decimal_digits(_URL.sub(" ", result))))
     if years:
-        normalized = re.sub(r"(?<=\d)[,\u00a0\u202f ](?=\d{3}\b)", "", _URL.sub(" ", source))
-        if years - set(_YEAR.findall(normalized)) - set(_YEAR.findall(source)):
+        original = decimal_digits(_URL.sub(" ", source))
+        normalized = re.sub(r"(?<=\d)[,\u00a0\u202f ](?=\d{3}\b)", "", original)
+        if years - set(_YEAR.findall(normalized)) - set(_YEAR.findall(original)):
             raise TranslationValidationError("Unexpected year in translation")
     return result
 
@@ -110,7 +116,7 @@ _SENTENCE = re.compile(r"(?:[.!?。！？।؟]+(?:\s+|$)|\n+)")
 def numeric_values(s, english=False):
     """Compare digit scripts and localized grouping. Preserve repeated quantities."""
     s = unicodedata.normalize("NFKC", _URL.sub(" ", s))
-    s = "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in s)
+    s = decimal_digits(s)
     s = s.replace("٫", ".").replace("٬", ",")
     result = Counter()
     for v in _NUMERIC.findall(s):
@@ -129,11 +135,31 @@ def duplicate_sentence(s):
     return any(n > 1 for n in counts.values())
 
 
+_BOUNDARY = re.compile(r"(?:[.!?]+[»”’\"')]*\s+|[。！？։؟۔।]+[」』»”’\"')]*\s*)")
+
+
+def possible_omission(source, value):
+    """Prompt a bounded retry for shortened paragraphs, never approve on counts."""
+    original = [line.strip() for line in source.splitlines() if line.strip()]
+    output = [line.strip() for line in value.splitlines() if line.strip()]
+    if len(output) < len(original):
+        return True
+    if len(output) != len(original):
+        return False
+    for src, dst in zip(original, output):
+        if len(src) < 70 or len(dst) >= .92 * len(src) or _URL.search(src):
+            continue
+        sentences = list(retry_segments(src))
+        if len(sentences) >= 2 and len([t for t in _BOUNDARY.split(dst) if t.strip()]) < len(sentences):
+            return True
+    return False
+
+
 def suspect(source, value):
     """Heuristic to attempt a narrower draft, never an editorial decision."""
     if numeric_values(source, english=True) - numeric_values(value):
         return True
-    return duplicate_sentence(value) and not duplicate_sentence(source)
+    return possible_omission(source, value) or (duplicate_sentence(value) and not duplicate_sentence(source))
 
 
 def translate_field(language, model, source):

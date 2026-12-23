@@ -12,6 +12,24 @@ class TestEdition(unittest.TestCase):
         self.left = "El equipo siguió de cerca a las aves jóvenes en un bosque protegido."
         self.right = "En septiembre, observadores independientes confirmaron que todas habían sobrevivido."
 
+    def test_wrong_localized_year_rejected(self):
+        with self.assertRaises(ed.TranslationValidationError):
+            ed.checked_output("bn", "November 1, 2026", "১ নভেম্বর, ২০১২")
+        for language, value in [("bn","১ নভেম্বর, ২০২৬"),("ar","١ نوفمبر ٢٠٢٦")]:
+            self.assertEqual(ed.checked_output(language, "November 1, 2026", value), value)
+
+    def test_missing_sentence_recovered_within_paragraph(self):
+        model = Mock()
+        model.translate.side_effect = {self.source:self.right,self.one:self.left,self.two:self.right}.__getitem__
+        text = self.one+"\n\n"+self.source
+        self.assertEqual(ed.translate_field("es",model,text),self.left+"\n\n"+self.left+" "+self.right)
+
+    def test_omission_retry_keeps_clean_candidate(self):
+        self.assertFalse(ed.possible_omission(self.source,"森で鳥を観察した。全羽の生存を確認した。"))
+        self.assertFalse(ed.possible_omission(self.source,"পাখি দেখা হয়েছে। সব বেঁচে ছিল।"))
+        self.assertTrue(ed.possible_omission(self.source,self.right))
+        self.assertFalse(ed.possible_omission("The U.S. team measured a 6.23 percent increase in the number of birds this year.",self.right))
+
     def test_partial_copy_detected(self):
         self.assertTrue(ed.english_passage(self.source, self.left+" "+self.two))
         self.assertTrue(ed.english_passage(self.source, "Переклад. "+self.one.upper()+" Зміна."))
