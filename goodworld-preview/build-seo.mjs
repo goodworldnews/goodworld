@@ -248,7 +248,7 @@ function articleHtml(s,other){
       '<meta property="og:image:alt" content="'+esc(s.image_alt_text)+'">':'')+
     '<meta name="twitter:card" content="'+(socialPhoto?'summary_large_image':'summary')+'">'+
     '<link rel="icon" type="image/svg+xml" href="/favicon-globe.svg">'+
-    '<link rel="stylesheet" href="/article.css">'+'<link rel="stylesheet" href="/article-actions.css?v=20261118-2">'+
+    '<link rel="stylesheet" href="/article.css?v=article-end-meta-20261224">'+'<link rel="stylesheet" href="/article-actions.css?v=20261118-2">'+
     '<link rel="stylesheet" href="/analytics.css">'+
     '<script src="/analytics.js" defer></script>'+
     '<script type="application/ld+json">'+safeLd+'</script></head><body>'+
@@ -256,11 +256,11 @@ function articleHtml(s,other){
     '<a class="head-link" href="/stories/">All stories ↗</a></header>'+
     '<main class="article-wrap"><p class="eyebrow">'+(TOPICS[s.category]?'<a href="'+topicPath("en",s.category)+'">'+esc(s.category)+'</a>':esc(s.category))+
     ' <span class="dot">·</span><time datetime="'+esc(pub)+'">'+esc(formatDate(s.published_at))+'</time></p>'+
-    '<article class="article"><h1>'+esc(s.title)+'</h1>'+
-    '<p class="article-byline"><a href="/about.html" rel="author">GoodWorld Editorial</a> · <a href="/editorial-policy.html">Editorial summary</a> · <a href="/contact.html">Corrections</a></p>'+
+    '<article class="article article-clean"><h1>'+esc(s.title)+'</h1>'+
     '<p class="intro">'+esc(s.summary)+'</p>'+
-    (photo?'<figure class="article-hero"><img '+photoAttrs(s.image_url)+' alt="'+esc(s.image_alt_text)+'" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">'+
-     '<figcaption>'+(s.image_kind==="illustration"?(/^AI-generated /i.test(s.image_alt_text||'')?'AI-generated editorial illustration, not a photograph of the reported event. ':'Editorial illustration, not a photograph of the reported event. '):s.image_kind==="representative"?
+    (photo?'<figure class="article-hero"><img '+photoAttrs(s.image_url)+' alt="'+esc(s.image_alt_text)+'" aria-describedby="article-photo-credit" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">'+
+     (s.image_kind==="illustration"?'<span class="article-photo-note">'+(/^AI-generated /i.test(s.image_alt_text||'')?'AI-generated editorial illustration':'Editorial illustration')+'</span>':s.image_kind==="representative"?'<span class="article-photo-note">Representative photo, not the reported event</span>':'')+
+     '<figcaption id="article-photo-credit">'+(s.image_kind==="illustration"?(/^AI-generated /i.test(s.image_alt_text||'')?'AI-generated editorial illustration, not a photograph of the reported event. ':'Editorial illustration, not a photograph of the reported event. '):s.image_kind==="representative"?
       'Representative photo, not a photograph of the reported event. ':'Official source photo. ')+
      '<a href="'+esc(s.image_credit_url)+
      '" target="_blank" rel="noopener noreferrer">'+(s.image_kind==="illustration"?"Credit: ":"Photo: ")+esc(s.image_credit)+'</a>'+
@@ -273,9 +273,12 @@ function articleHtml(s,other){
     '<p>This is a GoodWorld editorial summary based on reporting by <strong>'+esc(s.source_name)+
     '</strong>. Follow the original reporting for additional details and context.</p>'+
     '<a href="'+esc(s.source_url)+'" target="_blank" rel="noopener noreferrer">Read original reporting ↗</a>'+
-    '</div></article>'+languageLinks(s.slug,languages,"en")+'<script src="/article-engagement.js?v=20261118-2" defer></script><nav class="story-navigation" aria-label="More positive news">'+
+    '</div></article><script src="/article-engagement.js?v=20261118-2" defer></script><nav class="story-navigation" aria-label="More positive news">'+
     '<h2>More good news</h2><div class="related">'+related+'</div></nav>'+
-    gwDigestNav()+'<p class="bottom-home"><a href="/stories/">← Browse more positive stories</a></p></main>'+
+    gwDigestNav()+'<p class="bottom-home"><a href="/stories/">← Browse more positive stories</a></p>'+
+    '<div class="article-end-meta">'+
+    '<p class="article-byline"><a href="/about.html" rel="author">GoodWorld Editorial</a> · <a href="/editorial-policy.html">Editorial policy</a> · <a href="/contact.html">Corrections</a></p>'+
+    languageLinks(s.slug,languages,"en")+'</div></main>'+
     '<footer class="site-footer">GoodWorld · Real positive news, free for everyone. · <a href="/">Live news</a> · <a href="/privacy.html">Privacy &amp; analytics</a></footer>'+
     '</body></html>\n';
 }
