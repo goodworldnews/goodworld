@@ -2371,11 +2371,11 @@
       ]
     }
   },
-  "checked_at": "2026-12-23T10:41:08.088993+00:00",
+  "checked_at": "2026-12-23T10:58:00.977819+00:00",
   "published_stories": 314,
   "target_languages": 48,
-  "technically_complete_languages": 26,
-  "missing_or_stale_translations": 132,
+  "technically_complete_languages": 31,
+  "missing_or_stale_translations": 43,
   "quality_notice": "Machine-translated content; this audit does not certify native-language editorial quality.",
   "languages": {
     "zh": {
@@ -2683,84 +2683,84 @@
       "complete": true
     },
     "hr": {
-      "translated": 304,
-      "missing": 10,
+      "translated": 313,
+      "missing": 1,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
       "complete": false
     },
     "mt": {
-      "translated": 304,
-      "missing": 10,
+      "translated": 314,
+      "missing": 0,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": false
+      "complete": true
     },
     "be": {
-      "translated": 304,
-      "missing": 10,
+      "translated": 314,
+      "missing": 0,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": false
+      "complete": true
     },
     "bs": {
-      "translated": 304,
-      "missing": 10,
+      "translated": 313,
+      "missing": 1,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
       "complete": false
     },
     "is": {
-      "translated": 304,
-      "missing": 10,
+      "translated": 313,
+      "missing": 1,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
       "complete": false
     },
     "mk": {
-      "translated": 304,
-      "missing": 10,
+      "translated": 314,
+      "missing": 0,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": false
+      "complete": true
     },
     "sr": {
-      "translated": 304,
-      "missing": 10,
+      "translated": 314,
+      "missing": 0,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": false
+      "complete": true
     },
     "ka": {
-      "translated": 304,
-      "missing": 10,
+      "translated": 311,
+      "missing": 3,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
       "complete": false
     },
     "hy": {
-      "translated": 304,
-      "missing": 10,
+      "translated": 309,
+      "missing": 5,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
       "complete": false
     },
     "cnr": {
-      "translated": 304,
-      "missing": 10,
+      "translated": 314,
+      "missing": 0,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": false
+      "complete": true
     }
   }
 }
