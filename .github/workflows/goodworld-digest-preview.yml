@@ -1,0 +1,60 @@
+name: GoodWorld digest preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/goodworld-digest-preview.yml', 'promotion/daily_digest_preview.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: goodworld-digest-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate source and install existing offline voice stack
+        run: |
+          python3 -m py_compile promotion/daily_digest_preview.py promotion/reels_publish.py promotion/youtube_publish.py
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg fonts-dejavu-core
+          python3 -m venv .venv
+          .venv/bin/python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          .venv/bin/python -m pip install kokoro==0.9.4 soundfile==0.13.1 Pillow==12.1.1
+      - name: Validate and render private closing card
+        run: |
+          PYTHONPATH=promotion .venv/bin/python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          from reels_publish import render
+          out=Path("short-cta-preview")
+          out.mkdir(exist_ok=True)
+          png=out/"closing.png"
+          render({"story":{"category":"Happy Endings"}},Image.new("RGB",(1080,900)),"Read ten positive stories daily at GoodWorld dot news.",3,4,png)
+          im=Image.open(png).convert("RGB")
+          layer=Image.open(out/"closing-photo.png").convert("RGB")
+          assert im.size==(1080,1920) and layer.size==(1080,900)
+          im.paste(layer,(0,620))
+          im.save(out/"GoodWorld-Short-closing.png")
+          PY
+      - name: Render previous complete live edition without publishing
+        run: .venv/bin/python promotion/daily_digest_preview.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: GoodWorld-private-digest-preview
+          path: |
+            short-cta-preview/GoodWorld-Short-closing.png
+            daily-digest-preview/GoodWorld_Daily_Digest.mp4
+            daily-digest-preview/manifest.json
+            daily-digest-preview/description.txt
+          if-no-files-found: warn
+          retention-days: 7
