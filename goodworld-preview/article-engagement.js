@@ -19,13 +19,30 @@ if(result.error)throw result.error;
 story.liked_by_me=!wasLiked;story.likes_total=Math.max(0,Number(story.likes_total||0)+(wasLiked?-1:1));update();window.GWAnalytics?.track(wasLiked?"unlike_story":"like_story",{content_type:"article",content_id:slug,language:document.documentElement.lang||"en"})
 }catch(e){console.warn("GoodWorld like failed",e);alert("Unable to save your like right now.")}finally{busy=false}});
 // Share the permanent canonical URL, never auth tokens or a visitor's query.
-share.addEventListener("click",async()=>{
+function shareURL(method){
  const canonical=document.querySelector('link[rel="canonical"]')?.href||location.origin+location.pathname;
  const url=new URL(canonical,location.origin);
  url.search="";url.hash="";
- url.searchParams.set("utm_source","goodworld");
+ url.searchParams.set("utm_source",method);
  url.searchParams.set("utm_medium","share");
  url.searchParams.set("utm_campaign","reader_share");
+ return url;
+}
+for(const [method,label] of [["whatsapp","WhatsApp"],["telegram","Telegram"]]){
+ const url=shareURL(method);
+ const title=document.querySelector("h1")?.textContent?.trim()||document.title;
+ const link=document.createElement("a");
+ link.className="reader-action";
+ link.textContent=label;
+ link.style.textDecoration="none";
+ link.target="_blank";
+ link.rel="noopener noreferrer";
+ link.href=method==="whatsapp"?"https://wa.me/?text="+encodeURIComponent(title+"\n"+url.href):"https://t.me/share/url?url="+encodeURIComponent(url.href)+"&text="+encodeURIComponent(title);
+ link.addEventListener("click",()=>window.GWAnalytics?.track("share",{method,content_type:"article",content_id:slug,language:document.documentElement.lang||"en"}));
+ root.append(link);
+}
+share.addEventListener("click",async()=>{
+ const url=shareURL("goodworld");
  let method="dialog";
  try{
   if(navigator.share){await navigator.share({title:document.title,url:url.href});method="native"}
