@@ -72,7 +72,9 @@ def candidate(story):
     if not 15<=len(summary.split())<=85 or not title:return None
     if len(title)>165 or len(credit)+len(rights)>800:return None
     representative=bool(re.search(r"representative|illustrative",credit,re.I))
-    priority={"Happy Endings":12,"Animal Rescues":11,"Human Kindness":11,"Medical Miracles":10,"Nature Returns":9,"Breakthroughs for Good":8,"Incredible Achievements":7,"Technology for Good":6,"AI for Good":6,"Lucky Breaks":7}
+    # Small observed 66-video cohort: favor reunions, animal rescues and recovery of wildlife.
+    # Keep real-photo and publication-date priority, and all categories eligible.
+    priority={"Happy Endings":14,"Animal Rescues":14,"Human Kindness":11,"Medical Miracles":10,"Nature Returns":12,"Breakthroughs for Good":8,"Incredible Achievements":9,"Technology for Good":6,"AI for Good":6,"Lucky Breaks":10}
     # Prefer strong human/animal stories and an actual event photo when available.
     score=priority.get(story["category"],5)+(0 if representative else 5)
     score+=2 if re.search(r"\b(?:[1-9]\d+|million|first|record|years)\b",title,re.I) else 0
