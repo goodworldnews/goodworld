@@ -1092,6 +1092,18 @@ async function main(){
   await fs.writeFile(path.join(OUT,"seo-coverage.json"),JSON.stringify(coverage,null,2)+"\n","utf8");
   console.log("GoodWorld SEO coverage: "+JSON.stringify(coverage));
   await fs.writeFile(path.join(OUT,"sitemap.xml"),sitemap,"utf8");
+  // Small dedicated English sitemap: separate search-console visibility for the
+  // primary edition, while retaining the complete multilingual sitemap and hreflang.
+  const primaryUrls=[...new Set([SITE+"/",SITE+"/stories/",...stories.map(seoUrl),...topics.paths.filter(x=>/^\/categories\//.test(x.path)).map(x=>SITE+x.path),...periodPaths.filter(x=>/^\/stories\//.test(x.path)).map(x=>SITE+x.path)])].filter(url=>sitemapSet.has(url));
+  const primaryDates=new Map(stories.map(s=>[seoUrl(s),dateOnly(s.published_at)]));
+  const primarySitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+primaryUrls.map(url=>'<url><loc>'+esc(url)+'</loc>'+(primaryDates.has(url)?'<lastmod>'+primaryDates.get(url)+'</lastmod>':'')+'</url>').join("\n")+'\n</urlset>\n';
+  if(!stories.every(s=>primaryUrls.includes(seoUrl(s))))throw Error("English sitemap missing an editorial story");
+  await fs.writeFile(path.join(OUT,"sitemap-en.xml"),primarySitemap,"utf8");
+  const robotsFile=path.join(OUT,"robots.txt");
+  const robots=await fs.readFile(robotsFile,"utf8");
+  const directive="Sitemap: "+SITE+"/sitemap-en.xml";
+  if(!robots.includes(directive))await fs.writeFile(robotsFile,robots.trimEnd()+"\n"+directive+"\n","utf8");
+  console.log("GoodWorld primary English sitemap URLs: "+primaryUrls.length);
   await fs.writeFile(path.join(OUT,"news-sitemap.xml"),googleNewsSitemapXml(stories),"utf8");
   await fs.writeFile(path.join(OUT,"feed.xml"),buildRssFeed(visibleRows),"utf8");
   await writeRssReader(visibleRows);
