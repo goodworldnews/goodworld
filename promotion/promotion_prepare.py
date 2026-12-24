@@ -28,7 +28,7 @@ def verified_live_edition(day, raw=None):
     stories=stories_from_feed(raw,day)
     if len(stories)!=10 or {s["category"] for s in stories}!=set(ORDER):
         raise ValueError("Current live edition incomplete")
-    sitemap=ET.fromstring(request(SITE+"/sitemap.xml",limit=12000000)[0])
+    sitemap=ET.fromstring(request(SITE+"/sitemap.xml",limit=52_428_800)[0])
     urls={x.text for x in sitemap.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
     if any(s["url"] not in urls for s in stories):
         raise ValueError("Current edition missing from live sitemap")
