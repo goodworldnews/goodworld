@@ -22,3 +22,15 @@
 .article .source-block a,.article-wrap .bottom-home a,.article-wrap .story-navigation a{color:#292929!important;text-decoration-color:#aaa;text-underline-offset:4px}
 .article .source-block{background:#fff;border:0;border-top:1px solid #e5e5e3;padding:24px 0;border-radius:0}
 @media(max-width:480px){.article .reader-actions{gap:9px}.article .reader-action{padding:11px 16px}}
+
+/* Direct share links: compact brand marks, generous touch targets. */
+.reader-social-links{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.reader-social-links .reader-social-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 46px;width:46px;height:46px;min-width:44px;min-height:44px;padding:0;border:1px solid #d7d7d4;border-radius:50%;background:#fff;text-decoration:none!important;box-shadow:none;transition:background .15s,border-color .15s}
+.reader-social-icon svg{display:block;width:21px;height:21px;fill:currentColor;stroke:none;pointer-events:none}
+.reader-social-links .reader-social-icon[data-network="whatsapp"]{color:#168b50}
+.reader-social-links .reader-social-icon[data-network="telegram"]{color:#229ed9}
+.reader-social-links .reader-social-icon[data-network="facebook"]{color:#1877f2}
+.reader-social-links .reader-social-icon[data-network="x"]{color:#141414}
+.reader-social-links .reader-social-icon:hover{background:#f5f5f5;border-color:#aaa}
+.reader-social-links .reader-social-icon:focus-visible{outline:2px solid #555;outline-offset:3px}
+@media(max-width:480px){.reader-social-links{gap:7px}.reader-social-links .reader-social-icon{flex-basis:44px;width:44px;height:44px}}
