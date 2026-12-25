@@ -11,7 +11,7 @@ function metric(label,value,sub){let e=node("div",null,"metric");e.append(node("
 function ownerKpi(id,label,value,sub,cls){
  const e=metric(label,value,sub);e.id="owner-kpi-"+id;
  if(cls)e.classList.add(cls);
- const old=$(e.id);if(old)old.replaceWith(e);else $("metrics").append(e);
+ const old=$(e.id);if(old)old.replaceWith(e);else (["google","social","youtube","cloudflare"].includes(id)?$("growthMetrics"):["published","reserve","newsletter","donations"].includes(id)?$("ownerOperations"):$("metrics")).append(e);
  return e;
 }
 function freshStamp(stamp,hours){
@@ -21,18 +21,35 @@ function freshStamp(stamp,hours){
 function kpiStamp(stamp,hours,source){
  return source+" · "+date(stamp)+(freshStamp(stamp,hours)?"":" · устарело");
 }
-function finishGrowthOverview(){for(const id of ["month","today","live","google","social","youtube","donations"]){const card=$("owner-kpi-"+id);if(!card)continue;const sub=card.querySelector("small:last-of-type");if(sub&&(sub.textContent.includes("загрузка")||sub.textContent==="GA4 · UTM social"||sub.textContent==="Видео за 30 дней")){sub.textContent="Отчёт недоступен или ещё не получен";card.classList.add("warn")}}}
+function finishGrowthOverview(){for(const id of ["month","today","yesterday","weekavg","live","google","social","youtube","donations"]){const card=$("owner-kpi-"+id);if(!card)continue;const sub=card.querySelector("small:last-of-type");if(sub&&(sub.textContent.includes("загрузка")||sub.textContent==="GA4 · UTM social"||sub.textContent==="Видео за 30 дней")){sub.textContent="Отчёт недоступен или ещё не получен";card.classList.add("warn")}}}
 function growthOverview(){
- const root=$("metrics");root.replaceChildren();
- ownerKpi("month","Читатели · 30 дней","—","GA4 · загрузка");
- ownerKpi("today","Читатели сегодня","—","GA4 · загрузка");
- ownerKpi("live","Активны · 30 минут","—","GA4 · загрузка");
- ownerKpi("google","Клики из Google","—","Search Console · загрузка");
- ownerKpi("social","Сессии из соцсетей · 30 д.","—","GA4 · UTM social");
- ownerKpi("youtube","Просмотры Shorts","—","Видео за 30 дней");
- ownerKpi("donations","Пожертвования","—","PayPal · загрузка");
- const cf=ownerKpi("cloudflare","Cloudflare · визиты за 30 д.","—","Загрузка отчёта");
- const a=node("a","Открыть аналитику");a.href="https://dash.cloudflare.com/";a.target="_blank";a.rel="noopener noreferrer";cf.append(a);
+ for(const id of ["metrics","ownerOperations","growthMetrics"])$(id).replaceChildren();
+ for(const [id,label,sub] of [["today","Посетители сегодня","GA4 · загрузка"],["yesterday","Посетители вчера","GA4 · загрузка"],["weekavg","В среднем / день · 7 д.","GA4 · загрузка"],["month","Посетители · 30 дней","GA4 · загрузка"],["live","Активны · 30 минут","GA4 · загрузка"],["published","Опубликовано сегодня","Редакция · загрузка"],["reserve","Готовый резерв","Редакция · загрузка"],["newsletter","Подписчики рассылки","Активные · загрузка"],["donations","Пожертвования","PayPal · загрузка"],["google","Клики из Google","Search Console · загрузка"],["social","Сессии из соцсетей · 30 д.","GA4 · UTM social"],["youtube","Просмотры Shorts","Видео за 30 дней"],["cloudflare","Cloudflare · визиты за 30 д.","Загрузка отчёта"]])ownerKpi(id,label,"—",sub);
+ $("ownerDailyChart").replaceChildren(node("p","Загрузка…","muted"));$("ownerGoalValue").textContent="—";$("ownerGoalBar").replaceChildren();$("audienceStamp").textContent="GA4 · загрузка";
+}
+function selectOwnerTab(id){
+ const panels=[...document.querySelectorAll("[data-owner-panel]")];if(!panels.some(p=>p.dataset.ownerPanel===id))return;
+ for(const p of panels)p.hidden=p.dataset.ownerPanel!==id;
+ for(const btn of document.querySelectorAll("[data-owner-tab]"))btn.setAttribute("aria-pressed",String(btn.dataset.ownerTab===id));
+}
+function initOwnerTabs(){for(const btn of document.querySelectorAll("[data-owner-tab]"))btn.addEventListener("click",()=>selectOwnerTab(btn.dataset.ownerTab));}
+function gaCalendarDays(rows,today,days){
+ const byDate=new Map((rows||[]).filter(r=>typeof r.date==="string"&&Number.isFinite(r.users)&&r.users>=0).map(r=>[r.date,r.users]));
+ return Array.from({length:days},(_,i)=>{const key=new Date(Date.parse(today+"T12:00:00Z")-(days-1-i)*86400000).toISOString().slice(0,10);return {key,users:byDate.has(key)?byDate.get(key):null};});
+}
+function renderOwnerAudience(m,stamp,stale){
+ const today=ownerDay(),dayStamp=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Vienna",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(stamp));
+ const rows=gaCalendarDays(m.daily,today,14),last=rows[rows.length-1],prev=rows[rows.length-2],before=rows[rows.length-3];
+ if(last.users==null&&dayStamp===today&&Number.isFinite(m.today?.users))last.users=m.today.users;
+ const days=rows.slice(-8,-1),avg=days.every(x=>x.users!=null)?Math.round(days.reduce((n,x)=>n+x.users,0)/7):null;
+ const change=prev.users!=null&&before.users>0?((prev.users/before.users-1)*100).toLocaleString("ru-RU",{maximumFractionDigits:1,signDisplay:"exceptZero"})+"% к предыдущему дню":"Последний полный день";
+ ownerKpi("today","Посетители сегодня",fmt(last.users),last.users==null?"Отчёт ещё не получен":"Неполный день · "+date(stamp),stale?"warn":"");
+ ownerKpi("yesterday","Посетители вчера",fmt(prev.users),change,stale?"warn":"");
+ ownerKpi("weekavg","В среднем / день · 7 д.",fmt(avg),"7 завершённых дней",stale?"warn":"");
+ $("audienceStamp").textContent=kpiStamp(stamp,.25,"GA4");
+ const chart=$("ownerDailyChart");chart.replaceChildren();const peak=Math.max(1,...rows.map(x=>x.users??0));
+ for(const x of rows){const c=node("div",null,"barcol"),b=node("div",null,"bar");if(x.key===today)b.classList.add("partial");if(x.users==null)b.classList.add("missing");b.style.height=(x.users==null?2:Math.max(2,x.users/peak*99))+"px";c.title=x.key+" · "+fmt(x.users)+(x.key===today?" (неполный день)":"");c.append(node("div",fmt(x.users)),b,node("div",x.key.slice(8)+"."+x.key.slice(5,7)));chart.append(c)}
+ const month=m.month?.users;$("ownerGoalValue").textContent=fmt(month)+" / 1 000 000"+(Number.isFinite(month)?" · "+(month/1000000*100).toLocaleString("ru-RU",{maximumFractionDigits:5})+"%":"");$("ownerGoalBar").replaceChildren();if(Number.isFinite(month))bar($("ownerGoalBar"),month,1000000);
 }
 function bar(parent,n,total){let e=node("div",null,"progress"),s=node("span");s.style.width=Math.max(0,Math.min(100,total?n/total*100:0))+"%";e.append(s);parent.append(e)}
 // Compact overview uses the same verified data as the expanded reports.
@@ -186,6 +203,11 @@ function render(row){const m=row.metrics||{},core=m.reserve||[],expansion=m.expa
 dispatcherSnapshot=m.dispatcher||null;dispatcherReport=null;dispatcherExpected={today:Number(m.published_today),total:Number(m.published_total)};renderDispatcher(dispatcherSnapshot);
 renderResults(m,row.updated_at);$("updated").textContent="Редакция: "+date(row.updated_at)+" · Вена"+(freshStamp(row.updated_at,3.5)?"":" · снимок старше 3,5 часов")+" · у каждого источника своё время обновления";$("status").hidden=true;$("status").textContent="";
 growthOverview();
+ const current=m.outcomes?.day===ownerDay(),targetDaily=transition.active_daily_target??10;
+ ownerKpi("published","Опубликовано сегодня",current?fmt(m.published_today)+" / "+fmt(targetDaily):"—",kpiStamp(row.updated_at,3.5,"Редакция"),current&&m.published_today>=targetDaily?"ok":"");
+ const reserveN=transition.total_ready??balanced,reserveTarget=transition.active_reserve_target??target;
+ const reserveCard=ownerKpi("reserve","Готовый резерв",fmt(reserveN)+" / "+fmt(reserveTarget),fmt(transition.full_days_all_topics)+" полных выпусков · "+date(row.updated_at),!freshStamp(row.updated_at,3.5)?"warn":"");bar(reserveCard,reserveN,reserveTarget);
+ ownerKpi("newsletter","Подписчики рассылки",fmt(m.newsletter_active),kpiStamp(row.updated_at,3.5,"Активные"),!freshStamp(row.updated_at,3.5)?"warn":"");
 overview("reserve",[["Готово по квотам",fmt(balanced)+" / "+fmt(target),balanced>=target&&target>0?"ok":"warn"],["Дней в резерве",fmt(m.full_days)],["Все 10 категорий · дней",fmt(transition.full_days_all_topics)]]);
 let e=$("reserve");e.replaceChildren();e.append(node("h2","Основные категории"));for(const x of core){line(e,labels[x.category]||x.category,fmt(x.ready)+" / "+fmt(x.target),x.ready>=x.target?"ok":"warn");bar(e,x.ready,x.target)}if(expansion.length){e.append(node("h2","Дополнительные категории"));for(const x of expansion){line(e,labels[x.category]||x.category,fmt(x.ready)+" / "+fmt(x.target),x.ready>=x.target?"ok":"warn");bar(e,x.ready,x.target)}line(e,"До целевого резерва",fmt(transition.remaining_slots));line(e,"Полных дней по 10 категориям",fmt(transition.full_days_all_topics));e.append(node("p",transition.active_daily_target===10?(transition.remaining_slots===0?"Выпуск 10 новостей активирован, резерв полностью заполнен.":"Выпуск 10 новостей активирован, продолжается пополнение резерва."): "Подготовка к расширению выпуска.","muted"));}
 e=$("chart");e.replaceChildren();for(const x of m.daily||[]){const c=node("div",null,"barcol"),b=node("div",null,"bar");b.style.height=Math.max(2,Math.min(100,Number(x.n)*12))+"px";c.append(node("div",x.n),b,node("div",String(x.pub_date).slice(5)));e.append(c)}
@@ -242,9 +264,8 @@ async function ga4(g){
   overview("audience",[["Посетители сегодня",fmt(m.today.users)],["За 30 дней",fmt(m.month?.users)],["Активные за 30 мин",fmt(m.realtime_users),stale?"warn":"ok"]]);
   const month=m.month?.users;
   ownerKpi("month","Читатели · 30 дней",fmt(month),kpiStamp(data.updated_at,.25,"GA4 · согласие"),stale?"warn":"");
-  const goal=$("owner-kpi-month");if(goal&&Number.isFinite(month)){bar(goal,month,1000000);goal.append(node("small",(month/1000000*100).toLocaleString("ru-RU",{maximumFractionDigits:5})+"% от цели 1 млн"));goal.append(node("small",fmt(m.month?.views)+" просмотров · "+fmt(m.month?.sessions)+" сессий"));}
-  ownerKpi("today","Читатели сегодня",fmt(m.today.users),kpiStamp(data.updated_at,.25,"GA4 · текущий день"),stale?"warn":"");
-  ownerKpi("live","Активны · 30 минут",fmt(m.realtime_users),kpiStamp(data.updated_at,.25,"GA4 Realtime"),stale?"warn":"");
+  renderOwnerAudience(m,data.updated_at,stale);
+   ownerKpi("live","Активны · 30 минут",fmt(m.realtime_users),kpiStamp(data.updated_at,.25,"GA4 Realtime"),stale?"warn":"");
   e.replaceChildren();
   line(e,"Уникальные посетители за 30 дней",fmt(m.month?.users));
   bar(e,m.month?.users,1000000);
@@ -311,7 +332,7 @@ async function paypal(g){
  const stale=Date.now()-Date.parse(data.updated_at)>3*3600000;
  const count=m.currencies.reduce((s,c)=>s+c.count,0);
  overview("paypal",[["Платежи",fmt(count)],["После комиссий",m.currencies.length?m.currencies.map(c=>fmt(c.net)+" "+c.currency).join(" · "):"0"],["Синхронизация",date(data.updated_at),stale?"warn":"ok"]]);
- ownerKpi("donations","Пожертвования PayPal",fmt(count),kpiStamp(data.updated_at,3,"Аккаунт · T0013"),stale?"warn":"");
+ const donationCard=ownerKpi("donations","Пожертвования PayPal",m.currencies.length?m.currencies.map(c=>fmt(c.net)+" "+c.currency).join(" · "):"0",fmt(count)+" платежей · "+kpiStamp(data.updated_at,3,"После комиссий"),stale?"warn":"");donationCard.append(node("small","Расходы: не подключены"));
  e.append(node("p",m.start+" – "+m.end+" · PayPal · UTC","muted"));
  line(e,"Количество платежей",fmt(count));
  if(!count)e.append(node("p","За указанный период входящих завершённых пожертвований T0013 не найдено.","muted"));
@@ -367,11 +388,10 @@ function renderOwnerAttention(g){
  if(!s.cf)check("Cloudflare: отчёт недоступен.");
  else if(s.cf.state==="error")add("Cloudflare: синхронизация не удалась","Последняя попытка: "+date(s.cf.attempted_at)+". Последние успешные значения сохраняются.","cfDetails");
  else if(!freshStamp(s.cf.updated_at,4))check("Cloudflare: нет свежего отчёта.");
- root.replaceChildren(node("h2","Требует внимания"));
- if(!alerts.length)root.append(node("p",checks.length?"Подтверждённых срочных проблем нет; не все отчёты актуальны.":"В актуальных проверках срочных проблем не обнаружено.","muted"));
- for(const a of alerts){const item=node("div",null,"attention-item");item.append(node("strong",a.title),node("p",a.detail,"muted"));const b=node("button","Подробнее");b.type="button";b.onclick=()=>{const dest=$(a.section);if(dest){const d=dest.closest("details");if(d)d.open=true;dest.scrollIntoView({block:"start",behavior:"smooth"});}};item.append(b);root.append(item);}
+ root.hidden=!alerts.length&&!checks.length;root.classList.toggle("quiet",!alerts.length);root.replaceChildren();if(alerts.length)root.append(node("h2","Требует внимания"));
+  for(const a of alerts){const item=node("div",null,"attention-item");item.append(node("strong",a.title),node("p",a.detail,"muted"));const b=node("button","Подробнее");b.type="button";b.onclick=()=>{const dest=$(a.section);if(dest){const panel=dest.closest("[data-owner-panel]");if(panel)selectOwnerTab(panel.dataset.ownerPanel);const d=dest.closest("details");if(d)d.open=true;dest.scrollIntoView({block:"start",behavior:"smooth"});}};item.append(b);root.append(item);}
  if(checks.length){const d=node("details",null,"attention-checks");d.append(node("summary","Ограничения проверки ("+checks.length+")"));for(const x of checks)d.append(node("p",x,"muted"));root.append(d);}
- root.append(node("small","Штатное пополнение, будущие слоты, отключённые владельцем Insights и ограничения API не считаются сбоями. Сбой запуска требует сверки, а не автоматического повтора.","muted"));
+ if(alerts.length)root.append(node("small","Сбой запуска требует сверки, а не автоматического повтора.","muted"));
 }
 function renderSocialSummary(data,today,dateAgo){
  const root=$("socialSummary");if(!root)return;root.replaceChildren();
@@ -811,4 +831,5 @@ function renderPhotoReview(m){
  }
  if(deferred.length){root.append(node("h2","Отложенные сюжеты"));for(const d of deferred){const row=node("div");row.append(node("p",d.category+" · "+d.draft_title),node("p",d.attempt_count+" попытки · "+d.reason,"muted"));root.append(row);}}
 }
+initOwnerTabs();
 })();
