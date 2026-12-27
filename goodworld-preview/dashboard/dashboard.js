@@ -727,10 +727,18 @@ async function bandwidthReport(g){
  const mib=n=>Number.isFinite(n)?(n/1048576).toLocaleString("ru-RU",{maximumFractionDigits:2})+" МиБ":"—";
  root.replaceChildren(node("p","Льготный период до 27.01.2027; ориентир cached egress по письму — менее 5,5 ГБ за расчётный период.","muted"));
  const a=node("a","Официальный Usage Dashboard Supabase");a.href="https://supabase.com/dashboard/org/tqgewrarkhxsltyweflk/usage";a.target="_blank";a.rel="noopener noreferrer";root.append(a);
+ const sample=ownerSignals?.core?.metrics?.bandwidth_sample;
+ if(sample&&Number.isFinite(sample.bytes)&&Number.isFinite(Date.parse(sample.end))){
+  const fresh=freshStamp(sample.end,24);
+  line(root,"Cached GET · замер за 24 часа",mib(sample.bytes),sample.bytes>150000000?"warn":"ok");
+  line(root,"Из них сборка сайта",mib(sample.build_bytes));
+  line(root,"Дата окончания замера",date(sample.end)+(fresh?"":" · устарел"),fresh?"":"warn");
+  root.append(node("small","Ручной замер журналов, не биллинг. Не обновляется автоматически.","muted"));
+ }
  root.append(node("p","Точный месячный биллинг доступен в Supabase. Ниже — данные последней сборки, не общий расход организации.","muted"));
  try{
   const res=await fetch("/photo-performance.json",{cache:"no-store"});if(!res.ok)throw Error("report unavailable");const m=await res.json();if(g!==generation)return;
-  overview("bandwidth",[["Supabase · сборка",mib(m.supabase_download_bytes)],["Скачано оригиналов",fmt(m.supabase_downloads)],["Повторно использовано CDN",fmt(m.deployed_cache_hits)],["Отчёт",date(m.checked_at)]]);
+  overview("bandwidth",[["Cached GET · замер 24 ч.",mib(sample?.bytes),!freshStamp(sample?.end,24)?"warn":""],["Supabase · сборка",mib(m.supabase_download_bytes)],["Скачано оригиналов",fmt(m.supabase_downloads)],["Повторно использовано CDN",fmt(m.deployed_cache_hits)],["Отчёт",date(m.checked_at)]]);
   line(root,"Supabase: скачано за сборку",mib(m.supabase_download_bytes));line(root,"Все исходные загрузки",mib(m.origin_download_bytes));line(root,"Файлов из локального кеша",fmt(m.cache_hits));line(root,"Файлов с Cloudflare",fmt(m.deployed_cache_hits));line(root,"Не удалось оптимизировать",fmt(m.failed));line(root,"Последняя сборка",date(m.checked_at));
   root.append(node("p","Счётчики относятся к успешным загрузкам тела изображения при сборке, не к начислениям Supabase и не к трафику читателей. Целевой общий cached egress: до 150 МБ в сутки.","muted"));
  }catch{if(g===generation){unavailable("bandwidth");root.append(node("p","Отчёт сборки недоступен.","warn"));}}
