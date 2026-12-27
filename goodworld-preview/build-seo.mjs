@@ -593,7 +593,7 @@ async function writeSocialPreviews(rows,photos){
    '<meta property="og:description" content="'+esc(s.summary)+'">'+
    '<meta property="og:url" content="'+shareUrl+'">'+
    '<meta property="article:published_time" content="'+esc(iso(s.published_at))+'">'+
-   (verified&&checked.image_kind!=="illustration"?'<meta property="og:image" content="'+esc(s.image_url)+'">'+
+   (verified&&checked.image_kind!=="illustration"?'<meta property="og:image" content="'+esc(editorialPreview(s.image_url).url)+'">'+
    '<meta property="og:image:alt" content="'+esc(checked.alt_text||s.title)+'">':"")+
    '<meta name="twitter:card" content="'+(verified&&checked.image_kind!=="illustration"?"summary_large_image":"summary")+'">';
   html=html.replace("</head>",socialHead+"</head>");

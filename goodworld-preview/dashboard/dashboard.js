@@ -722,7 +722,20 @@ async function pressNetwork(g){
  }catch{if(g===generation){root.replaceChildren(node("p","Отчёт Press Network недоступен.","warn"));unavailable("press");}}
 }
 
-async function refresh(){const g=++generation;ownerSignals={g};try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}ownerSignals.core=data;render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;await Promise.allSettled([translations(g),ga4(g),languageAudience(g),gsc(g),paypal(g),promotion(g),inspection(g),browserAudit(g),cloudflare(g),pressNetwork(g)]);if(g===generation&&!$("dashboard").hidden){finishGrowthOverview();renderOwnerAttention(g);if(!timer)timer=setInterval(()=>{if(!$("dashboard").hidden&&!$("refresh").disabled)refresh()},3*3600000)}return g===generation&&!$("dashboard").hidden;}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
+async function bandwidthReport(g){
+ const root=$("bandwidthReport");if(!root)return;
+ const mib=n=>Number.isFinite(n)?(n/1048576).toLocaleString("ru-RU",{maximumFractionDigits:2})+" МиБ":"—";
+ root.replaceChildren(node("p","Льготный период до 27.01.2027; ориентир cached egress по письму — менее 5,5 ГБ за расчётный период.","muted"));
+ const a=node("a","Официальный Usage Dashboard Supabase");a.href="https://supabase.com/dashboard/org/tqgewrarkhxsltyweflk/usage";a.target="_blank";a.rel="noopener noreferrer";root.append(a);
+ root.append(node("p","Точный месячный биллинг доступен в Supabase. Ниже — данные последней сборки, не общий расход организации.","muted"));
+ try{
+  const res=await fetch("/photo-performance.json",{cache:"no-store"});if(!res.ok)throw Error("report unavailable");const m=await res.json();if(g!==generation)return;
+  overview("bandwidth",[["Supabase · сборка",mib(m.supabase_download_bytes)],["Скачано оригиналов",fmt(m.supabase_downloads)],["Повторно использовано CDN",fmt(m.deployed_cache_hits)],["Отчёт",date(m.checked_at)]]);
+  line(root,"Supabase: скачано за сборку",mib(m.supabase_download_bytes));line(root,"Все исходные загрузки",mib(m.origin_download_bytes));line(root,"Файлов из локального кеша",fmt(m.cache_hits));line(root,"Файлов с Cloudflare",fmt(m.deployed_cache_hits));line(root,"Не удалось оптимизировать",fmt(m.failed));line(root,"Последняя сборка",date(m.checked_at));
+  root.append(node("p","Счётчики относятся к успешным загрузкам тела изображения при сборке, не к начислениям Supabase и не к трафику читателей. Целевой общий cached egress: до 150 МБ в сутки.","muted"));
+ }catch{if(g===generation){unavailable("bandwidth");root.append(node("p","Отчёт сборки недоступен.","warn"));}}
+}
+async function refresh(){const g=++generation;ownerSignals={g};try{const {data,error}=await client.from("goodworld_owner_dashboard").select("updated_at,metrics").maybeSingle();if(g!==generation)return;if(error||!data){hide("Доступ отсутствует или сессия истекла.");return}ownerSignals.core=data;render(data);$("login").hidden=true;$("logout").hidden=false;$("dashboard").hidden=false;await Promise.allSettled([translations(g),ga4(g),languageAudience(g),gsc(g),paypal(g),promotion(g),inspection(g),browserAudit(g),cloudflare(g),pressNetwork(g),bandwidthReport(g)]);if(g===generation&&!$("dashboard").hidden){finishGrowthOverview();renderOwnerAttention(g);if(!timer)timer=setInterval(()=>{if(!$("dashboard").hidden&&!$("refresh").disabled)refresh()},3*3600000)}return g===generation&&!$("dashboard").hidden;}catch{if(g===generation){hide("Не удалось получить данные. Попробуйте снова.")}}}
 if(!client){hide("Не удалось загрузить авторизацию.");return}
 $("form").addEventListener("submit",async e=>{e.preventDefault();$("loginStatus").textContent="Вход...";const b=$("form").querySelector("button");b.disabled=true;try{const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("password").value="";if(error){hide("Не удалось войти. Проверьте данные.");return}await refresh()}catch{hide("Ошибка соединения.")}finally{b.disabled=false}});
 const isFresh=(time,since)=>Boolean(time&&since&&Date.parse(time)>=Date.parse(since));

@@ -16,9 +16,9 @@ function attrs(url,esc,usage,v){
  return 'src="'+esc(v[0].url)+'" srcset="'+esc(v.map(x=>x.url+" "+x.width+"w").join(", "))+'" sizes="'+(hints[usage]||hints.article)+'"';
 }
 export function photoAttrs(url,usage="article"){return attrs(url,escape,usage,variants[url]);}
-// Prefer a verified, locally served preview at least 1200px wide; no upscaling.
+// Prefer the largest verified local preview, even if below 1200px. Never upscale.
 export function editorialPreview(url){
- const large=variants[url]?.filter(v=>v.width>=1200).at(-1);
+ const large=variants[url]?.at(-1);
  return large?{url:"https://www.goodworld.news"+large.url,width:large.width}:{url,width:null};
 }
 function safe(value){
@@ -85,6 +85,46 @@ async function encode(sharp,bytes){
  }
  return result;
 }
+// Previous deployment serves immutable, content-addressed WebP assets.
+// Reuse those bytes when a Cloudflare build starts without a local disk cache.
+// Never execute the remote JavaScript manifest or reuse a photo without current rights.
+const PUBLIC_SITE="https://www.goodworld.news";
+async function deployedBytes(relative,maxBytes){
+ if(!/^\/(?:gw-photo-variants\.js|optimized-photos\/[a-f0-9]{32}-[1-9][0-9]{0,3}\.webp)$/.test(relative))throw Error("invalid deployed asset path");
+ const r=await fetch(PUBLIC_SITE+relative,{redirect:"error",signal:AbortSignal.timeout(20000),headers:{"User-Agent":"GoodWorldBuild/1.0 (immutable photo reuse)"}});
+ if(!r.ok||!r.body||Number(r.headers.get("content-length"))>maxBytes){await r.body?.cancel();throw Error("deployed asset unavailable");}
+ const chunks=[];let total=0;const rd=r.body.getReader();
+ try{while(true){const {done,value}=await rd.read();if(done)break;total+=value.length;if(total>maxBytes)throw Error("deployed asset exceeds limit");chunks.push(Buffer.from(value));}}
+ finally{await rd.cancel().catch(()=>{});}
+ return Buffer.concat(chunks,total);
+}
+function parseDeployedVariants(text){
+ const prefix="window.GW_PHOTO_VARIANTS=";
+ const line=text.split("\n",1)[0];
+ if(!line.startsWith(prefix)||!line.endsWith(";"))throw Error("invalid deployed manifest");
+ const value=JSON.parse(line.slice(prefix.length,-1));
+ if(!value||typeof value!=="object"||Array.isArray(value))throw Error("invalid deployed mapping");
+ return value;
+}
+async function deployedVariants(){
+ try{return parseDeployedVariants((await deployedBytes("/gw-photo-variants.js",4*1024*1024)).toString("utf8"));}
+ catch(e){console.warn("GoodWorld previous photo manifest unavailable:",String(e.message).slice(0,150));return {};}
+}
+async function reuseDeployed(sharp,list){
+ if(!Array.isArray(list)||!list.length||list.length>5)throw Error("no previous variants");
+ const seen=new Set();
+ return Promise.all(list.map(async v=>{
+  if(!v||typeof v.url!=="string"||!Number.isInteger(v.width)||v.width<1||v.width>1280||seen.has(v.width))throw Error("invalid previous width");
+  seen.add(v.width);
+  const match=v.url.match(/^\/optimized-photos\/([a-f0-9]{32})-([1-9][0-9]{0,3})\.webp$/);
+  if(!match||Number(match[2])!==v.width)throw Error("invalid previous variant URL");
+  const data=await deployedBytes(v.url,3*1024*1024);
+  if(hash(data).slice(0,32)!==match[1])throw Error("previous variant hash mismatch");
+  const meta=await sharp(data,{limitInputPixels:80_000_000,failOn:"error"}).metadata();
+  if(meta.format!=="webp"||meta.width!==v.width||(meta.pages||1)>1)throw Error("previous variant format mismatch");
+  return {data,width:v.width};
+ }));
+}
 export async function buildPhotoVariants(out,rows,photos){
  const target=path.join(out,"optimized-photos");
  await fs.rm(target,{recursive:true,force:true});await fs.mkdir(target,{recursive:true});
@@ -100,7 +140,8 @@ export async function buildPhotoVariants(out,rows,photos){
   if(test.length!==5||test[0].width!==480||test[2].width!==720||test[4].width!==1280||test.some(x=>x.data.toString("ascii",8,12)!=="WEBP"))throw Error("encoder self-test failed");
   console.log("GoodWorld responsive image encoder self-test passed");
  }catch(e){sharp=null;errors.push("Encoder unavailable: "+String(e.message).slice(0,200));}
- let sourceBytes=0,optimizedBytes=0,completed=0,cacheHits=0;
+ const previous=sharp?await deployedVariants():{};
+ let sourceBytes=0,optimizedBytes=0,completed=0,cacheHits=0,deployedHits=0,originDownloads=0,originBytes=0,supabaseDownloads=0,supabaseBytes=0;
  const queue=[...candidates];
  async function one(url){
   const dir=path.join(cache,hash("gw-webp-v2:"+url));
@@ -109,7 +150,7 @@ export async function buildPhotoVariants(out,rows,photos){
    let files=[],originalSize=0;
    try{
     const meta=JSON.parse(await fs.readFile(path.join(dir,"meta.json"),"utf8"));
-    if(Date.now()-meta.checkedAt>7*86400000||!Array.isArray(meta.widths)||!meta.widths.length)throw Error("expired cache");
+    if((!/^https:\/\/jdmpmrhyjitmjyjuhtds\.supabase\.co\/storage\/v1\/object\/public\/goodworld-media\/[a-f0-9]{64}\.(?:jpg|jpeg|png|webp)$/.test(url)&&Date.now()-meta.checkedAt>7*86400000)||!Array.isArray(meta.widths)||!meta.widths.length)throw Error("expired cache");
     originalSize=meta.originalSize;
     for(const width of meta.widths){if(!Number.isInteger(width)||width<1||width>1280)throw Error("invalid cache width");const data=await fs.readFile(path.join(dir,width+".webp"));if(data.toString("ascii",8,12)!=="WEBP")throw Error("invalid cache");files.push({width,data});}
     cacheHits++;
@@ -119,7 +160,18 @@ export async function buildPhotoVariants(out,rows,photos){
     for(const width of [480,720,960]){if(width>=largest.width||files.some(f=>f.width===width))continue;const {data,info}=await sharp(largest.data).resize({width,height:width,fit:"inside",withoutEnlargement:true}).webp({quality:76,effort:3}).toBuffer({resolveWithObject:true});if(!files.some(f=>f.width===info.width)){files.push({width:info.width,data});await fs.writeFile(path.join(dir,info.width+".webp"),data);expanded=true;}}
     if(expanded)await fs.writeFile(path.join(dir,"meta.json"),JSON.stringify({...meta,widths:files.map(x=>x.width).sort((a,b)=>a-b)}));
    }catch{
-    const bytes=await download(url);originalSize=bytes.length;files=await encode(sharp,bytes);
+    // Only immutable Supabase originals can be reused across deployments without
+    // revalidation. The exact URL contains the hash of the archived original.
+    files=[];
+    if(/^https:\/\/jdmpmrhyjitmjyjuhtds\.supabase\.co\/storage\/v1\/object\/public\/goodworld-media\/[a-f0-9]{64}\.(?:jpg|jpeg|png|webp)$/.test(url)&&Object.hasOwn(previous,url)){
+     try{files=await reuseDeployed(sharp,previous[url]);deployedHits++;}catch(e){console.warn("GoodWorld previous variant unusable:",String(e.message).slice(0,120));}
+    }
+    if(!files.length){
+     const isSupabase=safe(url).hostname==="jdmpmrhyjitmjyjuhtds.supabase.co";
+     originDownloads++;if(isSupabase)supabaseDownloads++;
+     const bytes=await download(url);originalSize=bytes.length;originBytes+=bytes.length;if(isSupabase)supabaseBytes+=bytes.length;
+     files=await encode(sharp,bytes);
+    }
     await fs.mkdir(dir,{recursive:true});for(const f of files)await fs.writeFile(path.join(dir,f.width+".webp"),f.data);
     await fs.writeFile(path.join(dir,"meta.json"),JSON.stringify({checkedAt:Date.now(),originalSize,widths:files.map(x=>x.width)}));
    }
@@ -130,7 +182,7 @@ export async function buildPhotoVariants(out,rows,photos){
   }catch(e){errors.push({host:new URL(url).hostname,reason:String(e.message).slice(0,160)});}
  }
  if(sharp)await Promise.all(Array.from({length:5},async()=>{while(queue.length)await one(queue.shift());}));
- const report={checked_at:new Date().toISOString(),verified:verified.size,eligible:candidates.size,skipped_by_license:verified.size-candidates.size,optimized:completed,source_bytes:sourceBytes,variant_bytes:optimizedBytes,cache_hits:cacheHits,failed:candidates.size-completed,errors:errors.slice(0,30)};
+ const report={checked_at:new Date().toISOString(),verified:verified.size,eligible:candidates.size,skipped_by_license:verified.size-candidates.size,optimized:completed,source_bytes:sourceBytes,variant_bytes:optimizedBytes,cache_hits:cacheHits,deployed_cache_hits:deployedHits,origin_downloads:originDownloads,origin_download_bytes:originBytes,supabase_downloads:supabaseDownloads,supabase_download_bytes:supabaseBytes,failed:candidates.size-completed,errors:errors.slice(0,30)};
  await fs.writeFile(path.join(out,"photo-performance.json"),JSON.stringify(report,null,2));
  await fs.writeFile(path.join(out,"gw-photo-variants.js"),'window.GW_PHOTO_VARIANTS='+JSON.stringify(variants)+';\n(function(){const hints='+JSON.stringify(hints)+';const attrs='+attrs.toString()+';window.GW_PHOTO_ATTRS=(url,esc,usage)=>attrs(url,esc,usage,window.GW_PHOTO_VARIANTS[url]);})();\n');
  console.log("GoodWorld photo performance:",JSON.stringify(report));
