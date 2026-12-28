@@ -56,6 +56,8 @@ def scene(path,item,i,day,extra):
         except (ValueError,RuntimeError,OSError):
             d.rectangle((0,1000,1080,1720),fill=BG)
             credit=None
+    if i==4:
+        d.text((80,1730),"More good news at goodworld.news",font=font(30,True),fill="white")
     im.save(path)
     return credit
 
@@ -69,7 +71,7 @@ def build(day,out):
     if len(items)!=5:raise ValueError("Five verified stories unavailable")
     out.mkdir(parents=True,exist_ok=True)
     pipeline=voice_pipeline()
-    intro="Five good things that happened today."
+    intro="Five good things in today’s news."
     outro="More good news at GoodWorld dot news."
     total_words=sum(len(x["title"].split()) for x in items)+len((intro+" "+outro).split())
     extras=[""]*5
