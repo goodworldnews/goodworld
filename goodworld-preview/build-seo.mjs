@@ -493,29 +493,12 @@ function sitemapXml(stories,locales,latestPublication,localizedPaths=[]){
     locales.map(lang=>({url:SITE+"/"+lang+"/",lastmod})),
     stories.map(s=>({url:seoUrl(s),lastmod:dateOnly(s.published_at)})),localizedPaths.map(x=>({url:SITE+x.path,lastmod:x.lastmod})));
   const urls=[...new Map(entries.map(x=>[x.url,x])).values()];
-  const known=new Set(Object.keys(LOCALIZED)),groups=new Map(),members=new Map();
-  // Only actual indexable sitemap URLs can participate in alternate clusters.
-  // Never create a URL merely because a translation file exists.
-  for(const x of urls){
-    const p=new URL(x.url).pathname,first=p.split("/")[1];
-    const lang=known.has(first)?first:"en";
-    const key=lang==="en"?p:p.slice(first.length+1)||"/";
-    if(!groups.has(key))groups.set(key,new Map());
-    const group=groups.get(key),code=hreflangCode(lang);
-    if(group.has(code)&&group.get(code)!==x.url)throw new Error("Duplicate hreflang variant: "+key+" "+code);
-    group.set(code,x.url);members.set(x.url,group);
-  }
-  const alternateXml=x=>{
-    const group=members.get(x.url);
-    if(group.size<2)return "";
-    const links=[...group.entries()];
-    if(group.has("en"))links.push(["x-default",group.get("en")]);
-    return links.map(([code,href])=>'<xhtml:link rel="alternate" hreflang="'+esc(code)+'" href="'+esc(href)+'"/>').join("");
-  };
+  // Article and landing page HTML already carries hreflang. Repeating every
+  // alternate on each URL grows quadratically and exceeds the asset limit.
   return '<?xml version="1.0" encoding="UTF-8"?>\n'+
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
     urls.map(x=>'  <url><loc>'+esc(x.url)+'</loc>'+
-      (x.lastmod?'<lastmod>'+x.lastmod+'</lastmod>':'')+alternateXml(x)+
+      (x.lastmod?'<lastmod>'+x.lastmod+'</lastmod>':'')+
       '</url>').join("\n")+
     '\n</urlset>\n';
 }
@@ -1080,9 +1063,12 @@ async function main(){
   // Fail the deployment instead of publishing inconsistent or dangling sitemap entries.
   const sitemapUrls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
   const sitemapSet=new Set(sitemapUrls);
-  for(const m of sitemap.matchAll(/<xhtml:link rel="alternate" hreflang="[^"]+" href="([^"]+)"\/>/g)){
-    if(!sitemapSet.has(m[1]))throw new Error("Sitemap alternate missing from loc entries");
-  }
+  if(sitemapSet.size!==sitemapUrls.length || !stories.every(s=>sitemapSet.has(seoUrl(s))))
+    throw new Error("Missing or duplicate story in main sitemap");
+  const sitemapBytes=Buffer.byteLength(sitemap,"utf8");
+  console.log("GoodWorld sitemap bytes: "+sitemapBytes);
+  if(sitemapBytes>=25*1024*1024 || sitemapUrls.length>50000)
+    throw new Error("Split sitemap before exceeding file or URL limits");
   const coverage={generated_at:new Date().toISOString(),sitemap_urls:sitemapUrls.length,by_language:{}};
   for(const lang of ["en",...Object.keys(LOCALIZED)]){
     const home=lang==="en"?SITE+"/":SITE+"/"+lang+"/";
@@ -1093,7 +1079,7 @@ async function main(){
   console.log("GoodWorld SEO coverage: "+JSON.stringify(coverage));
   await fs.writeFile(path.join(OUT,"sitemap.xml"),sitemap,"utf8");
   // Small dedicated English sitemap: separate search-console visibility for the
-  // primary edition, while retaining the complete multilingual sitemap and hreflang.
+  // primary edition, while retaining the complete multilingual sitemap and HTML hreflang.
   const primaryUrls=[...new Set([SITE+"/",SITE+"/stories/",...stories.map(seoUrl),...topics.paths.filter(x=>/^\/categories\//.test(x.path)).map(x=>SITE+x.path),...periodPaths.filter(x=>/^\/stories\//.test(x.path)).map(x=>SITE+x.path)])].filter(url=>sitemapSet.has(url));
   const primaryDates=new Map(stories.map(s=>[seoUrl(s),dateOnly(s.published_at)]));
   const primarySitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+primaryUrls.map(url=>'<url><loc>'+esc(url)+'</loc>'+(primaryDates.has(url)?'<lastmod>'+primaryDates.get(url)+'</lastmod>':'')+'</url>').join("\n")+'\n</urlset>\n';
