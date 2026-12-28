@@ -8,6 +8,16 @@ export function relatedStories(current,items,unwrap=x=>x){
  const same=ordered.filter(x=>unwrap(x).category===current.category),i=same.findIndex(x=>unwrap(x).slug===current.slug);
  if(i>=0){add(same[i-1]);add(same[i+1]);}
  if(idx>=0){add(ordered[idx-1]);add(ordered[idx+1]);}
+ // Reserve a slot for the latest story in the section, then prefer
+ // distinctive words shared with the article over recency alone.
+ add(same[0]);
+ if(chosen.size<6){
+  const skip=new Set("after their there these those first years world about under through helps before again people could found opens brings since other across".split(" "));
+  const words=s=>new Set((s.title||"").toLowerCase().match(/[a-z]{5,}/g)?.filter(w=>!skip.has(w))||[]);
+  const topic=words(current);
+  const ranked=same.map(x=>({x,n:[...words(unwrap(x))].filter(w=>topic.has(w)).length}));
+  for(const {x,n} of ranked.sort((a,b)=>b.n-a.n)){if(n>0)add(x);if(chosen.size===6)break;}
+ }
  for(const x of same)add(x);
  for(const x of ordered)add(x);
  return [...chosen.values()];

@@ -1078,18 +1078,39 @@ async function main(){
   await fs.writeFile(path.join(OUT,"seo-coverage.json"),JSON.stringify(coverage,null,2)+"\n","utf8");
   console.log("GoodWorld SEO coverage: "+JSON.stringify(coverage));
   await fs.writeFile(path.join(OUT,"sitemap.xml"),sitemap,"utf8");
-  // Small dedicated English sitemap: separate search-console visibility for the
-  // primary edition, while retaining the complete multilingual sitemap and HTML hreflang.
-  const primaryUrls=[...new Set([SITE+"/",SITE+"/stories/",...stories.map(seoUrl),...topics.paths.filter(x=>/^\/categories\//.test(x.path)).map(x=>SITE+x.path),...periodPaths.filter(x=>/^\/stories\//.test(x.path)).map(x=>SITE+x.path)])].filter(url=>sitemapSet.has(url));
-  const primaryDates=new Map(stories.map(s=>[seoUrl(s),dateOnly(s.published_at)]));
-  const primarySitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+primaryUrls.map(url=>'<url><loc>'+esc(url)+'</loc>'+(primaryDates.has(url)?'<lastmod>'+primaryDates.get(url)+'</lastmod>':'')+'</url>').join("\n")+'\n</urlset>\n';
-  if(!stories.every(s=>primaryUrls.includes(seoUrl(s))))throw Error("English sitemap missing an editorial story");
-  await fs.writeFile(path.join(OUT,"sitemap-en.xml"),primarySitemap,"utf8");
+  // Group the exact canonical URLs from the compact master map. Keep the
+  // master as a urlset for existing subscribers and edition verification.
+  const languageMaps=new Map(["en",...Object.keys(LOCALIZED)].map(code=>[code,[]]));
+  const origin=SITE+"/";
+  for(const match of sitemap.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)){
+    const first=match[1].slice(origin.length).split("/")[0];
+    const lang=languageMaps.has(first)?first:"en";
+    languageMaps.get(lang).push(match[0]);
+  }
+  const header='<?xml version="1.0" encoding="UTF-8"?>\n';
+  const ns=' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+  const index=[];
+  let mapped=0;
+  for(const [lang,entries] of languageMaps){
+    if(!entries.length)continue;
+    const filename="sitemap-"+lang+".xml";
+    const xml=header+"<urlset"+ns+"\n"+entries.join("\n")+"\n</urlset>\n";
+    if(entries.length>50000 || Buffer.byteLength(xml)>25*1024*1024)throw Error("Oversized sitemap: "+lang);
+    await fs.writeFile(path.join(OUT,filename),xml,"utf8");
+    mapped+=entries.length;
+    index.push("<sitemap><loc>"+origin+filename+"</loc></sitemap>");
+  }
+  if(mapped!==sitemapUrls.length)throw Error("Incomplete sitemap partition");
+  const indexName="sitemap-languages.xml";
+  await fs.writeFile(path.join(OUT,indexName),header+"<sitemapindex"+ns+"\n"+index.join("\n")+"\n</sitemapindex>\n","utf8");
   const robotsFile=path.join(OUT,"robots.txt");
-  const robots=await fs.readFile(robotsFile,"utf8");
-  const directive="Sitemap: "+SITE+"/sitemap-en.xml";
-  if(!robots.includes(directive))await fs.writeFile(robotsFile,robots.trimEnd()+"\n"+directive+"\n","utf8");
-  console.log("GoodWorld primary English sitemap URLs: "+primaryUrls.length);
+  let robots=(await fs.readFile(robotsFile,"utf8")).trimEnd();
+  for(const filename of ["sitemap-en.xml",indexName]){
+    const directive="Sitemap: "+origin+filename;
+    if(!robots.split(/\r?\n/).includes(directive))robots+="\n"+directive;
+  }
+  await fs.writeFile(robotsFile,robots+"\n","utf8");
+  console.log("GoodWorld language maps: "+index.length+", URLs: "+mapped);
   await fs.writeFile(path.join(OUT,"news-sitemap.xml"),googleNewsSitemapXml(stories),"utf8");
   await fs.writeFile(path.join(OUT,"feed.xml"),buildRssFeed(visibleRows),"utf8");
   await writeRssReader(visibleRows);
