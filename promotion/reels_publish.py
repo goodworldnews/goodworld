@@ -46,7 +46,7 @@ class ArticlePage(Page):
 BRIDGE="https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-reels-publisher"
 AUDIENCE="https://www.goodworld.news/reels-publisher"
 SLOTS={12:1,16:2,20:3}
-QUEUE_SLOTS={8:4,**SLOTS,23:5}
+QUEUE_SLOTS={8:4,12:1,14:6,16:2,20:3,23:5}
 def bridge(action,slug="",data=b"",mime="application/json",extra=None):
     url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
     url+=("&" if "?" in url else "?")+u.urlencode({"audience":AUDIENCE})
@@ -358,7 +358,7 @@ def prepare_queue(target_day=None):
             if res.get("ok") is not True or res.get("slug")!=slug or res.get("slot")!=slots[0]:raise ValueError("Queue storage not confirmed")
             print("Ready video slot",slots.pop(0),slug,flush=True)
     q=bridge("queue-list",extra=extra)
-    print("Verified ready queue:",target_day,len(q["rows"]),"/",1 if target_day!=now.date() else 5,flush=True)
+    print("Verified ready queue:",target_day,len(q["rows"]),"/",1 if target_day!=now.date() else 6,flush=True)
     if not q["rows"]:raise ValueError("No videos ready")
     if slots:print("::warning::Partial queue: not enough eligible stories; retry at next preparation run",flush=True)
 
@@ -377,7 +377,7 @@ def prepare_all():
 
 def publication_slot(now):
     n=now.hour*60+now.minute
-    return next((slot for start,slot in ((500,4),(740,1),(980,2),(1220,3),(1400,5)) if start<=n<min(start+120,1440)),None)
+    return next((slot for start,slot in ((500,4),(740,1),(860,6),(980,2),(1220,3),(1400,5)) if start<=n<min(start+120,1440)),None)
 
 def load_queued(out,catchup=False):
     q=bridge("queue-get",extra={"x-gw-catchup":"1"} if catchup else None)

@@ -9,7 +9,7 @@ from bluesky_publish import SITE,TZ,request
 from youtube_first_short import CHANNEL,token,get,call,op
 BRIDGE="https://jdmpmrhyjitmjyjuhtds.supabase.co/functions/v1/goodworld-reels-publisher"
 AUDIENCE="https://www.goodworld.news/reels-publisher"
-SLOTS={8:4,12:1,16:2,20:3,23:5}
+SLOTS={8:4,12:1,14:6,16:2,20:3,23:5}
 def bridge(action,slug="",payload=None,catchup=False):
     url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
     url+=("&" if "?" in url else "?")+u.urlencode({"audience":AUDIENCE})
@@ -105,7 +105,7 @@ def main(mode,out):
     if not expected_window(now):
         print("Server-directed slot expired or mismatched; no upload",flush=True);return
     slot=(5 if now.date().isoformat()=='2026-12-09' else 4) if catchup else publication_slot(now)
-    if not slot or ledger.get("pending") or len(ledger["rows"])>=5 or any(r["slot"]==slot for r in ledger["rows"]):
+    if not slot or ledger.get("pending") or len(ledger["rows"])>=6 or any(r["slot"]==slot for r in ledger["rows"]):
         print("YouTube slot unavailable or previous claim pending; no upload");return
     from reels_publish import load_queued
     loaded=load_queued(out,catchup=catchup)
@@ -118,7 +118,7 @@ def main(mode,out):
     rows=uploads(t,me["contentDetails"]["relatedPlaylists"]["uploads"])
     if any(slug in r["snippet"].get("description","") or r["snippet"].get("title","")==metadata["snippet"]["title"] for r in rows):
         print("YouTube already has this story; no upload");return
-    if sum(local_day(r["snippet"]["publishedAt"])==now.date() for r in rows)>=5:
+    if sum(local_day(r["snippet"]["publishedAt"])==now.date() for r in rows)>=6:
         print("YouTube daily limit reached");return
     if not expected_window(dt.datetime.now(TZ)):
         print("Server-directed slot expired before claim; no upload",flush=True);return
