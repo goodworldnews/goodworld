@@ -1,5 +1,5 @@
 {
-  "local_date": "2026-12-27",
+  "local_date": "2026-12-28",
   "today_published": 10,
   "today_editorial_complete": 0,
   "today_editorial_expected": 100,
@@ -7,19 +7,29 @@
     "ru": {
       "today_complete": 0,
       "today_missing": [
-        "news-153c0216bda245c99157124695d9406f",
-        "news-4ad0e6e9504d4075949d3fd33c829e28",
-        "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
-        "news-66bba3f529b24efbb6ac69f75ca8059f",
-        "news-683d5afc47b94e43b4defe6db350c96c",
-        "news-80b434acc0e744a7b6efe9788d328b74",
-        "news-8ea9e8f0a97b46ce8d72322893562f2d",
-        "news-c108c1569848471496f6f2f39e19a265",
-        "news-d4ee8c69c8494ab39c6b4e7dea648fbe",
-        "news-f797fcf21cce4a189b3fb4637d290264"
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d"
       ],
       "archive_complete": 131,
       "archive_missing": [
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d",
         "news-153c0216bda245c99157124695d9406f",
         "news-4ad0e6e9504d4075949d3fd33c829e28",
         "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
@@ -248,19 +258,29 @@
     "es": {
       "today_complete": 0,
       "today_missing": [
-        "news-153c0216bda245c99157124695d9406f",
-        "news-4ad0e6e9504d4075949d3fd33c829e28",
-        "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
-        "news-66bba3f529b24efbb6ac69f75ca8059f",
-        "news-683d5afc47b94e43b4defe6db350c96c",
-        "news-80b434acc0e744a7b6efe9788d328b74",
-        "news-8ea9e8f0a97b46ce8d72322893562f2d",
-        "news-c108c1569848471496f6f2f39e19a265",
-        "news-d4ee8c69c8494ab39c6b4e7dea648fbe",
-        "news-f797fcf21cce4a189b3fb4637d290264"
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d"
       ],
       "archive_complete": 89,
       "archive_missing": [
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d",
         "news-153c0216bda245c99157124695d9406f",
         "news-4ad0e6e9504d4075949d3fd33c829e28",
         "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
@@ -531,19 +551,29 @@
     "fr": {
       "today_complete": 0,
       "today_missing": [
-        "news-153c0216bda245c99157124695d9406f",
-        "news-4ad0e6e9504d4075949d3fd33c829e28",
-        "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
-        "news-66bba3f529b24efbb6ac69f75ca8059f",
-        "news-683d5afc47b94e43b4defe6db350c96c",
-        "news-80b434acc0e744a7b6efe9788d328b74",
-        "news-8ea9e8f0a97b46ce8d72322893562f2d",
-        "news-c108c1569848471496f6f2f39e19a265",
-        "news-d4ee8c69c8494ab39c6b4e7dea648fbe",
-        "news-f797fcf21cce4a189b3fb4637d290264"
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d"
       ],
       "archive_complete": 82,
       "archive_missing": [
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d",
         "news-153c0216bda245c99157124695d9406f",
         "news-4ad0e6e9504d4075949d3fd33c829e28",
         "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
@@ -821,19 +851,29 @@
     "pt": {
       "today_complete": 0,
       "today_missing": [
-        "news-153c0216bda245c99157124695d9406f",
-        "news-4ad0e6e9504d4075949d3fd33c829e28",
-        "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
-        "news-66bba3f529b24efbb6ac69f75ca8059f",
-        "news-683d5afc47b94e43b4defe6db350c96c",
-        "news-80b434acc0e744a7b6efe9788d328b74",
-        "news-8ea9e8f0a97b46ce8d72322893562f2d",
-        "news-c108c1569848471496f6f2f39e19a265",
-        "news-d4ee8c69c8494ab39c6b4e7dea648fbe",
-        "news-f797fcf21cce4a189b3fb4637d290264"
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d",
         "news-153c0216bda245c99157124695d9406f",
         "news-4ad0e6e9504d4075949d3fd33c829e28",
         "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
@@ -1112,19 +1152,29 @@
     "zh": {
       "today_complete": 0,
       "today_missing": [
-        "news-153c0216bda245c99157124695d9406f",
-        "news-4ad0e6e9504d4075949d3fd33c829e28",
-        "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
-        "news-66bba3f529b24efbb6ac69f75ca8059f",
-        "news-683d5afc47b94e43b4defe6db350c96c",
-        "news-80b434acc0e744a7b6efe9788d328b74",
-        "news-8ea9e8f0a97b46ce8d72322893562f2d",
-        "news-c108c1569848471496f6f2f39e19a265",
-        "news-d4ee8c69c8494ab39c6b4e7dea648fbe",
-        "news-f797fcf21cce4a189b3fb4637d290264"
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d",
         "news-153c0216bda245c99157124695d9406f",
         "news-4ad0e6e9504d4075949d3fd33c829e28",
         "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
@@ -1403,19 +1453,29 @@
     "hi": {
       "today_complete": 0,
       "today_missing": [
-        "news-153c0216bda245c99157124695d9406f",
-        "news-4ad0e6e9504d4075949d3fd33c829e28",
-        "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
-        "news-66bba3f529b24efbb6ac69f75ca8059f",
-        "news-683d5afc47b94e43b4defe6db350c96c",
-        "news-80b434acc0e744a7b6efe9788d328b74",
-        "news-8ea9e8f0a97b46ce8d72322893562f2d",
-        "news-c108c1569848471496f6f2f39e19a265",
-        "news-d4ee8c69c8494ab39c6b4e7dea648fbe",
-        "news-f797fcf21cce4a189b3fb4637d290264"
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d",
         "news-153c0216bda245c99157124695d9406f",
         "news-4ad0e6e9504d4075949d3fd33c829e28",
         "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
@@ -1694,19 +1754,29 @@
     "ar": {
       "today_complete": 0,
       "today_missing": [
-        "news-153c0216bda245c99157124695d9406f",
-        "news-4ad0e6e9504d4075949d3fd33c829e28",
-        "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
-        "news-66bba3f529b24efbb6ac69f75ca8059f",
-        "news-683d5afc47b94e43b4defe6db350c96c",
-        "news-80b434acc0e744a7b6efe9788d328b74",
-        "news-8ea9e8f0a97b46ce8d72322893562f2d",
-        "news-c108c1569848471496f6f2f39e19a265",
-        "news-d4ee8c69c8494ab39c6b4e7dea648fbe",
-        "news-f797fcf21cce4a189b3fb4637d290264"
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d"
       ],
       "archive_complete": 163,
       "archive_missing": [
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d",
         "news-153c0216bda245c99157124695d9406f",
         "news-4ad0e6e9504d4075949d3fd33c829e28",
         "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
@@ -1903,19 +1973,29 @@
     "bn": {
       "today_complete": 0,
       "today_missing": [
-        "news-153c0216bda245c99157124695d9406f",
-        "news-4ad0e6e9504d4075949d3fd33c829e28",
-        "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
-        "news-66bba3f529b24efbb6ac69f75ca8059f",
-        "news-683d5afc47b94e43b4defe6db350c96c",
-        "news-80b434acc0e744a7b6efe9788d328b74",
-        "news-8ea9e8f0a97b46ce8d72322893562f2d",
-        "news-c108c1569848471496f6f2f39e19a265",
-        "news-d4ee8c69c8494ab39c6b4e7dea648fbe",
-        "news-f797fcf21cce4a189b3fb4637d290264"
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d"
       ],
       "archive_complete": 82,
       "archive_missing": [
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d",
         "news-153c0216bda245c99157124695d9406f",
         "news-4ad0e6e9504d4075949d3fd33c829e28",
         "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
@@ -2193,19 +2273,29 @@
     "id": {
       "today_complete": 0,
       "today_missing": [
-        "news-153c0216bda245c99157124695d9406f",
-        "news-4ad0e6e9504d4075949d3fd33c829e28",
-        "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
-        "news-66bba3f529b24efbb6ac69f75ca8059f",
-        "news-683d5afc47b94e43b4defe6db350c96c",
-        "news-80b434acc0e744a7b6efe9788d328b74",
-        "news-8ea9e8f0a97b46ce8d72322893562f2d",
-        "news-c108c1569848471496f6f2f39e19a265",
-        "news-d4ee8c69c8494ab39c6b4e7dea648fbe",
-        "news-f797fcf21cce4a189b3fb4637d290264"
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d",
         "news-153c0216bda245c99157124695d9406f",
         "news-4ad0e6e9504d4075949d3fd33c829e28",
         "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
@@ -2484,19 +2574,29 @@
     "ur": {
       "today_complete": 0,
       "today_missing": [
-        "news-153c0216bda245c99157124695d9406f",
-        "news-4ad0e6e9504d4075949d3fd33c829e28",
-        "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
-        "news-66bba3f529b24efbb6ac69f75ca8059f",
-        "news-683d5afc47b94e43b4defe6db350c96c",
-        "news-80b434acc0e744a7b6efe9788d328b74",
-        "news-8ea9e8f0a97b46ce8d72322893562f2d",
-        "news-c108c1569848471496f6f2f39e19a265",
-        "news-d4ee8c69c8494ab39c6b4e7dea648fbe",
-        "news-f797fcf21cce4a189b3fb4637d290264"
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d"
       ],
       "archive_complete": 83,
       "archive_missing": [
+        "news-14c0b3764adc4325a4956426179cb1fe",
+        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
+        "news-636b9136d43b4b58b24974d40b0b9d45",
+        "news-6615b1c9a44945feb20b44dbf7048819",
+        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
+        "news-8131ed5ba130403da4661078bee93cee",
+        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
+        "news-a2de725b829e4d7e8d939fdfb9b813a1",
+        "news-b5f53ef4f9164b79b6a207568ac3bb18",
+        "news-fd2b96b5d55e4e1892152818487a003d",
         "news-153c0216bda245c99157124695d9406f",
         "news-4ad0e6e9504d4075949d3fd33c829e28",
         "news-5f4e1c6ef8fd4d819199f0fdaa0ce97b",
@@ -2771,15 +2871,15 @@
       ]
     }
   },
-  "checked_at": "2026-12-27T16:55:29.832086+00:00",
-  "published_stories": 354,
+  "checked_at": "2026-12-28T10:27:53.832962+00:00",
+  "published_stories": 364,
   "target_languages": 48,
-  "technically_complete_languages": 47,
-  "missing_or_stale_translations": 1,
+  "technically_complete_languages": 18,
+  "missing_or_stale_translations": 291,
   "quality_notice": "Machine-translated content; this audit does not certify native-language editorial quality.",
   "languages": {
     "zh": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2787,7 +2887,7 @@
       "complete": true
     },
     "hi": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2795,7 +2895,7 @@
       "complete": true
     },
     "es": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2803,7 +2903,7 @@
       "complete": true
     },
     "ar": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2811,7 +2911,7 @@
       "complete": true
     },
     "fr": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2819,7 +2919,7 @@
       "complete": true
     },
     "bn": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2827,7 +2927,7 @@
       "complete": true
     },
     "pt": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2835,7 +2935,7 @@
       "complete": true
     },
     "id": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2843,7 +2943,7 @@
       "complete": true
     },
     "ur": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2851,7 +2951,7 @@
       "complete": true
     },
     "ru": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2859,7 +2959,7 @@
       "complete": true
     },
     "de": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2867,7 +2967,7 @@
       "complete": true
     },
     "it": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2875,7 +2975,7 @@
       "complete": true
     },
     "pl": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2883,7 +2983,7 @@
       "complete": true
     },
     "nl": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2891,7 +2991,7 @@
       "complete": true
     },
     "uk": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2899,7 +2999,7 @@
       "complete": true
     },
     "ro": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2907,7 +3007,7 @@
       "complete": true
     },
     "tr": {
-      "translated": 353,
+      "translated": 363,
       "missing": 1,
       "stale": 0,
       "invalid": 0,
@@ -2915,7 +3015,7 @@
       "complete": false
     },
     "ja": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2923,7 +3023,7 @@
       "complete": true
     },
     "ko": {
-      "translated": 354,
+      "translated": 364,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2932,235 +3032,235 @@
     },
     "bg": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "cs": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "da": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "et": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "fi": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "el": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "hu": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "ga": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "lv": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "lt": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sk": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sl": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sv": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sq": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "nb": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "az": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "ca": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "eu": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "gl": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "hr": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "mt": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "be": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "bs": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "is": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "mk": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sr": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "ka": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "hy": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "cnr": {
       "translated": 354,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     }
   }
 }
