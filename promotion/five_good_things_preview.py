@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Private 9:16 five-story pilot; no social API calls or uploads."""
+"""Render the verified daily top five stories in 9:16; never upload directly."""
 import argparse, datetime as dt, json, subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
@@ -7,6 +7,7 @@ from bluesky_publish import SITE, TZ, request
 from daily_digest_preview import verified_digest_edition, sentence_list, draw_text
 from reels_publish import ArticlePage, candidate, photo_of, font, fit, similar
 from reel_preview import voice_pipeline, narrate
+from digest_manifest import caption_for, validate
 
 SIZE=(1080,1920)
 BG="#111111"
@@ -35,7 +36,7 @@ def scene(path,item,i,day,extra):
     im=Image.new("RGB",SIZE,BG)
     d=ImageDraw.Draw(im)
     d.text((80,170),"goodworld",font=font(62,True),fill="white")
-    d.text((80,258),f"5 GOOD THINGS TODAY  /  {i+1} OF 5",font=font(30,True),fill=MINT)
+    d.text((80,258),f"TOP 5 GOOD NEWS  /  {i+1} OF 5",font=font(30,True),fill=MINT)
     d.text((80,305),day.strftime("%d %B %Y").upper(),font=font(25,True),fill=MINT)
     d.rectangle((80,350,865,354),fill="#777777")
     s=item["story"]
@@ -61,17 +62,21 @@ def scene(path,item,i,day,extra):
     im.save(path)
     return credit
 
-def build(day,out):
+def build(day,out,pipeline=None):
     all_stories=verified_digest_edition(day)
-    items=[x for s in all_stories if (x:=verified_story(s)) is not None]
+    items=[]
+    for s in all_stories:
+        try:x=verified_story(s)
+        except (ValueError,RuntimeError,OSError):continue
+        if x is not None:items.append(x)
     # Prefer rights-cleared photos and existing editorial video score; text-only
     # fallback is safer than an unlicensed or misleading photograph.
     items.sort(key=lambda x:(x["photo"] is not None,(x["candidate"] or {}).get("score",0)),reverse=True)
     items=items[:5]
     if len(items)!=5:raise ValueError("Five verified stories unavailable")
     out.mkdir(parents=True,exist_ok=True)
-    pipeline=voice_pipeline()
-    intro="Five good things in today’s news."
+    pipeline=pipeline or voice_pipeline()
+    intro="Today’s top five good news stories."
     outro="More good news at GoodWorld dot news."
     total_words=sum(len(x["title"].split()) for x in items)+len((intro+" "+outro).split())
     extras=[""]*5
@@ -92,14 +97,22 @@ def build(day,out):
         raise ValueError("Verified narration exceeds one-minute pilot limit")
     # Keep natural voice; short extra reading time on each story if necessary.
     pad=max(.10,(45.1-sum(durations))/5)
-    if pad>3.0 or sum(durations)+5*pad>59.7:
+    if pad>5.0 or sum(durations)+5*pad>59.7:
         raise ValueError("Narration outside 45–60 second pilot range")
-    clips=[];credits=[]
+    clips=[];records=[]
+    m={"day":day.isoformat(),"slug":"news-digest-"+day.isoformat(),"source":SITE+"/","title":f"Top 5 Good News Stories Today | {day:%d %B %Y}","stories":records,"duration":45,"format":"daily_top5","voice":"af_heart"}
     for i,x in enumerate(items):
         png=out/f"{i:02d}.png";wav=out/f"{i:02d}.wav";mp4=out/f"{i:02d}.mp4"
+        s=x["story"]
+        photo={k:x["candidate"][k] for k in ("credit","rights","image")} if x["photo"] is not None and x["candidate"] else None
+        record={"slug":s["slug"],"url":s["url"],"title":s["title"],"extra":extras[i],"photo":photo}
+        # Preserve the full attribution for every displayed image; if the
+        # shared caption cannot hold it, do not show that photo.
+        records.append(record)
+        if photo and len(caption_for(m))>1700:
+            x["photo"]=None;record["photo"]=None
         credit=scene(png,x,i,day,extras[i])
-        if credit:
-            credits.append(credit+" "+x["candidate"]["rights"])
+        if not credit:record["photo"]=None
         seconds=durations[i]+pad
         subprocess.run(["ffmpeg","-v","error","-y","-loop","1","-framerate","25","-i",str(png),"-i",str(wav),"-af","apad","-t",f"{seconds:.6f}","-c:v","libx264","-preset","fast","-tune","stillimage","-crf","23","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-ar","48000","-ac","1","-movflags","+faststart",str(mp4)],check=True)
         clips.append(mp4.name)
@@ -112,18 +125,18 @@ def build(day,out):
     if not 45<=duration<=60 or not any(x.get("codec_name")=="h264" and x.get("width")==1080 and x.get("height")==1920 and x.get("pix_fmt")=="yuv420p" for x in probe["streams"]) or not any(x.get("codec_name")=="aac" for x in probe["streams"]):
         raise ValueError("Pilot media verification failed")
     if final.stat().st_size>20_000_000:raise ValueError("Pilot exceeds shared video size limit")
-    caption=f"5 good things today | {day:%d %B %Y}\n\nMore good news at goodworld.news.\n\n"
-    # Separate captions retain attribution and distinguish the experiment's UTM
-    # from ordinary daily news. No article URLs in the caption: avoid triggering
-    # existing single-story YouTube duplicate detection.
-    for i,x in enumerate(items,1):
-        caption+=f"{i}. {x['story']['title']}\n"
-    if credits:caption+="\nPhoto credits:\n"+"\n".join(credits)
+    m["duration"]=duration
+    caption=caption_for(m)
+    validate(m,caption,day)
+    (out/"caption.txt").write_text(caption,encoding="utf-8")
+    (out/"manifest.json").write_text(json.dumps(m,ensure_ascii=False,indent=2),encoding="utf-8")
     for channel in ("youtube","instagram","facebook"):
         text=caption+f"\n\n{SITE}/?utm_source={channel}&utm_medium=social&utm_campaign=five_good_things"
         (out/f"caption-{channel}.txt").write_text(text,encoding="utf-8")
-    (out/"manifest.json").write_text(json.dumps({"day":day.isoformat(),"title":f"5 Good Things Today | {day:%d %B %Y}","stories":[{"slug":x["story"]["slug"],"url":x["story"]["url"],"title":x["story"]["title"]} for x in items],"duration":duration,"format":"vertical_pilot","voice":"af_heart","photos":len(credits),"published":False},indent=2),encoding="utf-8")
-    print(f"Verified five-story vertical pilot: {duration:.1f}s, {len(credits)} credited photos, no upload",flush=True)
+    # Standard shared queue filename; preview keeps its descriptive filename.
+    (out/"GoodWorld_Reel.mp4").write_bytes(final.read_bytes())
+    print(f"Verified five-story digest: {duration:.1f}s, {sum(bool(s['photo']) for s in records)} credited photos, no upload",flush=True)
+    return final,caption
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()

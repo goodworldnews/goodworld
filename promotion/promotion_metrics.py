@@ -233,7 +233,8 @@ def youtube():
         for v in videos:
             sn=v["snippet"];st=v.get("statistics",{})
             if sn["channelId"]!=CHANNEL or v["status"]["privacyStatus"]!="public":continue
-            slug=story_slug(sn.get("description",""))
+            digest=re.search(r"(?m)^GoodWorld daily digest: (\d{4}-\d{2}-\d{2})$",sn.get("description",""))
+            slug="news-digest-"+digest[1] if digest else story_slug(sn.get("description",""))
             if not slug and v["id"]=="RaAGfKNf-Tg":slug="news-b31811babe1e45b7bf5f3a295dec6854"
             if not slug:continue
             day=local_day(sn["publishedAt"])
@@ -243,6 +244,8 @@ def youtube():
     # Full cohort, not just the five winners. No private viewer information.
     result["cohort"]=[dict(video_id=r["video_id"],slug=r["slug"],day=r["day"].isoformat(),views=r["views"],likes=r["likes"],comments=r["comments"]) for r in rows]
     result.update(views_30d=total(rows,"views"),channel_views_total=number(stats.get("viewCount")),channel_videos_total=number(stats.get("videoCount")))
+    digests=[r for r in rows if r["slug"].startswith("news-digest-")]
+    result["digest_30d"]={"posts":len(digests),"views":total(digests,"views"),"likes":total(digests,"likes")}
     return result
 
 def pinterest():

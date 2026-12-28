@@ -315,6 +315,32 @@ def prepare_queue(target_day=None):
     if target_day==now.date():
         try:bridge("queue-clean")
         except RuntimeError:print("Old queue cleanup unavailable; no current files removed",flush=True)
+    # Slot 6 belongs exclusively to the current edition digest. Never fill it
+    # with an ordinary story if today’s full live edition is unavailable.
+    pipeline=None
+    if 6 in slots:
+        slots.remove(6)
+        try:
+            from five_good_things_preview import build as build_digest
+            from reel_preview import voice_pipeline
+            from youtube_publish import manifest as validate
+            pipeline=voice_pipeline()
+            with tempfile.TemporaryDirectory(prefix="goodworld-digest-") as tmp:
+                out=Path(tmp)
+                _,caption=build_digest(target_day,out,pipeline)
+                slug,title,_,raw=validate(out)
+                m=json.loads((out/"manifest.json").read_text("utf-8"))
+                payload=dict(title=title,caption=caption,manifest=m,sha256=hashlib.sha256(raw).hexdigest())
+                enc=base64.b64encode(json.dumps(payload,ensure_ascii=False,separators=(",",":")).encode()).decode("ascii")
+                if len(enc)>10000:raise ValueError("Digest metadata too large")
+                if 6 not in preparation_slots(dt.datetime.now(TZ),target_day,occupied):raise ValueError("Digest slot elapsed")
+                res=bridge("queue-put",slug,raw,"video/mp4",{**extra,"x-gw-slot":"6","x-gw-meta":enc})
+                if res.get("ok") is not True or res.get("slot")!=6 or res.get("slug")!=slug:raise ValueError("Digest queue not confirmed")
+                print("Ready top-five digest slot 6:",slug,flush=True)
+                occupied.add(6)
+        except Exception as e:
+            print("::warning::Daily digest not prepared:",type(e).__name__,str(e) if isinstance(e,(ValueError,RuntimeError)) else "safe diagnostic",flush=True)
+    if not slots:return
     used={r["slug"] for r in rows}|set(q["used"])
     feed=recent_feed()
     if not feed:raise ValueError("No current or recent published stories")
@@ -331,7 +357,7 @@ def prepare_queue(target_day=None):
             print("::warning::Partial queue: no additional legally eligible recent stories; existing files retained",flush=True);return
         raise ValueError("No legally eligible videos")
     from reel_preview import voice_pipeline
-    pipeline=voice_pipeline()
+    pipeline=pipeline or voice_pipeline()
     for c in candidates:
         slots=[slot for slot in slots if slot in preparation_slots(dt.datetime.now(TZ),target_day,occupied)]
         if not slots:break
@@ -383,16 +409,25 @@ def load_queued(out,catchup=False):
     q=bridge("queue-get",extra={"x-gw-catchup":"1"} if catchup else None)
     if q.get("ready") is not True:return None
     slug=q["slug"];m=q["manifest"];caption=q["caption"]
-    if m.get("slug")!=slug or m.get("source")!=SITE+"/stories/"+slug+".html" or q["title"]!=caption.split("\n",1)[0]:raise ValueError("Invalid queue manifest")
+    digest=q["slot"]==6
+    if m.get("slug")!=slug or q["title"]!=caption.split("\n",1)[0]:raise ValueError("Invalid queue manifest")
+    if digest:
+        from digest_manifest import validate as validate_digest
+        validate_digest(m,caption,dt.datetime.now(TZ).date())
+    elif m.get("source")!=SITE+"/stories/"+slug+".html" or m.get("format")=="daily_top5":raise ValueError("Invalid ordinary queue manifest")
     parsed=u.urlsplit(q["video_url"])
     if parsed.scheme!="https" or parsed.netloc!="jdmpmrhyjitmjyjuhtds.supabase.co" or not parsed.path.startswith("/storage/v1/object/sign/goodworld-reels-private/queue/"):raise ValueError("Unexpected private video URL")
     raw,mime=request(q["video_url"],limit=20000000)
     if len(raw)!=q["byte_count"] or hashlib.sha256(raw).hexdigest()!=q["sha256"]:raise ValueError("Queued video checksum mismatch")
     # Revalidate the live story and its license immediately before distribution.
-    today=dt.datetime.now(TZ).date()
-    story=next((x for x in recent_feed() if x["slug"]==slug),None)
-    current=candidate(story) if story else None
-    if not current or current["title"]!=q["title"] or current["credit"]!=compact_credit(m["credit"]) or current["rights"]!=m.get("full_rights",m["rights"]) or ("full_rights" in m and m["rights"]!=m["source"]) or current["summary"] not in caption:raise ValueError("Article or photo provenance changed after rendering")
+    if digest:
+        from digest_manifest import revalidate
+        revalidate(m,caption)
+    else:
+        today=dt.datetime.now(TZ).date()
+        story=next((x for x in recent_feed() if x["slug"]==slug),None)
+        current=candidate(story) if story else None
+        if not current or current["title"]!=q["title"] or current["credit"]!=compact_credit(m["credit"]) or current["rights"]!=m.get("full_rights",m["rights"]) or ("full_rights" in m and m["rights"]!=m["source"]) or current["summary"] not in caption:raise ValueError("Article or photo provenance changed after rendering")
     out.mkdir(parents=True,exist_ok=True)
     video=out/"GoodWorld_Reel.mp4";video.write_bytes(raw)
     (out/"caption.txt").write_text(caption,encoding="utf-8")

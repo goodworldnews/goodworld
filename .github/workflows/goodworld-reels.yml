@@ -2,7 +2,7 @@ name: GoodWorld daily Reels
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/goodworld-reels.yml','promotion/reels_publish.py','promotion/youtube_publish.py']
+    paths: ['.github/workflows/goodworld-reels.yml','promotion/reels_publish.py','promotion/youtube_publish.py','promotion/digest_manifest.py','promotion/five_good_things_preview.py']
   workflow_dispatch:
     inputs:
       publish:
@@ -91,12 +91,25 @@ jobs:
         with:
           persist-credentials: false
       - name: Validate code
-        run: python3 -m py_compile promotion/reels_publish.py promotion/youtube_publish.py
+        run: python3 -m py_compile promotion/reels_publish.py promotion/youtube_publish.py promotion/digest_manifest.py promotion/five_good_things_preview.py
       - name: Verify queue read-only on push
         if: env.MODE == 'check'
         run: |
           python3 -m pip install Pillow==12.1.1
           python3 promotion/reels_publish.py --mode check
+          cd promotion
+          python3 - <<'PY'
+          from digest_manifest import validate,caption_for,description_for,is_digest
+          from bluesky_publish import SITE
+          m={"day":"2026-12-28","slug":"news-digest-2026-12-28","source":SITE+"/","title":"Top 5 Good News Stories Today | 28 December 2026","duration":52,"format":"daily_top5","voice":"af_heart","stories":[{"slug":f"news-test-{i}","url":SITE+f"/stories/news-test-{i}.html","title":f"Verified test story {i}","extra":"","photo":None} for i in range(5)]}
+          caption=caption_for(m)
+          assert validate(m,caption).isoformat()=="2026-12-28"
+          assert is_digest(description_for(m,caption))
+          try: validate(m,caption+"wrong")
+          except ValueError: pass
+          else: raise AssertionError("Invalid digest caption accepted")
+          print("Digest metadata tests passed")
+          PY
       - name: Install tested Kokoro CPU stack for morning preparation only
         if: env.MODE == 'prepare' || env.MODE == 'rebuild-queue'
         run: |
@@ -151,7 +164,7 @@ jobs:
           persist-credentials: false
       - name: Validate code and install lightweight dependencies
         run: |
-          python3 -m py_compile promotion/reels_publish.py promotion/youtube_publish.py
+          python3 -m py_compile promotion/reels_publish.py promotion/youtube_publish.py promotion/digest_manifest.py promotion/five_good_things_preview.py
           python3 -m pip install Pillow==12.1.1
       - name: Publish only an already prepared video to Instagram
         if: needs.plan.outputs.mode == 'instagram-only'
@@ -181,7 +194,7 @@ jobs:
           persist-credentials: false
       - name: Validate code and install lightweight dependencies
         run: |
-          python3 -m py_compile promotion/reels_publish.py promotion/youtube_publish.py
+          python3 -m py_compile promotion/reels_publish.py promotion/youtube_publish.py promotion/digest_manifest.py promotion/five_good_things_preview.py
           python3 -m pip install Pillow==12.1.1
       - name: Publish or verify YouTube independently
         env:

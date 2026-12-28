@@ -43,6 +43,14 @@ def local_day(v):
     return dt.datetime.fromisoformat(v.replace("Z","+00:00")).astimezone(TZ).date()
 def manifest(out):
     m=json.loads((out/"manifest.json").read_text("utf-8"))
+    if m.get("format")=="daily_top5":
+        from digest_manifest import description_for,validate
+        caption=(out/"caption.txt").read_text("utf-8")
+        validate(m,caption)
+        video=(out/"GoodWorld_Reel.mp4").read_bytes()
+        if not 10000<=len(video)<=20000000 or video[4:8]!=b"ftyp":raise ValueError("Invalid digest MP4")
+        metadata={"snippet":{"title":m["title"]+" #Shorts","description":description_for(m,caption),"categoryId":"25","defaultLanguage":"en","defaultAudioLanguage":"en"},"status":{"privacyStatus":"public","selfDeclaredMadeForKids":False,"containsSyntheticMedia":True}}
+        return m["slug"],m["title"],metadata,video
     slug=m.get("slug","");source=SITE+"/stories/"+slug+".html"
     if not re.fullmatch(r"news-[a-z0-9-]{1,100}",slug) or m.get("source")!=source or m.get("voice")!="af_heart" or not 20<=m["duration"]<=40 or not m.get("credit") or not m.get("rights"):raise ValueError("Invalid verified Reel manifest")
     caption=(out/"caption.txt").read_text("utf-8")
@@ -116,7 +124,13 @@ def main(mode,out):
     slug,headline,metadata,video=manifest(out)
     if loaded[0]!=slug or loaded[3]["sha256"]!=hashlib.sha256(video).hexdigest():raise ValueError("Prepared video mismatch")
     rows=uploads(t,me["contentDetails"]["relatedPlaylists"]["uploads"])
-    if any(slug in r["snippet"].get("description","") or r["snippet"].get("title","")==metadata["snippet"]["title"] for r in rows):
+    from digest_manifest import is_digest,MARKER
+    if slot==6:
+        if slug!="news-digest-"+now.date().isoformat():raise ValueError("Wrong digest edition")
+        duplicate=any(MARKER+now.date().isoformat() in r["snippet"].get("description","") or r["snippet"].get("title","")==metadata["snippet"]["title"] for r in rows)
+    else:
+        duplicate=any(not is_digest(r["snippet"].get("description","")) and (slug in r["snippet"].get("description","") or r["snippet"].get("title","")==metadata["snippet"]["title"]) for r in rows)
+    if duplicate:
         print("YouTube already has this story; no upload");return
     if sum(local_day(r["snippet"]["publishedAt"])==now.date() for r in rows)>=6:
         print("YouTube daily limit reached");return
