@@ -1,5 +1,5 @@
 {
-  "local_date": "2026-12-28",
+  "local_date": "2026-12-29",
   "today_published": 10,
   "today_editorial_complete": 0,
   "today_editorial_expected": 100,
@@ -7,19 +7,29 @@
     "ru": {
       "today_complete": 0,
       "today_missing": [
-        "news-14c0b3764adc4325a4956426179cb1fe",
-        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
-        "news-636b9136d43b4b58b24974d40b0b9d45",
-        "news-6615b1c9a44945feb20b44dbf7048819",
-        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
-        "news-8131ed5ba130403da4661078bee93cee",
-        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
-        "news-a2de725b829e4d7e8d939fdfb9b813a1",
-        "news-b5f53ef4f9164b79b6a207568ac3bb18",
-        "news-fd2b96b5d55e4e1892152818487a003d"
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
       ],
       "archive_complete": 131,
       "archive_missing": [
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c",
         "news-14c0b3764adc4325a4956426179cb1fe",
         "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
         "news-636b9136d43b4b58b24974d40b0b9d45",
@@ -258,19 +268,29 @@
     "es": {
       "today_complete": 0,
       "today_missing": [
-        "news-14c0b3764adc4325a4956426179cb1fe",
-        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
-        "news-636b9136d43b4b58b24974d40b0b9d45",
-        "news-6615b1c9a44945feb20b44dbf7048819",
-        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
-        "news-8131ed5ba130403da4661078bee93cee",
-        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
-        "news-a2de725b829e4d7e8d939fdfb9b813a1",
-        "news-b5f53ef4f9164b79b6a207568ac3bb18",
-        "news-fd2b96b5d55e4e1892152818487a003d"
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
       ],
       "archive_complete": 89,
       "archive_missing": [
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c",
         "news-14c0b3764adc4325a4956426179cb1fe",
         "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
         "news-636b9136d43b4b58b24974d40b0b9d45",
@@ -551,19 +571,29 @@
     "fr": {
       "today_complete": 0,
       "today_missing": [
-        "news-14c0b3764adc4325a4956426179cb1fe",
-        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
-        "news-636b9136d43b4b58b24974d40b0b9d45",
-        "news-6615b1c9a44945feb20b44dbf7048819",
-        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
-        "news-8131ed5ba130403da4661078bee93cee",
-        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
-        "news-a2de725b829e4d7e8d939fdfb9b813a1",
-        "news-b5f53ef4f9164b79b6a207568ac3bb18",
-        "news-fd2b96b5d55e4e1892152818487a003d"
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
       ],
       "archive_complete": 82,
       "archive_missing": [
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c",
         "news-14c0b3764adc4325a4956426179cb1fe",
         "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
         "news-636b9136d43b4b58b24974d40b0b9d45",
@@ -851,19 +881,29 @@
     "pt": {
       "today_complete": 0,
       "today_missing": [
-        "news-14c0b3764adc4325a4956426179cb1fe",
-        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
-        "news-636b9136d43b4b58b24974d40b0b9d45",
-        "news-6615b1c9a44945feb20b44dbf7048819",
-        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
-        "news-8131ed5ba130403da4661078bee93cee",
-        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
-        "news-a2de725b829e4d7e8d939fdfb9b813a1",
-        "news-b5f53ef4f9164b79b6a207568ac3bb18",
-        "news-fd2b96b5d55e4e1892152818487a003d"
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c",
         "news-14c0b3764adc4325a4956426179cb1fe",
         "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
         "news-636b9136d43b4b58b24974d40b0b9d45",
@@ -1152,19 +1192,29 @@
     "zh": {
       "today_complete": 0,
       "today_missing": [
-        "news-14c0b3764adc4325a4956426179cb1fe",
-        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
-        "news-636b9136d43b4b58b24974d40b0b9d45",
-        "news-6615b1c9a44945feb20b44dbf7048819",
-        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
-        "news-8131ed5ba130403da4661078bee93cee",
-        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
-        "news-a2de725b829e4d7e8d939fdfb9b813a1",
-        "news-b5f53ef4f9164b79b6a207568ac3bb18",
-        "news-fd2b96b5d55e4e1892152818487a003d"
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c",
         "news-14c0b3764adc4325a4956426179cb1fe",
         "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
         "news-636b9136d43b4b58b24974d40b0b9d45",
@@ -1453,19 +1503,29 @@
     "hi": {
       "today_complete": 0,
       "today_missing": [
-        "news-14c0b3764adc4325a4956426179cb1fe",
-        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
-        "news-636b9136d43b4b58b24974d40b0b9d45",
-        "news-6615b1c9a44945feb20b44dbf7048819",
-        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
-        "news-8131ed5ba130403da4661078bee93cee",
-        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
-        "news-a2de725b829e4d7e8d939fdfb9b813a1",
-        "news-b5f53ef4f9164b79b6a207568ac3bb18",
-        "news-fd2b96b5d55e4e1892152818487a003d"
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c",
         "news-14c0b3764adc4325a4956426179cb1fe",
         "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
         "news-636b9136d43b4b58b24974d40b0b9d45",
@@ -1754,19 +1814,29 @@
     "ar": {
       "today_complete": 0,
       "today_missing": [
-        "news-14c0b3764adc4325a4956426179cb1fe",
-        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
-        "news-636b9136d43b4b58b24974d40b0b9d45",
-        "news-6615b1c9a44945feb20b44dbf7048819",
-        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
-        "news-8131ed5ba130403da4661078bee93cee",
-        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
-        "news-a2de725b829e4d7e8d939fdfb9b813a1",
-        "news-b5f53ef4f9164b79b6a207568ac3bb18",
-        "news-fd2b96b5d55e4e1892152818487a003d"
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
       ],
       "archive_complete": 163,
       "archive_missing": [
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c",
         "news-14c0b3764adc4325a4956426179cb1fe",
         "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
         "news-636b9136d43b4b58b24974d40b0b9d45",
@@ -1973,19 +2043,29 @@
     "bn": {
       "today_complete": 0,
       "today_missing": [
-        "news-14c0b3764adc4325a4956426179cb1fe",
-        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
-        "news-636b9136d43b4b58b24974d40b0b9d45",
-        "news-6615b1c9a44945feb20b44dbf7048819",
-        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
-        "news-8131ed5ba130403da4661078bee93cee",
-        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
-        "news-a2de725b829e4d7e8d939fdfb9b813a1",
-        "news-b5f53ef4f9164b79b6a207568ac3bb18",
-        "news-fd2b96b5d55e4e1892152818487a003d"
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
       ],
       "archive_complete": 82,
       "archive_missing": [
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c",
         "news-14c0b3764adc4325a4956426179cb1fe",
         "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
         "news-636b9136d43b4b58b24974d40b0b9d45",
@@ -2273,19 +2353,29 @@
     "id": {
       "today_complete": 0,
       "today_missing": [
-        "news-14c0b3764adc4325a4956426179cb1fe",
-        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
-        "news-636b9136d43b4b58b24974d40b0b9d45",
-        "news-6615b1c9a44945feb20b44dbf7048819",
-        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
-        "news-8131ed5ba130403da4661078bee93cee",
-        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
-        "news-a2de725b829e4d7e8d939fdfb9b813a1",
-        "news-b5f53ef4f9164b79b6a207568ac3bb18",
-        "news-fd2b96b5d55e4e1892152818487a003d"
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c",
         "news-14c0b3764adc4325a4956426179cb1fe",
         "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
         "news-636b9136d43b4b58b24974d40b0b9d45",
@@ -2574,19 +2664,29 @@
     "ur": {
       "today_complete": 0,
       "today_missing": [
-        "news-14c0b3764adc4325a4956426179cb1fe",
-        "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
-        "news-636b9136d43b4b58b24974d40b0b9d45",
-        "news-6615b1c9a44945feb20b44dbf7048819",
-        "news-7ca0bdd4fbf34fe4afd2252c7c43f226",
-        "news-8131ed5ba130403da4661078bee93cee",
-        "news-9d31534a9bdf4a16a1ff3f3b678c5154",
-        "news-a2de725b829e4d7e8d939fdfb9b813a1",
-        "news-b5f53ef4f9164b79b6a207568ac3bb18",
-        "news-fd2b96b5d55e4e1892152818487a003d"
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
       ],
       "archive_complete": 83,
       "archive_missing": [
+        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
+        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
+        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
+        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
+        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
+        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
+        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
+        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
+        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
+        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c",
         "news-14c0b3764adc4325a4956426179cb1fe",
         "news-410cad8d6c514c6fa2acd63bf9ad7e4b",
         "news-636b9136d43b4b58b24974d40b0b9d45",
@@ -2871,15 +2971,15 @@
       ]
     }
   },
-  "checked_at": "2026-12-28T17:10:25.761706+00:00",
-  "published_stories": 364,
+  "checked_at": "2026-12-29T10:17:05.667477+00:00",
+  "published_stories": 374,
   "target_languages": 48,
-  "technically_complete_languages": 47,
-  "missing_or_stale_translations": 1,
+  "technically_complete_languages": 18,
+  "missing_or_stale_translations": 291,
   "quality_notice": "Machine-translated content; this audit does not certify native-language editorial quality.",
   "languages": {
     "zh": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2887,7 +2987,7 @@
       "complete": true
     },
     "hi": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2895,7 +2995,7 @@
       "complete": true
     },
     "es": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2903,7 +3003,7 @@
       "complete": true
     },
     "ar": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2911,7 +3011,7 @@
       "complete": true
     },
     "fr": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2919,7 +3019,7 @@
       "complete": true
     },
     "bn": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2927,7 +3027,7 @@
       "complete": true
     },
     "pt": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2935,7 +3035,7 @@
       "complete": true
     },
     "id": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2943,7 +3043,7 @@
       "complete": true
     },
     "ur": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2951,7 +3051,7 @@
       "complete": true
     },
     "ru": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2959,7 +3059,7 @@
       "complete": true
     },
     "de": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2967,7 +3067,7 @@
       "complete": true
     },
     "it": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2975,7 +3075,7 @@
       "complete": true
     },
     "pl": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2983,7 +3083,7 @@
       "complete": true
     },
     "nl": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2991,7 +3091,7 @@
       "complete": true
     },
     "uk": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2999,7 +3099,7 @@
       "complete": true
     },
     "ro": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3007,7 +3107,7 @@
       "complete": true
     },
     "tr": {
-      "translated": 363,
+      "translated": 373,
       "missing": 1,
       "stale": 0,
       "invalid": 0,
@@ -3015,7 +3115,7 @@
       "complete": false
     },
     "ja": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3023,7 +3123,7 @@
       "complete": true
     },
     "ko": {
-      "translated": 364,
+      "translated": 374,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3032,235 +3132,235 @@
     },
     "bg": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "cs": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "da": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "et": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "fi": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "el": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "hu": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "ga": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "lv": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "lt": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sk": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sl": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sv": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sq": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "nb": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "az": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "ca": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "eu": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "gl": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "hr": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "mt": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "be": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "bs": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "is": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "mk": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sr": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "ka": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "hy": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "cnr": {
       "translated": 364,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     }
   }
 }
