@@ -1,5 +1,5 @@
 {
-  "local_date": "2026-12-29",
+  "local_date": "2026-12-30",
   "today_published": 10,
   "today_editorial_complete": 0,
   "today_editorial_expected": 100,
@@ -7,19 +7,29 @@
     "ru": {
       "today_complete": 0,
       "today_missing": [
-        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
-        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
-        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
-        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
-        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
-        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
-        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
-        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
-        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
-        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4"
       ],
       "archive_complete": 131,
       "archive_missing": [
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4",
         "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
         "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
         "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
@@ -268,19 +278,29 @@
     "es": {
       "today_complete": 0,
       "today_missing": [
-        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
-        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
-        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
-        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
-        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
-        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
-        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
-        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
-        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
-        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4"
       ],
       "archive_complete": 89,
       "archive_missing": [
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4",
         "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
         "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
         "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
@@ -571,19 +591,29 @@
     "fr": {
       "today_complete": 0,
       "today_missing": [
-        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
-        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
-        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
-        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
-        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
-        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
-        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
-        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
-        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
-        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4"
       ],
       "archive_complete": 82,
       "archive_missing": [
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4",
         "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
         "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
         "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
@@ -881,19 +911,29 @@
     "pt": {
       "today_complete": 0,
       "today_missing": [
-        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
-        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
-        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
-        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
-        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
-        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
-        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
-        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
-        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
-        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4",
         "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
         "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
         "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
@@ -1192,19 +1232,29 @@
     "zh": {
       "today_complete": 0,
       "today_missing": [
-        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
-        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
-        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
-        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
-        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
-        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
-        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
-        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
-        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
-        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4",
         "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
         "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
         "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
@@ -1503,19 +1553,29 @@
     "hi": {
       "today_complete": 0,
       "today_missing": [
-        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
-        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
-        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
-        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
-        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
-        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
-        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
-        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
-        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
-        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4",
         "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
         "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
         "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
@@ -1814,19 +1874,29 @@
     "ar": {
       "today_complete": 0,
       "today_missing": [
-        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
-        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
-        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
-        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
-        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
-        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
-        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
-        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
-        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
-        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4"
       ],
       "archive_complete": 163,
       "archive_missing": [
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4",
         "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
         "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
         "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
@@ -2043,19 +2113,29 @@
     "bn": {
       "today_complete": 0,
       "today_missing": [
-        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
-        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
-        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
-        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
-        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
-        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
-        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
-        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
-        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
-        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4"
       ],
       "archive_complete": 82,
       "archive_missing": [
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4",
         "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
         "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
         "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
@@ -2353,19 +2433,29 @@
     "id": {
       "today_complete": 0,
       "today_missing": [
-        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
-        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
-        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
-        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
-        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
-        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
-        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
-        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
-        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
-        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4",
         "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
         "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
         "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
@@ -2664,19 +2754,29 @@
     "ur": {
       "today_complete": 0,
       "today_missing": [
-        "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
-        "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
-        "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
-        "news-keyhaven-renews-a-tidal-barrier-protecting-around-40-properties-57cbda76bb4a485d",
-        "news-elephant-seal-pup-odin-returns-to-the-pacific-after-55-days-in-care-651cc8e149694368",
-        "news-kidney-transplant-succeeds-through-new-nhs-organ-assessment-programme-6b319ebe0d004bdc",
-        "news-premature-twins-return-home-together-in-time-for-christmas-8831d9f74260494e",
-        "news-a-chance-x-ray-scan-reveals-a-100-million-year-old-flower-90215248c71d41ba",
-        "news-431-people-set-christmas-ornament-exchange-record-in-nagoya-b84df70678e2402e",
-        "news-euclid-gives-astronomers-their-largest-catalogue-cosmic-magnifying-glasses-c0f9d78bd038482c"
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4"
       ],
       "archive_complete": 83,
       "archive_missing": [
+        "news-ai-helps-direct-relief-flag-a-risky-route-for-temperature-sensitive-medicine-11c81e514fc24161",
+        "news-researchers-reveal-hidden-stages-of-forever-chemical-breakdown-393bea1c641344bb",
+        "news-wildlife-returns-as-brazilian-coastal-communities-restore-mangroves-8e8a2e52657a49a2",
+        "news-lottery-winner-neil-jones-earns-world-blackball-team-title-at-62-90eb5f2f779a46a6",
+        "news-divers-and-a-crane-help-renew-lymingtons-coastal-flood-defences-9e9c03f532f7488e",
+        "news-wisconsins-first-heart-lung-and-kidney-transplant-brings-father-home-b87755f08f3a47de",
+        "news-houston-outreach-team-reunites-missing-mother-with-daughter-for-christmas-d46178d71555412d",
+        "news-washington-neighbor-helps-woman-and-her-dog-escape-a-group-of-coyotes-d470ff443195464a",
+        "news-vienna-museum-identifies-a-rare-bernini-portrait-in-its-collection-efb3c87da3e64bed",
+        "news-family-philanthropy-secures-vast-australian-wildlife-sanctuary-fbdd70c8782848e4",
         "news-new-zealands-oldest-known-fairy-tern-becomes-a-father-again-at-23-00167baeb28444fd",
         "news-kentucky-teenager-completes-decade-giving-20-836-winter-clothing-donations-3e51b12353f14441",
         "news-astronomers-spot-over-800-previously-undocumented-objects-in-hubble-images-43668017bb2a4eac",
@@ -2971,15 +3071,15 @@
       ]
     }
   },
-  "checked_at": "2026-12-29T17:07:45.247856+00:00",
-  "published_stories": 374,
+  "checked_at": "2026-12-30T10:12:04.514647+00:00",
+  "published_stories": 384,
   "target_languages": 48,
-  "technically_complete_languages": 42,
-  "missing_or_stale_translations": 10,
+  "technically_complete_languages": 12,
+  "missing_or_stale_translations": 318,
   "quality_notice": "Machine-translated content; this audit does not certify native-language editorial quality.",
   "languages": {
     "zh": {
-      "translated": 374,
+      "translated": 384,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -2987,23 +3087,23 @@
       "complete": true
     },
     "hi": {
-      "translated": 374,
-      "missing": 0,
+      "translated": 382,
+      "missing": 2,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "es": {
-      "translated": 374,
-      "missing": 0,
+      "translated": 383,
+      "missing": 1,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "ar": {
-      "translated": 374,
+      "translated": 384,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3011,7 +3111,7 @@
       "complete": true
     },
     "fr": {
-      "translated": 374,
+      "translated": 384,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3019,15 +3119,15 @@
       "complete": true
     },
     "bn": {
-      "translated": 374,
-      "missing": 0,
+      "translated": 383,
+      "missing": 1,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "pt": {
-      "translated": 374,
+      "translated": 384,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3035,7 +3135,7 @@
       "complete": true
     },
     "id": {
-      "translated": 374,
+      "translated": 384,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3043,15 +3143,15 @@
       "complete": true
     },
     "ur": {
-      "translated": 374,
-      "missing": 0,
+      "translated": 378,
+      "missing": 6,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "ru": {
-      "translated": 374,
+      "translated": 384,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3059,7 +3159,7 @@
       "complete": true
     },
     "de": {
-      "translated": 374,
+      "translated": 384,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3067,7 +3167,7 @@
       "complete": true
     },
     "it": {
-      "translated": 374,
+      "translated": 384,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3075,15 +3175,15 @@
       "complete": true
     },
     "pl": {
-      "translated": 374,
-      "missing": 0,
+      "translated": 383,
+      "missing": 1,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "nl": {
-      "translated": 374,
+      "translated": 384,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3091,7 +3191,7 @@
       "complete": true
     },
     "uk": {
-      "translated": 374,
+      "translated": 384,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3099,7 +3199,7 @@
       "complete": true
     },
     "ro": {
-      "translated": 374,
+      "translated": 384,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3107,15 +3207,15 @@
       "complete": true
     },
     "tr": {
-      "translated": 373,
-      "missing": 1,
+      "translated": 380,
+      "missing": 4,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
       "complete": false
     },
     "ja": {
-      "translated": 374,
+      "translated": 384,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3123,72 +3223,72 @@
       "complete": true
     },
     "ko": {
-      "translated": 374,
-      "missing": 0,
+      "translated": 380,
+      "missing": 4,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "bg": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "cs": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "da": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "et": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "fi": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "el": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "hu": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "ga": {
       "translated": 373,
-      "missing": 1,
+      "missing": 11,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3196,63 +3296,63 @@
     },
     "lv": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "lt": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sk": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sl": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sv": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sq": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "nb": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "az": {
       "translated": 369,
-      "missing": 5,
+      "missing": 15,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3260,15 +3360,15 @@
     },
     "ca": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "eu": {
       "translated": 373,
-      "missing": 1,
+      "missing": 11,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3276,71 +3376,71 @@
     },
     "gl": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "hr": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "mt": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "be": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "bs": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "is": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "mk": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sr": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "ka": {
       "translated": 373,
-      "missing": 1,
+      "missing": 11,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3348,7 +3448,7 @@
     },
     "hy": {
       "translated": 373,
-      "missing": 1,
+      "missing": 11,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3356,11 +3456,11 @@
     },
     "cnr": {
       "translated": 374,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     }
   }
 }
