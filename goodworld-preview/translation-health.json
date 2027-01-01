@@ -1,5 +1,5 @@
 {
-  "local_date": "2026-12-31",
+  "local_date": "2027-01-01",
   "today_published": 10,
   "today_editorial_complete": 0,
   "today_editorial_expected": 100,
@@ -7,19 +7,29 @@
     "ru": {
       "today_complete": 0,
       "today_missing": [
-        "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
-        "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
-        "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
-        "news-san-franciscos-market-street-stations-reach-28-completed-escalators-833bc7574a214aba",
-        "news-three-photon-counting-ct-scanners-shipped-to-hospitals-across-china-888b95945e114c7f",
-        "news-metal-detectorist-uncovers-rare-viking-jewellery-on-the-isle-of-man-b070c8296f454bf4",
-        "news-simon-ehammer-ends-a-14-year-wait-for-a-new-heptathlon-world-record-d0ccb4fa3d58407b",
-        "news-spanish-archaeologists-illuminate-final-chapter-iberian-megalithic-f56ddb373f584913",
-        "news-escaped-tiger-safely-recaptured-alive-in-southern-india-f830ff8bbcc741c8",
-        "news-irish-mother-reunites-with-her-sons-after-56-months-apart-fb1d636708e64083"
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b"
       ],
       "archive_complete": 131,
       "archive_missing": [
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b",
         "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
         "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
         "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
@@ -288,19 +298,29 @@
     "es": {
       "today_complete": 0,
       "today_missing": [
-        "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
-        "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
-        "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
-        "news-san-franciscos-market-street-stations-reach-28-completed-escalators-833bc7574a214aba",
-        "news-three-photon-counting-ct-scanners-shipped-to-hospitals-across-china-888b95945e114c7f",
-        "news-metal-detectorist-uncovers-rare-viking-jewellery-on-the-isle-of-man-b070c8296f454bf4",
-        "news-simon-ehammer-ends-a-14-year-wait-for-a-new-heptathlon-world-record-d0ccb4fa3d58407b",
-        "news-spanish-archaeologists-illuminate-final-chapter-iberian-megalithic-f56ddb373f584913",
-        "news-escaped-tiger-safely-recaptured-alive-in-southern-india-f830ff8bbcc741c8",
-        "news-irish-mother-reunites-with-her-sons-after-56-months-apart-fb1d636708e64083"
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b"
       ],
       "archive_complete": 89,
       "archive_missing": [
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b",
         "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
         "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
         "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
@@ -611,19 +631,29 @@
     "fr": {
       "today_complete": 0,
       "today_missing": [
-        "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
-        "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
-        "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
-        "news-san-franciscos-market-street-stations-reach-28-completed-escalators-833bc7574a214aba",
-        "news-three-photon-counting-ct-scanners-shipped-to-hospitals-across-china-888b95945e114c7f",
-        "news-metal-detectorist-uncovers-rare-viking-jewellery-on-the-isle-of-man-b070c8296f454bf4",
-        "news-simon-ehammer-ends-a-14-year-wait-for-a-new-heptathlon-world-record-d0ccb4fa3d58407b",
-        "news-spanish-archaeologists-illuminate-final-chapter-iberian-megalithic-f56ddb373f584913",
-        "news-escaped-tiger-safely-recaptured-alive-in-southern-india-f830ff8bbcc741c8",
-        "news-irish-mother-reunites-with-her-sons-after-56-months-apart-fb1d636708e64083"
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b"
       ],
       "archive_complete": 82,
       "archive_missing": [
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b",
         "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
         "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
         "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
@@ -941,19 +971,29 @@
     "pt": {
       "today_complete": 0,
       "today_missing": [
-        "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
-        "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
-        "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
-        "news-san-franciscos-market-street-stations-reach-28-completed-escalators-833bc7574a214aba",
-        "news-three-photon-counting-ct-scanners-shipped-to-hospitals-across-china-888b95945e114c7f",
-        "news-metal-detectorist-uncovers-rare-viking-jewellery-on-the-isle-of-man-b070c8296f454bf4",
-        "news-simon-ehammer-ends-a-14-year-wait-for-a-new-heptathlon-world-record-d0ccb4fa3d58407b",
-        "news-spanish-archaeologists-illuminate-final-chapter-iberian-megalithic-f56ddb373f584913",
-        "news-escaped-tiger-safely-recaptured-alive-in-southern-india-f830ff8bbcc741c8",
-        "news-irish-mother-reunites-with-her-sons-after-56-months-apart-fb1d636708e64083"
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b",
         "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
         "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
         "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
@@ -1272,19 +1312,29 @@
     "zh": {
       "today_complete": 0,
       "today_missing": [
-        "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
-        "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
-        "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
-        "news-san-franciscos-market-street-stations-reach-28-completed-escalators-833bc7574a214aba",
-        "news-three-photon-counting-ct-scanners-shipped-to-hospitals-across-china-888b95945e114c7f",
-        "news-metal-detectorist-uncovers-rare-viking-jewellery-on-the-isle-of-man-b070c8296f454bf4",
-        "news-simon-ehammer-ends-a-14-year-wait-for-a-new-heptathlon-world-record-d0ccb4fa3d58407b",
-        "news-spanish-archaeologists-illuminate-final-chapter-iberian-megalithic-f56ddb373f584913",
-        "news-escaped-tiger-safely-recaptured-alive-in-southern-india-f830ff8bbcc741c8",
-        "news-irish-mother-reunites-with-her-sons-after-56-months-apart-fb1d636708e64083"
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b",
         "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
         "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
         "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
@@ -1603,19 +1653,29 @@
     "hi": {
       "today_complete": 0,
       "today_missing": [
-        "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
-        "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
-        "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
-        "news-san-franciscos-market-street-stations-reach-28-completed-escalators-833bc7574a214aba",
-        "news-three-photon-counting-ct-scanners-shipped-to-hospitals-across-china-888b95945e114c7f",
-        "news-metal-detectorist-uncovers-rare-viking-jewellery-on-the-isle-of-man-b070c8296f454bf4",
-        "news-simon-ehammer-ends-a-14-year-wait-for-a-new-heptathlon-world-record-d0ccb4fa3d58407b",
-        "news-spanish-archaeologists-illuminate-final-chapter-iberian-megalithic-f56ddb373f584913",
-        "news-escaped-tiger-safely-recaptured-alive-in-southern-india-f830ff8bbcc741c8",
-        "news-irish-mother-reunites-with-her-sons-after-56-months-apart-fb1d636708e64083"
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b",
         "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
         "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
         "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
@@ -1934,19 +1994,29 @@
     "ar": {
       "today_complete": 0,
       "today_missing": [
-        "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
-        "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
-        "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
-        "news-san-franciscos-market-street-stations-reach-28-completed-escalators-833bc7574a214aba",
-        "news-three-photon-counting-ct-scanners-shipped-to-hospitals-across-china-888b95945e114c7f",
-        "news-metal-detectorist-uncovers-rare-viking-jewellery-on-the-isle-of-man-b070c8296f454bf4",
-        "news-simon-ehammer-ends-a-14-year-wait-for-a-new-heptathlon-world-record-d0ccb4fa3d58407b",
-        "news-spanish-archaeologists-illuminate-final-chapter-iberian-megalithic-f56ddb373f584913",
-        "news-escaped-tiger-safely-recaptured-alive-in-southern-india-f830ff8bbcc741c8",
-        "news-irish-mother-reunites-with-her-sons-after-56-months-apart-fb1d636708e64083"
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b"
       ],
       "archive_complete": 163,
       "archive_missing": [
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b",
         "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
         "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
         "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
@@ -2183,19 +2253,29 @@
     "bn": {
       "today_complete": 0,
       "today_missing": [
-        "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
-        "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
-        "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
-        "news-san-franciscos-market-street-stations-reach-28-completed-escalators-833bc7574a214aba",
-        "news-three-photon-counting-ct-scanners-shipped-to-hospitals-across-china-888b95945e114c7f",
-        "news-metal-detectorist-uncovers-rare-viking-jewellery-on-the-isle-of-man-b070c8296f454bf4",
-        "news-simon-ehammer-ends-a-14-year-wait-for-a-new-heptathlon-world-record-d0ccb4fa3d58407b",
-        "news-spanish-archaeologists-illuminate-final-chapter-iberian-megalithic-f56ddb373f584913",
-        "news-escaped-tiger-safely-recaptured-alive-in-southern-india-f830ff8bbcc741c8",
-        "news-irish-mother-reunites-with-her-sons-after-56-months-apart-fb1d636708e64083"
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b"
       ],
       "archive_complete": 82,
       "archive_missing": [
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b",
         "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
         "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
         "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
@@ -2513,19 +2593,29 @@
     "id": {
       "today_complete": 0,
       "today_missing": [
-        "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
-        "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
-        "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
-        "news-san-franciscos-market-street-stations-reach-28-completed-escalators-833bc7574a214aba",
-        "news-three-photon-counting-ct-scanners-shipped-to-hospitals-across-china-888b95945e114c7f",
-        "news-metal-detectorist-uncovers-rare-viking-jewellery-on-the-isle-of-man-b070c8296f454bf4",
-        "news-simon-ehammer-ends-a-14-year-wait-for-a-new-heptathlon-world-record-d0ccb4fa3d58407b",
-        "news-spanish-archaeologists-illuminate-final-chapter-iberian-megalithic-f56ddb373f584913",
-        "news-escaped-tiger-safely-recaptured-alive-in-southern-india-f830ff8bbcc741c8",
-        "news-irish-mother-reunites-with-her-sons-after-56-months-apart-fb1d636708e64083"
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b"
       ],
       "archive_complete": 81,
       "archive_missing": [
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b",
         "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
         "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
         "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
@@ -2844,19 +2934,29 @@
     "ur": {
       "today_complete": 0,
       "today_missing": [
-        "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
-        "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
-        "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
-        "news-san-franciscos-market-street-stations-reach-28-completed-escalators-833bc7574a214aba",
-        "news-three-photon-counting-ct-scanners-shipped-to-hospitals-across-china-888b95945e114c7f",
-        "news-metal-detectorist-uncovers-rare-viking-jewellery-on-the-isle-of-man-b070c8296f454bf4",
-        "news-simon-ehammer-ends-a-14-year-wait-for-a-new-heptathlon-world-record-d0ccb4fa3d58407b",
-        "news-spanish-archaeologists-illuminate-final-chapter-iberian-megalithic-f56ddb373f584913",
-        "news-escaped-tiger-safely-recaptured-alive-in-southern-india-f830ff8bbcc741c8",
-        "news-irish-mother-reunites-with-her-sons-after-56-months-apart-fb1d636708e64083"
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b"
       ],
       "archive_complete": 83,
       "archive_missing": [
+        "news-researchers-detect-hidden-defects-in-working-magnetic-memory-devices-0903cbe6481b4f1c",
+        "news-days-after-heart-surgery-brooklyn-father-helped-his-wife-get-kidney-2b6f2b2d2c3246d5",
+        "news-lost-wedding-band-finds-its-way-home-after-a-friend-spots-newspaper-story-2d606603f8f647eb",
+        "news-three-griffon-vulture-chicks-mark-a-return-of-successful-breeding-in-cyprus-35d446e4cdcd4d88",
+        "news-california-condor-milagra-returns-wild-after-treatment-lead-exposure-3d6c8539ede249f1",
+        "news-south-pole-telescope-produces-its-most-sensitive-map-of-cosmic-matter-980132fa17dd48ea",
+        "news-nasas-open-source-ai-flags-7-000-possible-planets-for-closer-study-a10761ba92374698",
+        "news-eight-year-old-reunited-with-his-family-after-12-days-missing-in-madagascar-c06d426cce3445d1",
+        "news-worlds-oldest-living-land-animal-jonathan-receives-guinness-world-records-cc3c6984356e4116",
+        "news-american-volunteering-reaches-a-new-peak-with-83-8-million-participants-f3a1208291d3457b",
         "news-scottish-volunteer-lifeboat-crew-earns-kings-award-for-voluntary-service-0446c4fab5104fb2",
         "news-wood-storks-recover-in-the-southeastern-united-states-1121551165714b04",
         "news-ai-helps-identify-97-bird-species-australian-sanctuary-recovering-from-fire-398d455894ff4dac",
@@ -3171,15 +3271,15 @@
       ]
     }
   },
-  "checked_at": "2026-12-31T17:06:54.919910+00:00",
-  "published_stories": 394,
+  "checked_at": "2027-01-01T10:12:14.309219+00:00",
+  "published_stories": 404,
   "target_languages": 48,
-  "technically_complete_languages": 21,
-  "missing_or_stale_translations": 98,
+  "technically_complete_languages": 11,
+  "missing_or_stale_translations": 394,
   "quality_notice": "Machine-translated content; this audit does not certify native-language editorial quality.",
   "languages": {
     "zh": {
-      "translated": 394,
+      "translated": 404,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3187,23 +3287,23 @@
       "complete": true
     },
     "hi": {
-      "translated": 390,
-      "missing": 4,
+      "translated": 398,
+      "missing": 6,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
       "complete": false
     },
     "es": {
-      "translated": 392,
-      "missing": 2,
+      "translated": 404,
+      "missing": 0,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": false
+      "complete": true
     },
     "ar": {
-      "translated": 394,
+      "translated": 404,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3211,15 +3311,15 @@
       "complete": true
     },
     "fr": {
-      "translated": 393,
-      "missing": 1,
+      "translated": 404,
+      "missing": 0,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": false
+      "complete": true
     },
     "bn": {
-      "translated": 392,
+      "translated": 402,
       "missing": 2,
       "stale": 0,
       "invalid": 0,
@@ -3227,7 +3327,7 @@
       "complete": false
     },
     "pt": {
-      "translated": 394,
+      "translated": 404,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3235,7 +3335,7 @@
       "complete": true
     },
     "id": {
-      "translated": 393,
+      "translated": 403,
       "missing": 1,
       "stale": 0,
       "invalid": 0,
@@ -3243,15 +3343,15 @@
       "complete": false
     },
     "ur": {
-      "translated": 385,
-      "missing": 9,
+      "translated": 393,
+      "missing": 11,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
       "complete": false
     },
     "ru": {
-      "translated": 394,
+      "translated": 404,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3259,7 +3359,7 @@
       "complete": true
     },
     "de": {
-      "translated": 394,
+      "translated": 404,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3267,7 +3367,7 @@
       "complete": true
     },
     "it": {
-      "translated": 394,
+      "translated": 404,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3275,7 +3375,7 @@
       "complete": true
     },
     "pl": {
-      "translated": 393,
+      "translated": 403,
       "missing": 1,
       "stale": 0,
       "invalid": 0,
@@ -3283,7 +3383,7 @@
       "complete": false
     },
     "nl": {
-      "translated": 394,
+      "translated": 404,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3291,7 +3391,7 @@
       "complete": true
     },
     "uk": {
-      "translated": 394,
+      "translated": 404,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3299,7 +3399,7 @@
       "complete": true
     },
     "ro": {
-      "translated": 394,
+      "translated": 404,
       "missing": 0,
       "stale": 0,
       "invalid": 0,
@@ -3307,24 +3407,24 @@
       "complete": true
     },
     "tr": {
-      "translated": 388,
-      "missing": 6,
+      "translated": 397,
+      "missing": 7,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
       "complete": false
     },
     "ja": {
-      "translated": 392,
-      "missing": 2,
+      "translated": 400,
+      "missing": 4,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
       "complete": false
     },
     "ko": {
-      "translated": 385,
-      "missing": 9,
+      "translated": 393,
+      "missing": 11,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3332,7 +3432,7 @@
     },
     "bg": {
       "translated": 391,
-      "missing": 3,
+      "missing": 13,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3340,39 +3440,39 @@
     },
     "cs": {
       "translated": 394,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "da": {
       "translated": 394,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "et": {
       "translated": 394,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "fi": {
       "translated": 394,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "el": {
       "translated": 392,
-      "missing": 2,
+      "missing": 12,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3380,7 +3480,7 @@
     },
     "hu": {
       "translated": 393,
-      "missing": 1,
+      "missing": 11,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3388,7 +3488,7 @@
     },
     "ga": {
       "translated": 385,
-      "missing": 9,
+      "missing": 19,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3396,15 +3496,15 @@
     },
     "lv": {
       "translated": 394,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "lt": {
       "translated": 390,
-      "missing": 4,
+      "missing": 14,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3412,15 +3512,15 @@
     },
     "sk": {
       "translated": 394,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sl": {
       "translated": 393,
-      "missing": 1,
+      "missing": 11,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3428,31 +3528,31 @@
     },
     "sv": {
       "translated": 394,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sq": {
       "translated": 394,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "nb": {
       "translated": 394,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "az": {
       "translated": 381,
-      "missing": 13,
+      "missing": 23,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3460,7 +3560,7 @@
     },
     "ca": {
       "translated": 387,
-      "missing": 7,
+      "missing": 17,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3468,7 +3568,7 @@
     },
     "eu": {
       "translated": 392,
-      "missing": 2,
+      "missing": 12,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3476,7 +3576,7 @@
     },
     "gl": {
       "translated": 393,
-      "missing": 1,
+      "missing": 11,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3484,15 +3584,15 @@
     },
     "hr": {
       "translated": 394,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "mt": {
       "translated": 392,
-      "missing": 2,
+      "missing": 12,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3500,7 +3600,7 @@
     },
     "be": {
       "translated": 393,
-      "missing": 1,
+      "missing": 11,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3508,15 +3608,15 @@
     },
     "bs": {
       "translated": 394,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "is": {
       "translated": 392,
-      "missing": 2,
+      "missing": 12,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3524,15 +3624,15 @@
     },
     "mk": {
       "translated": 394,
-      "missing": 0,
+      "missing": 10,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
-      "complete": true
+      "complete": false
     },
     "sr": {
       "translated": 393,
-      "missing": 1,
+      "missing": 11,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3540,7 +3640,7 @@
     },
     "ka": {
       "translated": 389,
-      "missing": 5,
+      "missing": 15,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3548,7 +3648,7 @@
     },
     "hy": {
       "translated": 389,
-      "missing": 5,
+      "missing": 15,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
@@ -3556,7 +3656,7 @@
     },
     "cnr": {
       "translated": 392,
-      "missing": 2,
+      "missing": 12,
       "stale": 0,
       "invalid": 0,
       "withdrawn_in_file": 0,
