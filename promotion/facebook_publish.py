@@ -283,6 +283,21 @@ def confirm_post(token, post_id, link, now):
           "attachment_links:",sum(1 for _ in attachment_urls(last)))
     raise ValueError("Meta accepted post ID but publication is unconfirmed; do not retry create")
 
+def facebook_message(card):
+    """Use the verified article summary, not a second copy of its link headline."""
+    summary,sep,credit=card["description"].rpartition("\n")
+    suffix=". Full photo credits in article."
+    if not sep or not credit.endswith(suffix) or not re.search(r"CC BY|CC0|public domain|PD-US|PD-NASA",credit,re.I):
+        raise ValueError("Verified Facebook photo attribution missing")
+    # Keep the creator, license, representative-image disclosure and modification
+    # notice. The linked article contains the full attribution and license links.
+    credit=credit[:-len(suffix)].strip()
+    summary=" ".join(summary.split())
+    if not summary or not credit:
+        raise ValueError("Facebook summary or photo credit missing")
+    # Facebook displays the headline and image from the attached link itself.
+    return summary+"\n\n"+credit
+
 def main(mode):
     token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN","").strip()
     if not token:
@@ -310,6 +325,10 @@ def main(mode):
     if mode == "check":
         for s in stories:
             card,image = make_card(s)
+            if image:
+                message=facebook_message(card)
+                assert message.endswith(card["description"].rpartition("\n")[2].removesuffix(". Full photo credits in article.").strip())
+                print("Verified compact caption:",s["slug"],len(message),"characters")
             print("Verified article:",s["slug"],"eligible preview:",bool(image))
         print("DRY RUN: Page identity, published posts and articles verified. No post created.")
         return
@@ -342,11 +361,12 @@ def main(mode):
     if story_key(card["uri"]) != story_key(s["url"]):
         raise ValueError("Preview does not match article")
     if mode == "plan":
+        facebook_message(card)  # Validate the compact caption before reserving.
         return reserve(s,now)
     if mode != "publish" or now.strftime("%Y%m%d%H") != dt.datetime.now(TZ).strftime("%Y%m%d%H"):
         raise ValueError("Publication slot changed")
-    # Include source/credit text, including representative-image disclosure.
-    message=card["title"]+"\n\n"+card["description"]+"\n\n"+link
+    # The attachment carries the canonical tracked link and the article headline.
+    message=facebook_message(card)
     # Link-post preview comes from the article Open Graph metadata.
     result=graph(PAGE+"/feed",token,{"message":message,"link":link,"published":"1"},post=True)
     post_id=result.get("id","")
