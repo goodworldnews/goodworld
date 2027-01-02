@@ -7,7 +7,7 @@ import path from "node:path";
 import {execFileSync} from "node:child_process";
 import {buildPhotoVariants,photoAttrs,editorialPreview} from "./optimize-photos.mjs";
 import {buildLocalized,localizedPath,alternates,languageLinks} from "./localized-seo.mjs";
-import {relatedStories,archiveLanguageLinks} from "./seo-links.mjs";
+import {navigationStory,buildStoryLinks,articleBody,archiveLanguageLinks} from "./seo-links.mjs";
 import {EXTRA_SEO,hreflangCode} from "./seo-locales-extra.mjs";
 import {buildTopics,navHtml,TOPICS,topicPath} from "./category-seo.mjs";
 import {NEW_LABELS} from "./new-topics.mjs";
@@ -209,7 +209,7 @@ function eligible(s){
   try{return new URL(s.source_url).protocol==="https:"}catch{return false}
 }
 function seoUrl(s){return SITE+"/stories/"+encodeURIComponent(s.slug)+".html"}
-function articleHtml(s,other){
+function articleHtml(s,{context,related:cards}){
   const languages=localizedArticles.get(s.slug)||["en"];
   const url=seoUrl(s),pub=iso(s.published_at);
   const photo=!!(s.image_url&&s.image_credit&&s.image_credit_url&&s.image_alt_text);
@@ -227,8 +227,8 @@ function articleHtml(s,other){
    ...(preview?{image:[preview.url]}:{})
   };
   const safeLd=JSON.stringify(ld).replace(/</g,"\\u003c");
-  const paragraphs=s.body.trim().split(/\n\s*\n/g).map(p=>"<p>"+esc(p)+"</p>").join("\n");
-  const related=relatedStories(s,[s,...other]).map(x=>
+  const paragraphs=articleBody(s.body,context&&{href:localizedPath(context.slug,"en"),title:context.title},"Related story",esc);
+  const related=cards.map(x=>
     '<a class="related-card" href="/stories/'+encodeURIComponent(x.slug)+'.html">'+
     esc(x.title)+'<span>Read brief ↗</span></a>').join("");
   return '<!doctype html><html lang="en"><head>'+
@@ -996,10 +996,11 @@ async function gwDiscoverAudit(stories){
 }
 
 async function main(){
-  const rows=await fetchPublished();
-  await applyPublishedEditionTranslations(rows);
-  await applyEditorialOverrides(rows);
-  await writeTranslationHealth(rows);
+  const sourceRows=await fetchPublished();
+  await applyPublishedEditionTranslations(sourceRows);
+  await applyEditorialOverrides(sourceRows);
+  await writeTranslationHealth(sourceRows);
+  const rows=sourceRows.map(navigationStory);
   const curatedIds=await fetchCuratedIds();
   const byId=new Map(rows.map(row=>[row.id,row]));
   const visibleRows=curatedIds?[...curatedIds].map(id=>byId.get(id)).filter(Boolean):rows;
@@ -1042,9 +1043,9 @@ async function main(){
   const topics=await buildTopics(OUT,stories,localized,{locales:LOCALIZED,categories:CATEGORY_LABELS,photoAttrs,feedLabels:FEED_LABELS,illustrations:ILLUSTRATION_LABELS});
   topicNavigation=topics.nav;archiveLangs=topics.archiveLangs;
   await fs.mkdir(STORIES_DIR,{recursive:true});
+  const linksFor=buildStoryLinks(stories);
   for(const s of stories){
-    const related=stories.filter(x=>x.slug!==s.slug);
-    await fs.writeFile(path.join(STORIES_DIR,s.slug+".html"),articleHtml(s,related),"utf8");
+    await fs.writeFile(path.join(STORIES_DIR,s.slug+".html"),articleHtml(s,linksFor(s)),"utf8");
   }
   // Remove only our previously generated article pages if they are no longer
   // published or no longer meet editorial standards. Never delete untracked files.

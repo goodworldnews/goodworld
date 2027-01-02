@@ -1,5 +1,4 @@
-import {relatedStories} from "./seo-links.mjs";
-import {NEW_TOPICS} from "./new-topics.mjs";
+import {articleBody,buildStoryLinks,TOPICS} from "./seo-links.mjs";
 // Static language-specific editorial pages. Only complete, current, AI-postedited translations qualify.
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -58,14 +57,14 @@ export function renderLocalized(s,t,lang,langs,opts){
  const [home,source,note,more,crop]=labels[lang];
  const url=SITE+localizedPath(s.slug,lang),pub=new Date(s.published_at).toISOString();
  const category=opts.categories[lang]?.[s.category]||s.category;
- const topicSlug={"Medical Miracles":"medical-miracles","Animal Rescues":"animal-rescues","Human Kindness":"human-kindness","Nature Returns":"nature-returns","Happy Endings":"happy-endings","Breakthroughs for Good":"breakthroughs-for-good","Lucky Breaks":"lucky-breaks",...NEW_TOPICS}[s.category];
+ const topicSlug=TOPICS[s.category];
  const categoryMarkup=topicSlug?'<a href="/'+lang+'/categories/'+topicSlug+'/">'+esc(category)+'</a>':esc(category);
  const photo=!!(s.image_url&&s.image_credit&&s.image_credit_url&&s.image_alt_text);
  const illustration=s.image_kind==="illustration",representative=s.image_kind==="representative";
  const preview=photo&&!illustration?(opts.editorialPreview?.(s.image_url)||{url:s.image_url,width:null}):null;
  const label=illustration?(opts.illustrations[lang]+(/^AI-generated /i.test(s.image_alt_text)?" · AI":"")):representative?opts.feedLabels[lang].representative:"";
  const ld={"@context":"https://schema.org","@type":"NewsArticle",headline:t.title,description:t.summary,datePublished:pub,inLanguage:lang,isAccessibleForFree:true,isBasedOn:s.source_url,mainEntityOfPage:{"@type":"WebPage","@id":url},author:{"@type":"Organization",name:"GoodWorld Editorial",url:SITE+"/about.html"},publisher:{"@type":"Organization","@id":SITE+"/#organization",name:"GoodWorld",url:SITE,sameAs:["https://www.facebook.com/1511722615351347","https://www.instagram.com/goodworld.news.official/","https://www.threads.com/@goodworld.news.official","https://x.com/goodworld_news","https://bsky.app/profile/goodworldnews.bsky.social"]},citation:s.source_url,articleSection:category,...(preview?{image:[preview.url]}:{})};
- const body=t.body.trim().split(/\n\s*\n/).filter(Boolean).map(p=>"<p>"+esc(p)+"</p>").join("");
+ const body=articleBody(t.body,opts.context,more,esc);
  const date=new Intl.DateTimeFormat(lang,{timeZone:"UTC",year:"numeric",month:"long",day:"numeric"}).format(new Date(pub));
  const related=opts.related.map(x=>'<a class="related-card" href="'+localizedPath(x.slug,lang)+'">'+esc(x.title)+'</a>').join("");
  return '<!doctype html><html lang="'+lang+'"'+(["ar","ur"].includes(lang)?' dir="rtl"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow,max-image-preview:large"><title>'+esc(t.title)+' | GoodWorld</title><meta name="description" content="'+esc(t.summary)+'"><link rel="canonical" href="'+esc(url)+'">'+alternates(s.slug,langs)+'<meta property="og:type" content="article"><meta property="og:site_name" content="GoodWorld"><meta property="og:title" content="'+esc(t.title)+'"><meta property="og:description" content="'+esc(t.summary)+'"><meta property="og:url" content="'+esc(url)+'">'+(preview?'<meta property="og:image" content="'+esc(preview.url)+'">'+(preview.width?'<meta property="og:image:width" content="'+preview.width+'">':'')+'<meta property="og:image:alt" content="'+esc(s.image_alt_text)+'"><meta name="twitter:card" content="summary_large_image">':'<meta name="twitter:card" content="summary">')+'<meta property="article:published_time" content="'+pub+'">'+'<link rel="icon" href="/favicon-globe.svg"><link rel="stylesheet" href="/article.css?v=article-end-meta-20261224"><link rel="stylesheet" href="/article-actions.css?v=gw-social-icons-20261224"><link rel="stylesheet" href="/analytics.css"><script src="/ui-status-locales.js" defer></script><script src="/analytics.js?v=gw-localized-seo-20261202" defer></script><script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,"\\u003c")+'</script></head><body><header class="site-head"><a class="brand" href="/'+lang+'/"><span>goodworld</span></a><a class="head-link" href="/'+lang+'/">'+esc(home)+'</a></header><main class="article-wrap"><p class="eyebrow">'+categoryMarkup+' · <time datetime="'+pub+'">'+esc(date)+'</time></p><article class="article article-clean"><h1>'+esc(t.title)+'</h1><p class="intro">'+esc(t.summary)+'</p>'+(photo?'<figure class="article-hero"><img '+opts.photoAttrs(s.image_url)+' alt="'+esc(s.image_alt_text)+'" lang="en" aria-describedby="article-photo-credit" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">'+(label?'<span class="article-photo-note">'+esc(label)+'</span>':'')+'<figcaption id="article-photo-credit">'+esc(label)+(label?' · ':'')+'<a href="'+esc(s.image_credit_url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.image_credit)+'</a>'+(s.image_rights_url?' · <a href="'+esc(s.image_rights_url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.image_license)+'</a>':'')+(crop?' · '+esc(crop):' · <span lang="en">Resized/compressed for web where available; cropped to fit layout</span>')+'</figcaption></figure>':'')+'<div class="article-body">'+body+'</div>'+engagement(s.slug,lang)+'<div class="source-block"><p class="source-label">'+esc(source)+'</p><p>'+esc(s.source_name)+'</p><a href="'+esc(s.source_url)+'" target="_blank" rel="noopener noreferrer">'+esc(source)+' ↗</a><p>'+esc(note)+'</p></div></article><script src="/article-engagement.js?v=gw-social-icons-20261224" defer></script>'+(related?'<nav class="story-navigation"><h2>'+esc(more)+'</h2><div class="related">'+related+'</div></nav>':'')+'<p class="bottom-home"><a href="/'+lang+'/stories/">'+esc(more)+'</a> · <a href="/'+lang+'/">'+esc(home)+'</a></p><div class="article-end-meta"><p class="article-byline"><a href="/about.html" rel="author" lang="en">GoodWorld Editorial</a> · <a href="/editorial-policy.html" lang="en">Editorial policy</a> · <a href="/contact.html" lang="en">Corrections</a></p>'+languageLinks(s.slug,langs,lang)+'</div></main><footer class="site-footer">GoodWorld · <a href="/'+lang+'/">'+esc(home)+'</a></footer></body></html>\n';
@@ -85,10 +84,13 @@ export async function buildLocalized(out,stories,opts){
  }
  for(const [lang,entries] of byLang){
   const dir=path.join(out,lang,"stories");await fs.mkdir(dir,{recursive:true});
+  const linksFor=buildStoryLinks(entries,x=>x.s);
   for(const {s,t} of entries){
-   const related=relatedStories(s,entries,x=>x.s).map(x=>({slug:x.s.slug,title:x.t.title}));
+   const links=linksFor(s),target=links.context;
+   const context=target&&{href:localizedPath(target.s.slug,lang),title:target.t.title};
+   const related=links.related.map(x=>({slug:x.s.slug,title:x.t.title}));
    const p=localizedPath(s.slug,lang);
-   await fs.writeFile(path.join(out,p.slice(1)),renderLocalized(s,t,lang,bySlug.get(s.slug),{...opts,related}),"utf8");
+   await fs.writeFile(path.join(out,p.slice(1)),renderLocalized(s,t,lang,bySlug.get(s.slug),{...opts,context,related}),"utf8");
    paths.push({path:p,lastmod:new Date(s.published_at).toISOString().slice(0,10)});
   }
  }
