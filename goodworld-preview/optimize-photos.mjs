@@ -27,7 +27,17 @@ function safe(value){
  if(u.hostname==="jdmpmrhyjitmjyjuhtds.supabase.co"&&!u.pathname.startsWith("/storage/v1/object/public/goodworld-media/"))throw Error("unapproved bucket");
  return u;
 }
-function allowed(r){return r?.image_rights_status==="allowed_auto"&&/^https:\/\//.test(r.credit_url||"")&&String(r.credit||"").trim().length>=3&&String(r.alt_text||"").trim().length>=20&&/^(CC BY(?:-SA)? [234]\.0|CC0(?: 1\.0)?|Public domain(?: \([^)]*\))?|Pexels License|NASA media usage guidelines|NOAA federal government image)$/i.test(String(r.image_license||"").trim())&&/^https:\/\//.test(r.rights_url||"");}
+function allowed(r){
+ if(r?.image_rights_status!=="allowed_auto"||!/^https:\/\//.test(r.credit_url||"")||String(r.credit||"").trim().length<3||String(r.alt_text||"").trim().length<20||!/^https:\/\//.test(r.rights_url||""))return false;
+ const license=String(r.image_license||"").trim();
+ // CC 2.5 permits resizing; retain the exact original license, credit and modification notice.
+ if(/^CC BY(?:-SA)? 2\.5$/i.test(license))return r.rights_url===(/BY-SA/i.test(license)?"https://creativecommons.org/licenses/by-sa/2.5/":"https://creativecommons.org/licenses/by/2.5/");
+ // NASA's editorial-use label is already approved in the database; limit it
+ // to NASA-owned, explicitly credited material and the official media policy.
+ // This does not grant promotional/video rights or change the source metadata.
+ if(license==="NASA editorial media use permitted")return r.rights_url==="https://www.nasa.gov/nasa-brand-center/images-and-media/"&&/^https:\/\/www\.nasa\.gov\//.test(r.credit_url)&&/^NASA(?:\/|$)/.test(r.credit);
+ return /^(CC BY(?:-SA)? [234]\.0|CC0(?: 1\.0)?|Public domain(?: \([^)]*\))?|Pexels License|NASA media usage guidelines|NOAA federal government image)$/i.test(license);
+}
 // Wikimedia shares limits across upload and thumbnail hosts. Serialize and pace
 // requests, respect Retry-After; retry transient failures on later builds.
 const hostTails=new Map(),hostNext=new Map();

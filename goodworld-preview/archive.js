@@ -6,6 +6,10 @@
 (async function refreshEditorialArchive(){
   const grid=document.querySelector(".archive-grid");
   if(!grid)return;
+  // The generated archive already contains every eligible canonical article,
+  // responsive images and photo notices. Do not replace it with a bulk API
+  // download and hundreds of original Storage image URLs.
+  if(grid.dataset.gwStaticArchive==="true"&&grid.querySelector("a.archive-card"))return;
   const url="https://jdmpmrhyjitmjyjuhtds.supabase.co/rest/v1/goodworld_stories"+
     "?select=id,slug,title,summary,body,category,image_url,source_url,published_at"+
     "&status=eq.published&published_at=not.is.null"+
@@ -27,7 +31,7 @@
     );
     if(!qualified.length)return;
     const rightsUrl="https://jdmpmrhyjitmjyjuhtds.supabase.co/rest/v1/goodworld_story_images"+
-      "?select=story_id,image_url,alt_text,credit&limit=2000";
+      "?select=story_id,image_url,alt_text,credit,image_rights_status&limit=2000";
     const rightsResponse=await fetch(rightsUrl,{
       headers:{"apikey":key,"Accept":"application/json"}
     });
@@ -39,10 +43,15 @@
       const card=document.createElement("a");card.className="archive-card";
       card.href="/stories/read.html?slug="+encodeURIComponent(s.slug);
       const record=rights.get(s.id);
-      if(record&&record.image_url===s.image_url){
+      if(record&&record.image_rights_status==="allowed_auto"&&record.image_url===s.image_url){
         const img=document.createElement("img");
         img.className="archive-thumb";
-        img.src=s.image_url;
+        const v=window.GW_PHOTO_VARIANTS?.[s.image_url];
+        if(Array.isArray(v)&&v.length){
+          img.sizes="(max-width: 700px) 100vw, 360px";
+          img.srcset=v.map(x=>x.url+" "+x.width+"w").join(", ");
+          img.src=v[0].url;
+        }else img.src=s.image_url;
         img.alt=record.alt_text;
         img.loading="lazy";
         img.decoding="async";

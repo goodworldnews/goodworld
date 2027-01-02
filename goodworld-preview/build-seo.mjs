@@ -309,10 +309,10 @@ function archiveHtml(stories){
     '<p class="archive-intro">'+(stories.length
       ? 'Original, source-linked positive news briefs from around the world. For the latest hourly updates, visit our <a href="/">live news feed</a>.'
       : 'Our editorial library is being reviewed for source permissions and publishing rights. We will add independently reported or properly licensed positive stories when they are ready.')+'</p>'+
-    gwDigestNav()+navHtml(topicNavigation.en)+archiveLanguageLinks(archiveLangs,"en",l=>l==="en"?"/stories/":"/"+l+"/stories/")+'<section class="archive-grid" aria-label="Browse GoodWorld news stories">'+cards+'</section>'+
+    gwDigestNav()+navHtml(topicNavigation.en)+archiveLanguageLinks(archiveLangs,"en",l=>l==="en"?"/stories/":"/"+l+"/stories/")+'<section class="archive-grid" data-gw-static-archive="true" aria-label="Browse GoodWorld news stories">'+cards+'</section>'+
     '<p class="bottom-home"><a href="/">← Back to the live GoodWorld feed</a></p></main>'+
     '<footer class="site-footer">GoodWorld · Free positive news for everyone. · <a href="/privacy.html">Privacy &amp; analytics</a></footer>'+
-    '<script src="/archive.js" defer></script></body></html>\n';
+    '<script src="/gw-photo-variants.js" defer></script><script src="/archive.js?v=cdn-20270102" defer></script></body></html>\n';
 }
 
 function pageAlternates(available){

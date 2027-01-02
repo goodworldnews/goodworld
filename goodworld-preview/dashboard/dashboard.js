@@ -725,15 +725,19 @@ async function pressNetwork(g){
 async function bandwidthReport(g){
  const root=$("bandwidthReport");if(!root)return;
  const mib=n=>Number.isFinite(n)?(n/1048576).toLocaleString("ru-RU",{maximumFractionDigits:2})+" МиБ":"—";
- root.replaceChildren(node("p","Льготный период до 27.01.2027; ориентир cached egress по письму — менее 5,5 ГБ за расчётный период.","muted"));
+ root.replaceChildren(node("p","Бесплатная квота Cached Egress: 5 ГБ за расчётный период; текущий цикл 20.12–20.01, льготный период по уведомлению до 27.01.2027.","muted"));
  const a=node("a","Официальный Usage Dashboard Supabase");a.href="https://supabase.com/dashboard/org/tqgewrarkhxsltyweflk/usage";a.target="_blank";a.rel="noopener noreferrer";root.append(a);
  const sample=ownerSignals?.core?.metrics?.bandwidth_sample;
  if(sample&&Number.isFinite(sample.bytes)&&Number.isFinite(Date.parse(sample.end))){
   const fresh=freshStamp(sample.end,24);
   line(root,"Cached GET · замер за 24 часа",mib(sample.bytes),sample.bytes>150000000?"warn":"ok");
+  line(root,"Из них кешированные фотографии",mib(sample.photo_bytes));
   line(root,"Из них сборка сайта",mib(sample.build_bytes));
+  line(root,"Фотографии · cache MISS",mib(sample.photo_miss_bytes));
+  line(root,"Видео · GET, все статусы кеша",mib(sample.video_bytes));
+  line(root,"Темп расхода · условные 30 суток",Number.isFinite(sample.bytes)?(sample.bytes*30/1e9).toLocaleString("ru-RU",{maximumFractionDigits:2})+" ГБ":"—",sample.bytes*30>5e9?"warn":"ok");
   line(root,"Дата окончания замера",date(sample.end)+(fresh?"":" · устарел"),fresh?"":"warn");
-  root.append(node("small","Ручной замер журналов, не биллинг. Не обновляется автоматически.","muted"));
+  root.append(node("small","Ручной замер журналов GET по Content-Length, не биллинг. Cache MISS и видео не прибавляются к cached-квоте. Прогноз условный; не означает фактический расход за месяц. Не обновляется автоматически.","muted"));
  }
  root.append(node("p","Точный месячный биллинг доступен в Supabase. Ниже — данные последней сборки, не общий расход организации.","muted"));
  try{
